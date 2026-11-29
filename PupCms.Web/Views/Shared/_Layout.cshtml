@@ -1,50 +1,51 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - PupCms.Web</title>
-    <script type="importmap"></script>
+    <title>@ViewData["Title"] - PUP Clinic Management System</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/PupCms.Web.styles.css" asp-append-version="true" />
 </head>
-<body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
+<body class="clinic-layout">
+    <header class="clinic-header d-print-none">
+        <nav class="navbar navbar-light bg-white">
             <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">PupCms.Web</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                    </ul>
+                <div class="d-flex align-items-center gap-3">
+                    <button class="btn btn-outline-clinic d-lg-none" type="button"
+                            data-bs-toggle="offcanvas" data-bs-target="#primaryNavigation"
+                            aria-controls="primaryNavigation" aria-expanded="false">
+                        Menu
+                    </button>
+                    <span class="navbar-brand clinic-brand mb-0">PUP Clinic Management System</span>
                 </div>
+                @await Component.InvokeAsync("UserMenu")
             </div>
         </nav>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
+
+    <div class="container-fluid clinic-page flex-grow-1">
+        <div class="row flex-grow-1">
+            <aside class="offcanvas-lg offcanvas-start clinic-sidebar col-lg-3 col-xl-2 d-print-none"
+                   tabindex="-1" id="primaryNavigation" aria-labelledby="primaryNavigationTitle">
+                <div class="offcanvas-header d-lg-none">
+                    <h2 class="offcanvas-title h5" id="primaryNavigationTitle">Menu</h2>
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="offcanvas"
+                            aria-label="Close menu">Close menu</button>
+                </div>
+                <div class="offcanvas-body clinic-sidebar-body">
+                    @await Component.InvokeAsync("NavMenu")
+                </div>
+            </aside>
+            <main id="main-content" class="col-12 col-lg-9 col-xl-10 clinic-main">
+                @RenderBody()
+            </main>
+        </div>
     </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - PupCms.Web - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-        </div>
-    </footer>
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <partial name="_Footer" />
+
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

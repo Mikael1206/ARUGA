@@ -1,31 +1,223 @@
-html {
-  font-size: 14px;
-}
-
-@media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
-}
-
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+:root {
+  color-scheme: light;
+  --clinic-teal: #0f766e;
+  --clinic-teal-dark: #115e59;
+  --clinic-ink: #19333a;
+  --clinic-muted: #52666b;
+  --clinic-surface: #ffffff;
+  --clinic-background: #f3f8f7;
+  --clinic-border: #d7e4e2;
 }
 
 html {
-  position: relative;
   min-height: 100%;
+  font-size: 16px;
 }
 
 body {
-  margin-bottom: 60px;
+  min-height: 100vh;
+  margin: 0;
+  color: var(--clinic-ink);
+  background: var(--clinic-background);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
+a {
+  color: var(--clinic-teal-dark);
 }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+a:hover {
+  color: #134e4a;
+}
+
+:focus-visible {
+  outline: 3px solid #0f766e;
+  outline-offset: 3px;
+}
+
+.clinic-layout {
+  display: flex;
+  flex-direction: column;
+}
+
+.clinic-header {
+  border-bottom: 1px solid var(--clinic-border);
+  box-shadow: 0 2px 8px rgba(25, 51, 58, 0.04);
+}
+
+.clinic-header .navbar {
+  min-height: 76px;
+  padding: 0.75rem 1.5rem;
+}
+
+.clinic-brand {
+  color: var(--clinic-ink);
+  font-size: 1.1rem;
+  font-weight: 700;
+  white-space: normal;
+}
+
+.btn-outline-clinic {
+  color: var(--clinic-teal-dark);
+  border-color: var(--clinic-teal);
+}
+
+.btn-outline-clinic:hover,
+.btn-outline-clinic:focus {
+  color: #fff;
+  background-color: var(--clinic-teal-dark);
+  border-color: var(--clinic-teal-dark);
+}
+
+.user-menu-toggle {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0.4rem 2rem 0.4rem 0.7rem;
+  color: var(--clinic-ink);
+  border: 1px solid transparent;
+  text-align: left;
+}
+
+.user-menu-toggle:hover,
+.user-menu-toggle:focus {
+  border-color: var(--clinic-border);
+}
+
+.user-menu-name {
+  font-weight: 600;
+}
+
+.user-menu-role {
+  color: var(--clinic-muted);
+  font-size: 0.85rem;
+}
+
+.clinic-page,
+.clinic-page > .row {
+  display: flex;
+}
+
+.clinic-sidebar {
+  padding: 1.75rem 1rem;
+  background: var(--clinic-surface);
+  border-right: 1px solid var(--clinic-border);
+}
+
+.clinic-sidebar-body {
+  padding: 0;
+}
+
+.clinic-nav {
+  gap: 0.35rem;
+}
+
+.clinic-nav .nav-link {
+  padding: 0.75rem 1rem;
+  color: var(--clinic-ink);
+  border-radius: 0.5rem;
+  font-weight: 500;
+}
+
+.clinic-nav .nav-link:hover {
+  color: var(--clinic-teal-dark);
+  background-color: #e8f4f2;
+}
+
+.clinic-nav .nav-link.active {
+  color: #fff;
+  background-color: var(--clinic-teal-dark);
+}
+
+.clinic-main {
+  padding: 2rem clamp(1.25rem, 4vw, 3.5rem);
+}
+
+.clinic-main h1 {
+  margin-bottom: 1rem;
+  color: var(--clinic-ink);
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+  font-weight: 700;
+}
+
+.clinic-main p {
+  color: var(--clinic-muted);
+}
+
+.clinic-footer {
+  padding: 1.25rem 1.5rem;
+  color: var(--clinic-muted);
+  background: var(--clinic-surface);
+  border-top: 1px solid var(--clinic-border);
+  font-size: 0.9rem;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.public-layout {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.public-main {
+  width: min(100% - 2rem, 36rem);
+  margin: auto;
+  padding: 3rem 0;
+}
+
+.public-heading {
+  margin-bottom: 1.75rem;
+  text-align: center;
+}
+
+.public-brand {
+  margin-bottom: 0.5rem;
+  color: var(--clinic-ink);
+  font-size: clamp(1.6rem, 4vw, 2rem);
+  font-weight: 700;
+}
+
+.public-tagline {
+  margin: 0;
+  color: var(--clinic-muted);
+}
+
+.public-card {
+  padding: clamp(1.5rem, 5vw, 2.75rem);
+  background: var(--clinic-surface);
+  border: 1px solid var(--clinic-border);
+  border-radius: 1rem;
+  box-shadow: 0 1rem 2.5rem rgba(25, 51, 58, 0.08);
+}
+
+@media (max-width: 991.98px) {
+  .clinic-sidebar {
+    --bs-offcanvas-width: min(20rem, 85vw);
+    padding: 1rem;
+    border: 0;
+  }
+
+  .clinic-sidebar .offcanvas-header {
+    padding: 0.5rem 0 1rem;
+  }
+
+  .clinic-sidebar .offcanvas-body {
+    padding: 0;
+  }
+
+  .clinic-header .navbar {
+    padding: 0.75rem 1rem;
+  }
+}
+
+@media print {
+  body {
+    background: #fff;
+  }
+
+  .clinic-main {
+    width: 100%;
+    padding: 0;
+  }
 }
