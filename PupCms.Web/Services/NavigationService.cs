@@ -8,26 +8,14 @@ public sealed class NavigationService : INavigationService
     private static readonly NavigationMenuItem[] AdminMenuItems =
     [
         new("Dashboard", "Home", "Index"),
-        new("Patients", "Patients", "Index"),
-        new("Visits", "Visits", "Index"),
-        new("Follow-ups", "FollowUps", "Index"),
-        new("Medicines", "Medicines", "Index"),
-        new("Certificates", "Certificates", "Index"),
-        new("Reports", "Reports", "Index"),
-        new("Accounts", "Admin", "Accounts"),
-        new("Audit log", "Audit", "Index")
+        new("Medicines", "Medicines", "Index")
     ];
 
     private static readonly NavigationMenuItem[] StudentMenuItems =
-    [
-        new("My follow-ups", "StudentPortal", "FollowUps"),
-        new("My certificates", "StudentPortal", "Certificates")
-    ];
+    [];
 
     private static readonly NavigationMenuItem[] ProfessorMenuItems =
-    [
-        new("Shared certificates", "ProfessorPortal", "Index")
-    ];
+    [];
 
     public string? GetRole(ClaimsPrincipal user)
     {
