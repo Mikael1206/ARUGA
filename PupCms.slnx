@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="PupCms.Tests/PupCms.Tests.csproj" />
+  <Project Path="PupCms.Web/PupCms.Web.csproj" />
+</Solution>
