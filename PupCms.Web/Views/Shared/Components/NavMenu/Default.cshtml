@@ -1,0 +1,16 @@
+@model IEnumerable<PupCms.Web.ViewModels.NavigationMenuItemViewModel>
+
+<nav aria-label="Main navigation">
+    <ul class="nav flex-column clinic-nav">
+        @foreach (var item in Model)
+        {
+            <li class="nav-item">
+                <a class="nav-link @(item.IsActive ? "active" : string.Empty)"
+                   asp-controller="@item.Controller" asp-action="@item.Action"
+                   aria-current="@(item.IsActive ? "page" : null)">
+                    @item.Text
+                </a>
+            </li>
+        }
+    </ul>
+</nav>

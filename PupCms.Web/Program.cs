@@ -1,10 +1,12 @@
 using Microsoft.EntityFrameworkCore;
 using PupCms.Web.Data;
+using PupCms.Web.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+builder.Services.AddScoped<INavigationService, NavigationService>();
 
 if (OperatingSystem.IsWindows())
 {

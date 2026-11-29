@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - PUP Clinic Management System</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="public-layout">
+    <main class="public-main">
+        <div class="public-heading">
+            <p class="public-brand">PUP Clinic Management System</p>
+            <p class="public-tagline">Clinic records, follow-ups and certificates in one place.</p>
+        </div>
+        <section class="public-card" aria-label="Page content">
+            @RenderBody()
+        </section>
+    </main>
+    <partial name="_Footer" />
+</body>
+</html>
