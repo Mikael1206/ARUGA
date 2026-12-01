@@ -8,6 +8,7 @@ public sealed class NavigationService : INavigationService
     private static readonly NavigationMenuItem[] AdminMenuItems =
     [
         new("Dashboard", "Home", "Index"),
+        new("Accounts", "Admin", "Accounts"),
         new("Medicines", "Medicines", "Index")
     ];
 

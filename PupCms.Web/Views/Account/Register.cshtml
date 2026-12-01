@@ -1,3 +1,5 @@
+@model PupCms.Web.ViewModels.RegisterViewModel
+
 @{
     Layout = "~/Views/Shared/_LayoutPublic.cshtml";
     ViewData["Title"] = "Register";
@@ -11,8 +13,43 @@
     <div asp-validation-summary="All" class="text-danger"></div>
 
     <div class="mb-3">
-        <label for="username" class="form-label">Username</label>
-        <input id="username" name="username" class="form-control" autocomplete="username" />
+        <label asp-for="Role" class="form-label"></label>
+        <select asp-for="Role" class="form-select">
+            <option value="">Choose a role</option>
+            <option value="@PupCms.Web.Models.AppRoles.Student">Student</option>
+            <option value="@PupCms.Web.Models.AppRoles.Professor">Professor</option>
+        </select>
+        <span asp-validation-for="Role" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="FullName" class="form-label"></label>
+        <input asp-for="FullName" class="form-control" autocomplete="name" />
+        <span asp-validation-for="FullName" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="StudentIdNumber" class="form-label">Student ID number (students only)</label>
+        <input asp-for="StudentIdNumber" class="form-control" />
+        <span asp-validation-for="StudentIdNumber" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Email" class="form-label"></label>
+        <input asp-for="Email" class="form-control" autocomplete="email" />
+        <span asp-validation-for="Email" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Password" class="form-label"></label>
+        <input asp-for="Password" class="form-control" autocomplete="new-password" />
+        <span asp-validation-for="Password" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="ConfirmPassword" class="form-label"></label>
+        <input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" />
+        <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
     </div>
 
     <button type="submit" class="btn btn-primary">Register</button>

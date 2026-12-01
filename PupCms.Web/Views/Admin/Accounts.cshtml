@@ -1,0 +1,61 @@
+@model IReadOnlyList<PupCms.Web.ViewModels.PendingAccountViewModel>
+
+@{
+    ViewData["Title"] = "Pending accounts";
+}
+
+<h1 class="h3 mb-3">Pending accounts</h1>
+
+@if (TempData["AccountMessage"] is string accountMessage)
+{
+    <div class="alert alert-info" role="alert">@accountMessage</div>
+}
+
+@if (Model.Count == 0)
+{
+    <p>No accounts are waiting for approval.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>Full name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Student ID</th>
+                    <th>Registered</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var account in Model)
+                {
+                    <tr>
+                        <td>@account.FullName</td>
+                        <td>@account.Email</td>
+                        <td>@account.Role</td>
+                        <td>@account.StudentIdNumber</td>
+                        <td>@account.CreatedAt.ToLocalTime().ToString("g")</td>
+                        <td>
+                            <div class="d-flex gap-2">
+                                <form asp-controller="Admin" asp-action="Approve" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@account.Id" />
+                                    <button type="submit" class="btn btn-sm btn-success">Approve</button>
+                                </form>
+                                <form asp-controller="Admin" asp-action="Reject" method="post"
+                                      onsubmit="return confirm('Reject this account?');">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@account.Id" />
+                                    <button type="submit" class="btn btn-sm btn-danger">Reject</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
