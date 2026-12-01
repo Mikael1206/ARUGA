@@ -3,43 +3,58 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using PupCms.Web.Models;
+using PupCms.Web.Services;
+using PupCms.Web.ViewModels;
 
 namespace PupCms.Web.Controllers;
 
 [AllowAnonymous]
 public sealed class AccountController : Controller
 {
+    private readonly IAccountService _accountService;
+
+    public AccountController(IAccountService accountService)
+    {
+        _accountService = accountService;
+    }
+
     [HttpGet]
     public IActionResult Login(string? returnUrl = null)
     {
         ViewData["ReturnUrl"] = returnUrl;
-        return View();
+        return View(new LoginViewModel());
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Login(string username, string? returnUrl = null)
+    public async Task<IActionResult> Login(LoginViewModel model, string? returnUrl = null)
     {
-        if (string.IsNullOrWhiteSpace(username))
+        if (!ModelState.IsValid)
         {
-            ModelState.AddModelError(string.Empty, "Enter a username.");
             ViewData["ReturnUrl"] = returnUrl;
-            return View();
+            return View(model);
         }
 
-        var role = username.Trim().ToLowerInvariant() switch
+        var result = await _accountService.CheckLoginAsync(model.Email, model.Password);
+        if (!result.Succeeded || result.User is null)
         {
-            "professor" or "prof" => AppRoles.Professor,
-            "student" => AppRoles.Student,
-            _ => AppRoles.Admin
+            ModelState.AddModelError(string.Empty, result.Error!);
+            ViewData["ReturnUrl"] = returnUrl;
+            return View(model);
+        }
+
+        var claims = new List<Claim>
+        {
+            new(ClaimTypes.NameIdentifier, result.User.Id),
+            new(ClaimTypes.Name, result.User.FullName),
+            new(ClaimTypes.Email, result.User.Email ?? model.Email.Trim())
         };
 
-        var claims = new[]
+        foreach (var role in await _accountService.GetRolesAsync(result.User))
         {
-            new Claim(ClaimTypes.Name, username.Trim()),
-            new Claim(ClaimTypes.Role, role)
-        };
+            claims.Add(new Claim(ClaimTypes.Role, role));
+        }
+
         var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
         var principal = new ClaimsPrincipal(identity);
 
@@ -59,20 +74,30 @@ public sealed class AccountController : Controller
     [HttpGet]
     public IActionResult Register()
     {
-        return View();
+        return View(new RegisterViewModel());
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult Register(string username)
+    public async Task<IActionResult> Register(RegisterViewModel model)
     {
-        if (string.IsNullOrWhiteSpace(username))
+        if (!ModelState.IsValid)
         {
-            ModelState.AddModelError(string.Empty, "Enter a username.");
-            return View();
+            return View(model);
         }
 
-        TempData["RegistrationMessage"] = "Registration is ready for your account service. Please log in.";
+        var result = await _accountService.RegisterAsync(model);
+        if (!result.Succeeded)
+        {
+            foreach (var error in result.Errors)
+            {
+                ModelState.AddModelError(string.Empty, error);
+            }
+
+            return View(model);
+        }
+
+        TempData["RegistrationMessage"] = "Registration received. Your account is pending approval by clinic staff.";
         return RedirectToAction(nameof(Login));
     }
 

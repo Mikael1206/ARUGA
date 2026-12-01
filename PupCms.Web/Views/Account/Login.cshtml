@@ -1,9 +1,20 @@
+@model PupCms.Web.ViewModels.LoginViewModel
+
 @{
     Layout = "~/Views/Shared/_LayoutPublic.cshtml";
     ViewData["Title"] = "Login";
 }
 
 <h1 class="h3 mb-3">Log in</h1>
+
+@if (TempData["RegistrationMessage"] is string registrationMessage)
+{
+    <div class="alert alert-info" role="alert">@registrationMessage</div>
+}
+@if (TempData["LoginMessage"] is string loginMessage)
+{
+    <div class="alert alert-info" role="alert">@loginMessage</div>
+}
 
 <form asp-controller="Account" asp-action="Login" method="post">
     @Html.AntiForgeryToken()
@@ -12,9 +23,15 @@
     <div asp-validation-summary="All" class="text-danger"></div>
 
     <div class="mb-3">
-        <label for="username" class="form-label">Username</label>
-        <input id="username" name="username" class="form-control" autocomplete="username" />
-        <div class="form-text">Use Admin, Professor, or Student to select a demo role.</div>
+        <label asp-for="Email" class="form-label"></label>
+        <input asp-for="Email" class="form-control" autocomplete="email" />
+        <span asp-validation-for="Email" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Password" class="form-label"></label>
+        <input asp-for="Password" class="form-control" autocomplete="current-password" />
+        <span asp-validation-for="Password" class="text-danger"></span>
     </div>
 
     <button type="submit" class="btn btn-primary">Log in</button>

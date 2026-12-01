@@ -20,6 +20,21 @@ builder.Services
         options.AccessDeniedPath = "/Account/AccessDenied";
     });
 
+builder.Services
+    .AddIdentityCore<ApplicationUser>(options =>
+    {
+        options.Lockout.AllowedForNewUsers = true;
+        options.Lockout.MaxFailedAccessAttempts = 5;
+        options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
+        options.User.RequireUniqueEmail = true;
+        options.Password.RequiredLength = 8;
+    })
+    .AddRoles<IdentityRole>()
+    .AddSignInManager()
+    .AddEntityFrameworkStores<ApplicationDbContext>();
+
+builder.Services.AddScoped<IAccountService, AccountService>();
+
 if (OperatingSystem.IsWindows())
 {
     builder.Services.AddDbContext<ApplicationDbContext>(options =>
@@ -30,11 +45,6 @@ else
     builder.Services.AddDbContext<ApplicationDbContext>(options =>
         options.UseSqlite(builder.Configuration.GetConnectionString("SqliteConnection")));
 }
-
-builder.Services
-    .AddIdentityCore<ApplicationUser>()
-    .AddRoles<IdentityRole>()
-    .AddEntityFrameworkStores<ApplicationDbContext>();
 
 var app = builder.Build();
 
