@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using PupCms.Web.Data;
+using PupCms.Web.Models;
 using PupCms.Web.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -29,7 +31,14 @@ else
         options.UseSqlite(builder.Configuration.GetConnectionString("SqliteConnection")));
 }
 
+builder.Services
+    .AddIdentityCore<ApplicationUser>()
+    .AddRoles<IdentityRole>()
+    .AddEntityFrameworkStores<ApplicationDbContext>();
+
 var app = builder.Build();
+
+await DbSeeder.SeedAsync(app.Services);
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())

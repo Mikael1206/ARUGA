@@ -1,0 +1,27 @@
+[1mdiff --git a/README.md b/README.md[m
+[1mindex 65224e3..e404796 100644[m
+[1m--- a/README.md[m
+[1m+++ b/README.md[m
+[36m@@ -1 +1,19 @@[m
+[31m-# Appdev-FinalProject[m
+\ No newline at end of file[m
+[32m+[m[32m# PUP Clinic Management System[m
+[32m+[m
+[32m+[m[32m## Database setup[m
+[32m+[m
+[32m+[m[32mThe web project uses SQL Server LocalDB on Windows and SQLite on other platforms. Configure the[m
+[32m+[m[32mappropriate connection string in `PupCms.Web/appsettings.Development.json`. SQL Server applies the[m
+[32m+[m[32m`InitialCreate` EF Core migration automatically on startup; SQLite creates its schema from the[m
+[32m+[m[32mcurrent EF Core model. Database roles and fake demo data are seeded automatically on startup.[m
+[32m+[m
+[32m+[m[32m## Demo accounts[m
+[32m+[m
+[32m+[m[32mAll demo accounts use this password (**demo only**): `PupCmsDemo!2026`[m
+[32m+[m
+[32m+[m[32m- Admin: `admin@pupcms.demo`[m
+[32m+[m[32m- Professors: `professor1@pupcms.demo`, `professor2@pupcms.demo`[m
+[32m+[m[32m- Students: `student1@pupcms.demo` through `student5@pupcms.demo`[m
+[32m+[m
+[32m+[m[32mThese are fictitious accounts and records for development only. Do not use the demo password or[m
+[32m+[m[32mseed data in a production deployment.[m
+\ No newline at end of file[m
