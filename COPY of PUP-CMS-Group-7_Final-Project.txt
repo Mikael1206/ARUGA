@@ -1,0 +1,645 @@
+﻿PUP CMS Group 7: Simple Team Guide
+A1. The big picture
+Name: PUP Clinic Management System (PUP CMS), with a Patient Follow-Up Monitoring and Management module. 
+Description:
+The PUP Clinic Management System is a web-based application for the PUP clinic that replaces paper logbooks with a secure database. It records patients and clinic visits, tracks medicine inventory, issues medical certificates, and generates the reports the clinic staff currently compile by hand.
+A Patient Follow-Up Monitoring and Management module lets clinicians schedule a follow-up from any visit, track it as Scheduled, Completed, Missed, Rescheduled, or Cancelled, and see overdue follow-ups on a dashboard. Students can view their own follow-ups and share a clinic-issued medical certificate with one professor, who sees only what was shared. The users are clinic staff (Admin), students, and professors.
+Objectives:
+* To replace the clinic's paper-based patient and visit records with a secure digital database that can be searched quickly.
+* To monitor patient follow-ups from scheduling to outcome, so that no patient who needs a return visit is overlooked.
+* To generate clinic reports automatically and to let students share clinic-issued medical certificates with their professors, with access limited by role and recorded in an audit log.
+A2. What makes your project different
+1. Follow-up monitoring with statuses, overdue tracking, automatic Missed marking and a rescheduling history.
+2. Consent-based certificate sharing: the student chooses the one professor who can see a certificate.
+3. Audit log and role-based privacy over every sensitive record.
+A3. Who does what
+Member
+	Role
+	Main work
+	Albano, An-joe Mikael T.
+	Scrum Master
+	Accounts and security, repository, board, audit log, security pass, UI/UX design (with Siaga)
+	Siaga, Joshua Miguel L.
+	Business Analyst
+	User stories, Section I, certificates, student and professor portals, UI/UX design (with Albano)
+	Dela Cruz, Elijah C.
+	Developer
+	Database (ERD, migration, seed), Patients, Visits, patient history, Reports
+	Guevarra, Dan Carlo C.
+	Developer
+	Layout and menu, Medicines, dispensing, alerts, unit tests, puts Section VI together
+	Salvaloza, Godsent John C.
+	Documentation
+	Follow-ups, dashboard, report file, screenshots, final PDF
+	
+
+A4. Features by module
+M is Must-have, S is Should-have, E is Extra (only if ahead of schedule).
+Module
+	Features
+	Pri
+	1. Accounts and security
+	Register and log in; roles Admin (clinic staff), Professor, Student; admin approves or rejects new accounts; admin activates or deactivates accounts; lockout after repeated failed logins
+	M
+	2. Patients
+	Add, view, edit, delete; search by name or ID number; a student account is linked to its patient record by ID number; patient profile page
+	M
+	3. Visits
+	Add, view, edit, delete; complaint, vital signs (temperature, blood pressure, pulse), assessment, action taken; full visit history per patient
+	M
+	4. Follow-up monitoring (signature module)
+	Schedule from a visit (date, reason, instructions, assigned clinician); statuses; record the outcome (recovered or needs another follow-up); reschedule while keeping the old date; cancel; patient follow-up timeline
+	M
+	4b. Follow-up automation
+	Automatically mark a follow-up Missed once its date passes without an outcome; overdue list
+	S
+	5. Dashboard
+	Counts and lists for due today, upcoming (7 days), overdue, low-stock medicines and pending account approvals
+	M
+	6. Medicines
+	Add, view, edit, delete medicines
+	M
+	6b. Dispensing and alerts
+	Dispense medicine during a visit with automatic stock deduction; low-stock and near-expiry alerts
+	S
+	7. Medical certificates
+	Clinician issues a certificate from a visit (reference number, excused dates, no diagnosis shown); student shares it with one professor; student can revoke the share
+	M
+	8. Professor portal
+	List of certificates shared with the professor; search by student name within them; Issued by PUP Clinic verification mark
+	M
+	9. Student portal
+	My follow-ups with date and instructions; my certificates with share status
+	S
+	10. Reports
+	Follow-up completion rate, missed follow-ups, visits per college, top complaints; print view
+	S
+	11. Audit log
+	Who viewed, created, edited or deleted a record, and when; admin-only list
+	S
+	12. Extras
+	Referral tracking, urgent and routine priority, export to PDF or Excel, patient-requested reschedule
+	E
+	A5. Who can do what
+Action
+	Admin (clinic staff)
+	Professor
+	Student
+	Approve or reject accounts
+	Yes
+	No
+	No
+	View all patients and visits
+	Yes
+	No
+	No
+	Add or edit visits
+	Yes
+	No
+	No
+	Schedule follow-ups and record outcomes
+	Yes
+	No
+	No
+	View follow-ups
+	All
+	No
+	Own only
+	Manage medicines and dispensing
+	Yes
+	No
+	No
+	Issue medical certificates
+	Yes
+	No
+	No
+	Share a certificate
+	No
+	No
+	Own only
+	View certificates
+	All
+	Shared with them only
+	Own only
+	View reports
+	Yes
+	No
+	No
+	View audit log
+	Yes
+	No
+	No
+	A6. Follow-up status rules
+From
+	To
+	Trigger
+	Who
+	(new)
+	Scheduled
+	Clinician schedules from a visit
+	Clinician
+	Scheduled
+	Completed
+	Outcome recorded
+	Clinician
+	Scheduled
+	Rescheduled
+	New date chosen. The old row stays as Rescheduled, and a new Scheduled row points to it through PreviousFollowUpId
+	Clinician
+	Scheduled
+	Missed
+	Scheduled date has passed with no outcome
+	System
+	Missed
+	Rescheduled
+	Clinician sets a new date
+	Clinician
+	Scheduled
+	Cancelled
+	No longer needed (a reason is required)
+	Clinician
+	Completed
+	(new) Scheduled
+	Outcome is Needs another follow-up, so a new follow-up is created
+	Clinician
+	Completed and Cancelled are final. A status never goes backward.
+6. Technical start guide
+Project structure
+PupCms.sln
+PupCms.Web/
+ Controllers/   Account, Admin, Home, Patients, Visits, FollowUps,
+                Medicines, Certificates, Reports, StudentPortal, ProfessorPortal
+ Models/        entities, and Models/Enums for statuses
+ ViewModels/    one ViewModel per form or page
+ Services/      interfaces and implementations
+ Data/          ApplicationDbContext, Migrations, DbSeeder
+ Views/         one folder per controller, plus Shared
+ wwwroot/       css, js, images
+PupCms.Tests/    xUnit tests for the services
+Naming: PascalCase for classes and properties. One controller per module. Put an I in front of every interface (example: IFollowUpService). Each view folder is named after its controller.
+Database tables (use these for the ERD)
+Table
+	Main columns
+	Connected to
+	ApplicationUser (extends IdentityUser)
+	FullName, IsApproved, CreatedAt
+	Roles through the Identity tables
+	Patient
+	PatientId, UserId (nullable), IdNumber (unique), name fields, Sex, DateOfBirth, College, Program, YearLevel, ContactNo, emergency contact fields
+	Has many Visits, FollowUps and MedicalCertificates
+	Visit
+	VisitId, PatientId, ClinicianId, VisitDate, Complaint, Temperature, BloodPressure, PulseRate, Assessment, ActionTaken
+	Has many FollowUps and MedicineDispensed
+	FollowUp
+	FollowUpId, VisitId, PatientId, AssignedClinicianId, ScheduledDate, Reason, Instructions, Status, Outcome, OutcomeNotes, CompletedAt, PreviousFollowUpId (points to another FollowUp), CreatedAt
+	Belongs to one Visit and one Patient
+	Medicine
+	MedicineId, Name, Unit, StockQuantity, ReorderLevel, ExpiryDate
+	Has many MedicineDispensed
+	MedicineDispensed
+	DispensedId, VisitId, MedicineId, Quantity
+	Links Visit and Medicine
+	MedicalCertificate
+	CertificateId, ReferenceNo (unique), VisitId, PatientId, IssuedById, IssuedDate, ExcusedFrom, ExcusedTo, Remarks
+	Has many CertificateShares
+	CertificateShare
+	ShareId, CertificateId, ProfessorId, SharedAt, RevokedAt (nullable), ViewedAt (nullable)
+	Links Certificate and Professor
+	AuditLog
+	AuditLogId, UserId, Action, EntityName, EntityId, Timestamp
+	Belongs to one user
+	Enums: FollowUpStatus (Scheduled, Completed, Missed, Rescheduled, Cancelled) and FollowUpOutcome (NotSet, Recovered, NeedsAnotherFollowUp).
+Services
+One interface and one class each, all registered in Program.cs:
+IPatientService, IVisitService, IFollowUpService, IDashboardService, IMedicineService, ICertificateService, ICertificateShareService, IReportService, IAuditService.
+Seed data (fake only)
+* Roles: Admin, Professor, Student
+* 1 approved admin, 2 professors, 5 student accounts linked to 5 patients
+* About 10 visits and 8 follow-ups covering every status, including 1 overdue
+* 6 medicines: 2 below reorder level, 1 near expiry
+* A demo password written in the README and labelled "demo only"
+Use obviously fake names and ID numbers. Never use real student or patient data.
+7. First-hour setup (everyone, today)
+* ☐ Install Visual Studio 2022 with the ASP.NET and web development workload
+* ☐ Install SQL Server LocalDB (comes with Visual Studio) and Git
+* ☐ Clone the repository and open the solution
+* ☐ In appsettings.Development.json, set the server to (localdb)\MSSQLLocalDB
+* ☐ In Package Manager Console run Update-Database, then press F5 to run the app
+* ☐ Add your name to the CONTRIBUTORS file in your first pull request
+Packages: Microsoft.EntityFrameworkCore.SqlServer, Microsoft.EntityFrameworkCore.Tools, Microsoft.AspNetCore.Identity.EntityFrameworkCore, and xUnit in the test project.
+First migration (An-joe only): Add-Migration InitialCreate, then Update-Database.
+Your daily Git routine
+Do these steps every time you start new work:
+1. git checkout develop
+2. git pull
+3. git checkout -b feature/<yourname>-<area> (example: feature/delacruz-patients)
+4. Do your work.
+5. git add .
+6. git commit -m "feat: short description"
+7. git push -u origin feature/<yourname>-<area>
+8. Open a pull request into develop. Link the issue (write Closes #12). Ask your review partner.
+Never push directly to main or develop.
+8. Sprint 3: Nov 29 to Dec 5
+Goal: a working base. People can register and log in by role, the database exists with seed data, Patients, Visits and Medicines have working screens, and follow-up scheduling has started.
+Sprint Planning: today, 45 minutes. Confirm the owners below and move the issues to the Sprint 3 milestone.
+Sizes: S = small, M = medium, L = large.
+ID
+	What to build
+	It is done when
+	Owner
+	Size
+	Due
+	S3-01
+	Repository and board
+	Public repo, all 5 are collaborators, main and develop are protected, the board has every backlog issue, each member has pushed a branch
+	Albano
+	S
+	Nov 30
+	S3-02
+	ERD, entities, migration, seed
+	ERD image matches the table list above, InitialCreate creates the tables, the seeder runs with no errors, merged to develop
+	Dela Cruz
+	M
+	Dec 1
+	S3-03
+	Shared layout and role-based menu
+	Every page uses one layout, the menu shows only links the role may use, works on a phone
+	Guevarra
+	S
+	Dec 1
+	S3-04
+	Registration, login, roles, approval
+	Student registers with ID number, professor with a name, account stays pending until the admin approves, unapproved users cannot log in, account locks after 5 failed attempts, roles are seeded
+	Albano
+	M
+	Dec 1 (basic), Dec 4 (complete)
+	S3-05
+	Patients: add, view, edit, delete, search
+	Search works by name or ID number, validation messages appear, only Admin can reach it
+	Dela Cruz
+	M
+	Dec 3
+	S3-06
+	Visits: add, list, details, edit
+	Works for a chosen patient, shows vital signs and assessment, delete is Admin only
+	Dela Cruz
+	L
+	Dec 5
+	S3-07
+	Medicines: add, view, edit, delete
+	Stock and reorder level are required numbers, expiry date is validated
+	Guevarra
+	M
+	Dec 4
+	S3-08
+	Follow-up scheduling
+	From a visit page, schedule a follow-up with date, reason, instructions and assigned clinician, status starts as Scheduled, shows in a list
+	Salvaloza
+	L
+	Dec 5
+	S3-09
+	Stories and Section I
+	Every backlog item has a story and acceptance criteria as an issue, nurse contact attempted, Section I draft done
+	Siaga
+	M
+	Dec 3
+	S3-10
+	Test plan and report skeleton
+	At least 20 planned test cases (each member adds the cases for their own modules), report file has all 7 template headings and a screenshot folder
+	Guevarra and Salvaloza
+	S
+	Dec 2
+	S3-11
+	UI/UX design of all screens
+	Every screen is designed (layout, colors, buttons, error and empty states) in one shared design file, using the exact text from the web copy. Batch 1 (log in, register, layout and menu, Accounts, Patients, Visits, Medicines, schedule follow-up) is shared by Dec 1. Batch 2 (follow-up outcome, dashboard, certificates, student portal, professor portal, reports, audit log, dialogs) is shared by Dec 5. Developers can open the link and build from it
+	Albano and Siaga
+	L
+	Dec 1 (batch 1), Dec 5 (batch 2)
+	Tasks by member (Sprint 3)
+Albano
+* ☐ Today: finish repo settings, invite the four members, create the board, milestones and issues
+* ☐ Today: run Sprint Planning and set the daily meeting time
+* ☐ Dec 1: merge basic login with seeded roles so others can use authorization
+* ☐ Dec 4: finish registration approval and lockout
+* ☐ Every day: run the Daily Scrum and update the board
+* ☐ Friday Dec 4: check the Contributors page. If someone has no merged pull request, rebalance the work
+* ☐ Today: with Siaga, read the web copy and agree on one look (colors, fonts, buttons)
+* ☐ Dec 1: share your batch 1 screens: log in, register, layout and menu, Accounts, Patients, Visits, Medicines
+* ☐ Dec 5: share your batch 2 screens: dashboard, audit log, and the shared dialogs and error pages
+Siaga
+* ☐ Today and Dec 1: write a user story acceptance criteria for each issue
+* ☐ Today: with Albano, agree on one look (colors, fonts, buttons)
+* ☐ Dec 1: share your batch 1 screen: schedule a follow-up
+* ☐ Dec 1: ask the clinic nurses for blank forms and the monthly report format (never real records)
+* ☐ Dec 2 to 5: after the ERD merges, create the MedicalCertificate and CertificateShare models and service interfaces
+* ☐ Dec 3: finish the Section I draft (objectives, description, features)
+* ☐ Dec 5: accept or reject each finished story at the review
+* ☐ Dec 5: share your batch 2 screens: follow-up outcome and list, certificates, student portal, professor portal, reports
+Dela Cruz
+* ☐ Today: finalize the ERD from the table list and share the image
+* ☐ Nov 30 to Dec 1: entities, ApplicationDbContext, InitialCreate migration and DbSeeder. Merge on Dec 1
+* ☐ Dec 2 to 3: Patients CRUD and search
+* ☐ Dec 4 to 5: Visits CRUD
+* ☐ Tell the team when the migration merges
+Guevarra
+* ☐ Nov 30 to Dec 1: shared layout and role-based menu
+* ☐ Dec 2 to 4: Medicines CRUD
+* ☐ Dec 2: test plan skeleton with the planned test cases
+* ☐ As soon as login merges: test login and approval together with Albano, log bugs as issues
+Salvaloza
+* ☐ Dec 1: create the report file with all template headings and a screenshot folder (name pattern: S3-05-patients-list.png)
+* ☐ Dec 2 to 5: FollowUp model, IFollowUpService, the scheduling form and list
+* ☐ Every day: add the screenshots teammates post
+* ☐ Dec 5: write the Sprint 3 row for the sprint timeline
+Everyone (testing)
+* ☐ Dec 3 to 5: write at least 2 test cases for each feature you build, and add them to the test plan
+* ☐ Before you approve a teammate's pull request, run the feature once and post a screenshot in the pull request
+* ☐ Dec 5: log every bug you find as an issue with the label bug
+Sprint 3 demo (Saturday, Dec 5, on the develop branch)
+1. Register a student and a professor. Log in as admin and approve both.
+2. Log in as each role and show the menu is different.
+3. As admin, add a patient, search for the patient, and add a visit.
+4. Schedule a follow-up from that visit and show it in the list as Scheduled.
+5. Add a medicine and show the validation errors on a wrong entry.
+Sprint 3 is done when
+* ☐ Everything above is merged to develop and the app runs from a fresh clone
+* ☐ Each of the five members has at least 3 merged pull requests
+* ☐ The board is up to date and each issue links to its pull request
+* ☐ Retrospective held: each person adds one Start, one Stop and one Continue
+9. Sprint 4: Dec 6 to Dec 12
+Goal: every feature is built and can be tested.
+Feature freeze: Thursday, Dec 10, end of day. Dec 10 to 12 is for testing and bug fixes only.
+Sprint Planning: Sunday, Dec 6, 45 minutes. Finish anything left from Sprint 3 first, then take the items below.
+ID
+	What to build
+	It is done when
+	Owner
+	Size
+	Due
+	S4-01
+	Follow-up outcome, reschedule, cancel
+	Outcome and notes save, "Needs another follow-up" creates a new Scheduled row, reschedule keeps the old row as Rescheduled and links the new one, cancel needs a reason, Completed and Cancelled rows cannot be edited
+	Salvaloza
+	M
+	Dec 8
+	S4-02
+	Auto-Missed and overdue list
+	A Scheduled follow-up whose date passed becomes Missed when the list or dashboard loads, the overdue list shows them, a unit test proves it
+	Salvaloza
+	S
+	Dec 9
+	S4-03
+	Dashboard
+	Shows due today, next 7 days, overdue, low-stock count and pending approvals. Each count opens its list
+	Salvaloza
+	M
+	Dec 9
+	S4-04
+	Patient history page
+	One page shows patient details, every visit, every follow-up in date order, and the patient's certificates
+	Dela Cruz
+	M
+	Dec 7
+	S4-05
+	Dispensing and stock deduction
+	Medicines can be added to a visit, stock drops by the quantity, blocked when stock is not enough
+	Guevarra
+	M
+	Dec 8
+	S4-06
+	Stock and expiry alerts
+	A list shows medicines at or below reorder level and those expiring within 30 days
+	Guevarra
+	S
+	Dec 9
+	S4-07
+	Issue a medical certificate
+	Clinician issues it from a visit, reference number is unique, excused dates required, no diagnosis shown, printable view
+	Siaga
+	M
+	Dec 8
+	S4-08
+	Student portal
+	Student sees only their own follow-ups, instructions and certificates. A test proves other students' data cannot be reached
+	Siaga
+	M
+	Dec 9
+	S4-09
+	Share, revoke and professor portal
+	Student picks an approved professor and shares. Professor sees only shared certificates and can search by student name. A revoked share disappears. Changing the ID in the URL to an unshared certificate is refused. Each view is written to the audit log
+	Siaga
+	L
+	Dec 10
+	S4-10
+	Reports
+	Completion rate, missed follow-ups, visits per college and top complaints, each with a date range and a print view
+	Dela Cruz
+	M
+	Dec 9
+	S4-11
+	Audit log
+	Create, edit and delete on Patients, Visits, Follow-ups and Medicines, plus certificate views, are recorded. Admin can filter by user and date
+	Albano
+	M
+	Dec 8
+	S4-12
+	Security pass
+	Role authorization on every action, anti-forgery token on every form, URL tampering tried on each module
+	Albano
+	M
+	Dec 10
+	S4-13
+	Unit tests
+	xUnit tests pass for follow-up status changes, auto-Missed, stock deduction and share filtering (Salvaloza: statuses and auto-Missed. Guevarra: stock deduction. Siaga: share filtering)
+	Each owner
+	M
+	Dec 10
+	S4-14
+	Report drafts
+	Sections II to VI drafted by their writers
+	All
+	L
+	Dec 11
+	Tasks by member (Sprint 4)
+Albano
+* ☐ Dec 6: run Sprint Planning and update the board
+* ☐ Dec 7 to 8: audit log service and admin list
+* ☐ Dec 9 to 10: security pass on every module, log findings as issues for the owners
+* ☐ Dec 10: confirm the feature freeze and move unfinished items to a bug or cut list
+* ☐ Dec 11: draft Section II (workflow text, leave screenshots for Sprint 5)
+* ☐ Dec 6 to 10: answer design questions from the developers and keep the design file up to date
+Siaga
+* ☐ Dec 7 to 8: issue certificates and the printable view
+* ☐ Dec 8 to 9: student portal
+* ☐ Dec 9 to 10: share, revoke and professor portal, with the URL tampering check
+* ☐ Dec 10: check every Sprint 4 story against its criteria and write the result on the issue
+* ☐ Dec 11: finalize Section I so it matches what was really built
+* ☐ Dec 6 to 10: answer design questions from the developers and keep the design file up to date
+Dela Cruz
+* ☐ Dec 6 to 7: finish Visits and the patient history page
+* ☐ Dec 8 to 9: reports
+* ☐ Dec 10: fix bugs reported against Patients, Visits and Reports
+* ☐ Dec 11: draft Sections III (use the Visits feature) and V (ERD image and migration text)
+Guevarra
+* ☐ Dec 7 to 9: dispensing, stock deduction and alerts
+* ☐ Dec 8 to 10: xUnit tests for stock deduction
+* ☐ Dec 10 to 12: run the test cases for dispensing, stock alerts and Medicines, take screenshots, log each failure as a bug issue
+* ☐ Dec 11: put Section VI together, with the test table filled from the real results each member sends for their own modules
+Salvaloza
+* ☐ Dec 6 to 8: outcome, reschedule and cancel
+* ☐ Dec 8 to 9: auto-Missed and the dashboard
+* ☐ Dec 10: fix bugs reported against follow-ups and the dashboard
+* ☐ Dec 11: draft Section IV (OOP pillars and a SOLID snippet from IFollowUpService)
+* ☐ Dec 11: put all drafts into one document and list missing screenshots
+Everyone (testing)
+* ☐ Dec 8 to 10: write the xUnit tests for your own features (see S4-13)
+* ☐ Dec 10 to 12: run the test cases for your own modules, take screenshots, log each failure as a bug issue
+* ☐ Dec 10 to 12: test one teammate's modules (swap): Albano tests Siaga's, Siaga tests Dela Cruz's, Dela Cruz tests Salvaloza's, Salvaloza tests Guevarra's, Guevarra tests Albano's
+* ☐ Dec 11: send your test results and screenshots to Guevarra for Section VI
+Sprint 4 demo (Saturday, Dec 12)
+1. As admin, open the dashboard and show a due, an overdue and an auto-Missed follow-up.
+2. Reschedule the missed one. Then record another outcome as "Needs another follow-up" and show the new row.
+3. Add a visit with dispensed medicine. Show the stock go down and the low-stock alert.
+4. Issue a certificate for that visit.
+5. As the student, open the certificate and share it with a professor.
+6. As that professor, search for the student and open the certificate. Show that nothing else is visible.
+7. As admin, show the audit log entries and one report.
+Sprint 4 is done when
+* ☐ Every story is merged to develop and every test case has been run at least once
+* ☐ Every failed test is fixed or listed honestly as a known issue
+* ☐ All report sections have a draft
+* ☐ Retrospective held and one improvement chosen for Sprint 5
+10. Sprint 5: Dec 13 to Dec 15
+Goal: finish, check and submit. No new features.
+Sunday, Dec 13
+* ☐ Everyone: pull develop, run the full app from a fresh clone, fix problems in your own module
+* ☐ Everyone: rerun the test cases for your own modules and send the final screenshots to Guevarra. Guevarra: finish the Section VI test table with them
+* ☐ Dela Cruz: final ERD image and EF Core text in Section V
+* ☐ Albano: README with setup steps, demo accounts and repository link. Branch and pull request screenshots for Section II
+* ☐ Siaga: final feature outcomes table for Section VII (honest: Implemented, Modified or Dropped)
+* ☐ Salvaloza: put all screenshots in place and fix the layout
+Monday, Dec 14 (submit this evening)
+* ☐ Albano: merge develop into main through a pull request. Check that main builds and runs from a fresh clone
+* ☐ Everyone: read the whole report once and fix mistakes in your own section
+* ☐ Salvaloza: finish Section VII (goal, outcomes, deployment status, lessons learned, one line from each member), then export the PDF
+* ☐ Salvaloza and Albano: compare the PDF with the professor's template (cover title, roles table, sprint table, headings in order, no table split across a page)
+* ☐ Albano: submit the repository link and the PDF, and confirm it shows as received
+Tuesday, Dec 15: buffer only, for submission problems. Do not change code.
+Final checklist before submitting
+* ☐ Repository is public, the link works, and main holds the final code
+* ☐ Branches and pull requests from all five members are visible
+* ☐ App builds with no errors and runs from a fresh clone with seed data
+* ☐ No real patient data, passwords or connection secrets in the repository
+* ☐ Report follows the template, Sections I to VII, with the cover page title filled in
+* ☐ Roles table has all five names, and the sprint table statuses are true
+* ☐ Test table has real screenshots, and failed tests are shown honestly
+* ☐ Section VII lists dropped or changed features honestly
+11. The report (what to write, and who writes it)
+The professor's template has seven sections. This is the writer for each one, based on the sprint plan.
+Section
+	What goes in it
+	Writer
+	Cover page
+	Replace "PROJECT TITLE" with "PUP Clinic Management System"
+	Salvaloza
+	I. Project Overview and SDLC Approach
+	Name, 2 to 3 objectives, 1 to 2 paragraph description, features list, roles table (all five names), sprint timeline
+	Siaga
+	II. Version Control and Collaboration
+	Branching strategy (main, develop, feature branches), repository link, branch and pull request screenshots
+	Albano
+	III. System Architecture and MVC
+	Show Model, View and Controller for one feature, for example Visits. Add the UI/UX design of that screen next to the built screen (Albano and Siaga supply it)
+	Dela Cruz
+	IV. OOP and SOLID
+	Where encapsulation, inheritance, polymorphism and abstraction appear, plus a code snippet from IFollowUpService
+	Salvaloza
+	V. Database and Entity Framework
+	ERD image, tables and relationships, how Code-First migrations created the database
+	Dela Cruz
+	VI. Quality Assurance and Unit Testing
+	Testing strategy and the test case table with real screenshots. Guevarra puts it together, and every member supplies the results for their own modules
+	Guevarra
+	VII. Conclusion and Outcomes
+	Goal restated, feature outcomes (Implemented, Modified or Dropped), deployment status, lessons learned
+	Salvaloza, with a line from everyone
+	Check the sprint timeline in Section I. The template currently shows Sprint 2 "In Progress" and Sprint 3 "Blocked". Update every status so it is true on the day you submit.
+12. Copy-and-paste templates
+GitHub issue (one per backlog item)
+Title: S3-05 Patients CRUD and search
+Story: As a clinician, I want to add and search patients so that I can find a record quickly.
+Acceptance criteria:
+- [ ] ...
+Owner: Dela Cruz | Size: M | Milestone: Sprint 3 | Label: must-have
+Pull request description
+What changed:
+Linked issue: Closes #
+Screenshot:
+Checklist:
+- [ ] Builds with no errors
+- [ ] No business logic in the controller or the view
+- [ ] A ViewModel is used for each form
+- [ ] Role authorization applied
+- [ ] At least two test cases written
+Daily Scrum message
+Name:
+Yesterday:
+Today:
+Blocked by:
+Bug report (GitHub issue, label: bug)
+Found by: | Module: | Test case:
+Steps to reproduce:
+Expected:
+Actual:
+Screenshot:
+Assigned to the module owner
+Test case row (for Section VI)
+Test Case No.
+	Test Scenario
+	Expected Result
+	Actual Result
+	Status
+	TC-01
+	What is tested
+	What should happen
+	[screenshot]
+	Passed or Failed
+	13. Words you may not know
+Word
+	Plain meaning
+	Sprint
+	A short work period (about one week) with a goal
+	Backlog
+	The list of everything we still need to build
+	Scrum Master
+	The person who keeps the team organized and runs the daily meeting
+	Pull request (PR)
+	A request to add your code to the shared branch. A teammate checks it first
+	Branch
+	Your own copy of the code to work on safely
+	main / develop
+	main is the final stable code. develop is where finished work is combined
+	Merge
+	Combining your branch into another branch
+	CRUD
+	Create, Read (view), Update (edit), Delete
+	ERD
+	A picture of the database tables and how they connect
+	Migration
+	A script that creates or changes the database tables from your C# classes
+	Seed data
+	Fake starter data so the app has something to show
+	ViewModel
+	A class that holds only the data a page or form needs
+	Service
+	A class that holds the business rules, so the controller stays simple
+	Role authorization
+	Checking the user's role before letting them open a page
+	Audit log
+	A record of who did what, and when
+	Feature freeze
+	After this date, no new features. Only bug fixes
+	Fresh clone
+	Downloading the repository again from scratch to prove it runs on any computer
+	Stand-up / Daily Scrum
+	A short daily check-in: yesterday, today, blocked by
