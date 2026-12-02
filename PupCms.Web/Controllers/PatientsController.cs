@@ -7,7 +7,7 @@ using PupCms.Web.ViewModels;
 
 namespace PupCms.Web.Controllers;
 
-[Authorize(Roles = "Admin")]
+[Authorize(Roles = AppRoles.Admin)]
 public sealed class PatientsController : Controller
 {
     private const string DuplicateIdNumberMessage = "This ID number is already registered.";
