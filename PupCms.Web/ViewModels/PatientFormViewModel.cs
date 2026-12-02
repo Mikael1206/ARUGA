@@ -1,0 +1,65 @@
+using System.ComponentModel.DataAnnotations;
+
+namespace PupCms.Web.ViewModels;
+
+public sealed class PatientFormViewModel
+{
+    public int PatientId { get; set; }
+
+    [Required]
+    [StringLength(50)]
+    [Display(Name = "ID number")]
+    public string IdNumber { get; set; } = string.Empty;
+
+    [Required]
+    [StringLength(100)]
+    [Display(Name = "First name")]
+    public string FirstName { get; set; } = string.Empty;
+
+    [StringLength(100)]
+    [Display(Name = "Middle name")]
+    public string? MiddleName { get; set; }
+
+    [Required]
+    [StringLength(100)]
+    [Display(Name = "Last name")]
+    public string LastName { get; set; } = string.Empty;
+
+    [Required]
+    [StringLength(30)]
+    public string Sex { get; set; } = string.Empty;
+
+    [Required]
+    [DataType(DataType.Date)]
+    [Display(Name = "Date of birth")]
+    public DateTime? DateOfBirth { get; set; }
+
+    [Required]
+    [StringLength(150)]
+    public string College { get; set; } = string.Empty;
+
+    [Required]
+    [StringLength(150)]
+    public string Program { get; set; } = string.Empty;
+
+    [Range(1, 8)]
+    [Display(Name = "Year level")]
+    public int YearLevel { get; set; }
+
+    [Required]
+    [StringLength(30)]
+    [RegularExpression(@"^(09|\+639)\d{9}$", ErrorMessage = "Enter a valid Philippine mobile number (09XXXXXXXXX or +639XXXXXXXXX).")]
+    [Display(Name = "Contact number")]
+    public string ContactNo { get; set; } = string.Empty;
+
+    [Required]
+    [StringLength(200)]
+    [Display(Name = "Emergency contact name")]
+    public string EmergencyContactName { get; set; } = string.Empty;
+
+    [Required]
+    [StringLength(30)]
+    [RegularExpression(@"^(09|\+639)\d{9}$", ErrorMessage = "Enter a valid Philippine mobile number (09XXXXXXXXX or +639XXXXXXXXX).")]
+    [Display(Name = "Emergency contact number")]
+    public string EmergencyContactNo { get; set; } = string.Empty;
+}
