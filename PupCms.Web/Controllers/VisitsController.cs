@@ -1,0 +1,196 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using PupCms.Web.Services;
+using PupCms.Web.ViewModels;
+
+namespace PupCms.Web.Controllers;
+
+[Authorize(Roles = "Admin")]
+public sealed class VisitsController : Controller
+{
+    private readonly IVisitService _visitService;
+
+    public VisitsController(IVisitService visitService)
+    {
+        _visitService = visitService;
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Index(int patientId)
+    {
+        var model = await _visitService.GetVisitsByPatientAsync(patientId);
+        if (model is null)
+        {
+            TempData["ErrorMessage"] = "The requested patient could not be found.";
+            return RedirectToAction("Index", "Patients");
+        }
+
+        return View(model);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Create(int patientId)
+    {
+        var patientName = await _visitService.GetPatientNameAsync(patientId);
+        if (patientName is null)
+        {
+            TempData["ErrorMessage"] = "The requested patient could not be found.";
+            return RedirectToAction("Index", "Patients");
+        }
+
+        return View(new VisitCreateViewModel
+        {
+            PatientId = patientId,
+            PatientName = patientName,
+            VisitDate = DateTime.Today
+        });
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Create(VisitCreateViewModel model)
+    {
+        if (!ModelState.IsValid)
+        {
+            return await ReturnCreateViewAsync(model);
+        }
+
+        var clinicianId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrWhiteSpace(clinicianId))
+        {
+            return Challenge();
+        }
+
+        var result = await _visitService.CreateAsync(model, clinicianId);
+        if (!result.Succeeded)
+        {
+            model.PatientName = await _visitService.GetPatientNameAsync(model.PatientId) ?? string.Empty;
+            if (string.IsNullOrEmpty(model.PatientName))
+            {
+                TempData["ErrorMessage"] = result.ErrorMessage ?? "The visit could not be created.";
+                return RedirectToAction("Index", "Patients");
+            }
+
+            ModelState.AddModelError(string.Empty, result.ErrorMessage ?? "The visit could not be created.");
+            return View(model);
+        }
+
+        TempData["SuccessMessage"] = "Visit added successfully.";
+        return RedirectToAction(nameof(Index), new { patientId = result.PatientId });
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Details(int id)
+    {
+        var model = await _visitService.GetVisitByIdAsync(id);
+        if (model is null)
+        {
+            TempData["ErrorMessage"] = "The requested visit could not be found.";
+            return RedirectToAction("Index", "Patients");
+        }
+
+        return View(model);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Edit(int id)
+    {
+        var model = await _visitService.GetVisitForEditAsync(id);
+        if (model is null)
+        {
+            TempData["ErrorMessage"] = "The requested visit could not be found.";
+            return RedirectToAction("Index", "Patients");
+        }
+
+        return View(model);
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(VisitEditViewModel model)
+    {
+        if (!ModelState.IsValid)
+        {
+            return await ReturnEditViewAsync(model);
+        }
+
+        var result = await _visitService.UpdateAsync(model);
+        if (!result.Succeeded)
+        {
+            var existingVisit = await _visitService.GetVisitForEditAsync(model.VisitId);
+            if (existingVisit is null)
+            {
+                TempData["ErrorMessage"] = result.ErrorMessage ?? "The visit could not be updated.";
+                return RedirectToAction("Index", "Patients");
+            }
+
+            model.PatientId = existingVisit.PatientId;
+            model.PatientName = existingVisit.PatientName;
+            ModelState.AddModelError(string.Empty, result.ErrorMessage ?? "The visit could not be updated.");
+            return View(model);
+        }
+
+        TempData["SuccessMessage"] = "Visit updated successfully.";
+        return RedirectToAction(nameof(Index), new { patientId = result.PatientId });
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Delete(int id)
+    {
+        var model = await _visitService.GetVisitForDeleteAsync(id);
+        if (model is null)
+        {
+            TempData["ErrorMessage"] = "The requested visit could not be found.";
+            return RedirectToAction("Index", "Patients");
+        }
+
+        return View(model);
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Delete(VisitDeleteViewModel model)
+    {
+        if (!ModelState.IsValid)
+        {
+            TempData["ErrorMessage"] = "The delete request was invalid.";
+            return RedirectToAction("Index", "Patients");
+        }
+
+        var result = await _visitService.DeleteAsync(model.VisitId);
+        if (!result.Succeeded)
+        {
+            TempData["ErrorMessage"] = result.ErrorMessage ?? "The visit could not be deleted.";
+            return result.PatientId is int patientId
+                ? RedirectToAction(nameof(Index), new { patientId })
+                : RedirectToAction("Index", "Patients");
+        }
+
+        TempData["SuccessMessage"] = "Visit deleted successfully.";
+        return RedirectToAction(nameof(Index), new { patientId = result.PatientId });
+    }
+
+    private async Task<IActionResult> ReturnCreateViewAsync(VisitCreateViewModel model)
+    {
+        model.PatientName = await _visitService.GetPatientNameAsync(model.PatientId) ?? string.Empty;
+        if (string.IsNullOrEmpty(model.PatientName))
+        {
+            TempData["ErrorMessage"] = "The requested patient could not be found.";
+            return RedirectToAction("Index", "Patients");
+        }
+
+        return View(model);
+    }
+
+    private async Task<IActionResult> ReturnEditViewAsync(VisitEditViewModel model)
+    {
+        var existingVisit = await _visitService.GetVisitForEditAsync(model.VisitId);
+        if (existingVisit is null)
+        {
+            TempData["ErrorMessage"] = "The requested visit could not be found.";
+            return RedirectToAction("Index", "Patients");
+        }
+
+        model.PatientId = existingVisit.PatientId;
+        model.PatientName = existingVisit.PatientName;
+        return View(model);
+    }
+}

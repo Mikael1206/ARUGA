@@ -1,0 +1,23 @@
+@model PupCms.Web.ViewModels.VisitCreateViewModel
+
+@{
+    ViewData["Title"] = "Add visit";
+}
+
+<h1 class="h3 mb-3">Add visit</h1>
+
+<form asp-action="Create" method="post">
+    @Html.AntiForgeryToken()
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <p><strong>Patient:</strong> @Model.PatientName</p>
+    <input asp-for="PatientId" type="hidden" />
+    <span asp-validation-for="PatientId" class="text-danger"></span>
+    <partial name="_VisitFields" model="Model" />
+    <button type="submit" class="btn btn-primary">Save visit</button>
+    <a asp-action="Index" asp-route-patientId="@Model.PatientId" class="btn btn-outline-secondary">Cancel</a>
+</form>
+
+@section Scripts {
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <partial name="_ValidationScriptsPartial" />
+}

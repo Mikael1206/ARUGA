@@ -35,6 +35,7 @@ builder.Services
 
 builder.Services.AddScoped<IAccountService, AccountService>();
 builder.Services.AddScoped<IPatientService, PatientService>();
+builder.Services.AddScoped<IVisitService, VisitService>();
 
 if (OperatingSystem.IsWindows())
 {
