@@ -77,7 +77,9 @@ public sealed class VisitsController : Controller
         }
 
         TempData["SuccessMessage"] = "Visit added successfully.";
-        return RedirectToAction(nameof(Index), new { patientId = result.PatientId });
+        return result.VisitId is int visitId
+            ? RedirectToAction(nameof(Details), new { id = visitId })
+            : RedirectToAction(nameof(Index), new { patientId = result.PatientId });
     }
 
     [HttpGet]

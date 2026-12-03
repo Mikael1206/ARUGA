@@ -61,7 +61,7 @@ public sealed class PatientService : IPatientService
         _db.Patients.Add(patient);
         await _db.SaveChangesAsync();
 
-        return new PatientOperationResult(true);
+        return new PatientOperationResult(true, PatientId: patient.PatientId);
     }
 
     public async Task<PatientOperationResult> UpdateAsync(PatientFormViewModel model)

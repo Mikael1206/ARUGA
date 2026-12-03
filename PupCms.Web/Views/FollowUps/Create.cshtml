@@ -1,0 +1,58 @@
+@model PupCms.Web.ViewModels.FollowUpCreateViewModel
+
+@{
+    ViewData["Title"] = "Schedule a follow-up";
+}
+
+<h1 class="h3 mb-3">Schedule a follow-up</h1>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <h2 class="h5">Visit details</h2>
+        <p class="mb-1"><strong>Patient:</strong> @Model.PatientName</p>
+        <p class="mb-1"><strong>Visit on:</strong> @Model.VisitDate.ToString("MMM d, yyyy h:mm tt")</p>
+        <p class="mb-0"><strong>Complaint:</strong> @Model.Complaint</p>
+    </div>
+</div>
+
+<form asp-action="Create" method="post">
+    @Html.AntiForgeryToken()
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <input asp-for="VisitId" type="hidden" />
+    <input asp-for="PatientId" type="hidden" />
+
+    <div class="mb-3">
+        <label asp-for="ScheduledDate" class="form-label"></label>
+        <input asp-for="ScheduledDate" type="datetime-local" class="form-control" />
+        <span asp-validation-for="ScheduledDate" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Reason" class="form-label"></label>
+        <input asp-for="Reason" class="form-control" placeholder="Wound dressing check" />
+        <span asp-validation-for="Reason" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Instructions" class="form-label"></label>
+        <textarea asp-for="Instructions" class="form-control" rows="3"></textarea>
+        <div class="form-text">The student will see this in their account.</div>
+        <span asp-validation-for="Instructions" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="AssignedClinicianId" class="form-label"></label>
+        <select asp-for="AssignedClinicianId" asp-items="Model.Clinicians" class="form-select">
+            <option value="">Choose a clinic staff member</option>
+        </select>
+        <span asp-validation-for="AssignedClinicianId" class="text-danger"></span>
+        @if (Model.Clinicians.Count == 0)
+        {
+            <div class="form-text text-danger">No approved clinic staff accounts are available to assign.</div>
+        }
+    </div>
+
+    <button type="submit" class="btn btn-primary">Schedule follow-up</button>
+    <a asp-controller="Visits" asp-action="Details" asp-route-id="@Model.VisitId" class="btn btn-outline-secondary">Cancel</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

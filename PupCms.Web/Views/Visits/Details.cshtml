@@ -6,6 +6,15 @@
 
 <h1 class="h3 mb-3">Visit details</h1>
 
+@if (TempData["SuccessMessage"] is string successMessage)
+{
+    <div class="alert alert-success" role="alert">@successMessage</div>
+}
+@if (TempData["ErrorMessage"] is string errorMessage)
+{
+    <div class="alert alert-danger" role="alert">@errorMessage</div>
+}
+
 <dl class="row">
     <dt class="col-sm-3">Patient</dt>
     <dd class="col-sm-9">@Model.PatientName</dd>
@@ -28,5 +37,6 @@
 </dl>
 
 <a asp-action="Edit" asp-route-id="@Model.VisitId" class="btn btn-primary">Edit</a>
+<a asp-controller="FollowUps" asp-action="Create" asp-route-visitId="@Model.VisitId" class="btn btn-outline-primary">Schedule a follow-up</a>
 <a asp-action="Delete" asp-route-id="@Model.VisitId" class="btn btn-outline-danger">Delete</a>
 <a asp-action="Index" asp-route-patientId="@Model.PatientId" class="btn btn-outline-secondary">Back to visits</a>

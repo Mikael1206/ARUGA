@@ -3,7 +3,7 @@ using PupCms.Web.ViewModels;
 
 namespace PupCms.Web.Services;
 
-public sealed record PatientOperationResult(bool Succeeded, string? ErrorMessage = null);
+public sealed record PatientOperationResult(bool Succeeded, string? ErrorMessage = null, int? PatientId = null);
 
 public interface IPatientService
 {
