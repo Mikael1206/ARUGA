@@ -27,6 +27,8 @@ public sealed class PatientFormViewModel
 
     [Required]
     [StringLength(30)]
+    [RegularExpression("^(Female|Male)$", ErrorMessage = "Choose Female or Male.")]
+    [Display(Name = "Sex at birth")]
     public string Sex { get; set; } = string.Empty;
 
     [Required]
@@ -36,10 +38,12 @@ public sealed class PatientFormViewModel
 
     [Required]
     [StringLength(150)]
+    [Display(Name = "College")]
     public string College { get; set; } = string.Empty;
 
     [Required]
     [StringLength(150)]
+    [Display(Name = "Program")]
     public string Program { get; set; } = string.Empty;
 
     [Range(1, 8)]

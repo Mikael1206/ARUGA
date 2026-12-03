@@ -11,6 +11,6 @@ public interface IPatientService
     Task<Patient?> GetByIdAsync(int patientId);
     Task<PatientOperationResult> CreateAsync(PatientFormViewModel model);
     Task<PatientOperationResult> UpdateAsync(PatientFormViewModel model);
-    Task<bool> DeleteAsync(int patientId);
+    Task<PatientOperationResult> DeleteAsync(int patientId);
     Task<bool> IdNumberExistsAsync(string idNumber, int? excludePatientId = null);
 }

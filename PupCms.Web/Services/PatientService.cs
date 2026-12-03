@@ -8,6 +8,7 @@ namespace PupCms.Web.Services;
 public sealed class PatientService : IPatientService
 {
     private const string DuplicateIdNumberMessage = "This ID number is already registered.";
+    private const string StudentIdClaimType = "IdNumber";
 
     private readonly ApplicationDbContext _db;
 
@@ -44,6 +45,11 @@ public sealed class PatientService : IPatientService
 
     public async Task<PatientOperationResult> CreateAsync(PatientFormViewModel model)
     {
+        if (!CollegeProgramCatalog.IsValid(model.College, model.Program))
+        {
+            return new PatientOperationResult(false, "Choose a program offered by the selected college.");
+        }
+
         if (await IdNumberExistsAsync(model.IdNumber))
         {
             return new PatientOperationResult(false, DuplicateIdNumberMessage);
@@ -51,6 +57,7 @@ public sealed class PatientService : IPatientService
 
         var patient = new Patient();
         UpdatePatient(patient, model);
+        patient.UserId = await FindStudentUserIdAsync(patient.IdNumber);
         _db.Patients.Add(patient);
         await _db.SaveChangesAsync();
 
@@ -59,6 +66,11 @@ public sealed class PatientService : IPatientService
 
     public async Task<PatientOperationResult> UpdateAsync(PatientFormViewModel model)
     {
+        if (!CollegeProgramCatalog.IsValid(model.College, model.Program))
+        {
+            return new PatientOperationResult(false, "Choose a program offered by the selected college.");
+        }
+
         var patient = await _db.Patients
             .SingleOrDefaultAsync(candidate => candidate.PatientId == model.PatientId);
         if (patient is null)
@@ -71,25 +83,55 @@ public sealed class PatientService : IPatientService
             return new PatientOperationResult(false, DuplicateIdNumberMessage);
         }
 
+        var previousIdNumber = patient.IdNumber;
         UpdatePatient(patient, model);
+        var linkedUserId = await FindStudentUserIdAsync(patient.IdNumber);
+        if (linkedUserId is not null)
+        {
+            patient.UserId = linkedUserId;
+        }
+        else if (!string.Equals(previousIdNumber, patient.IdNumber, StringComparison.Ordinal))
+        {
+            patient.UserId = null;
+        }
+
         await _db.SaveChangesAsync();
 
         return new PatientOperationResult(true);
     }
 
-    public async Task<bool> DeleteAsync(int patientId)
+    public async Task<PatientOperationResult> DeleteAsync(int patientId)
     {
         var patient = await _db.Patients
             .SingleOrDefaultAsync(candidate => candidate.PatientId == patientId);
         if (patient is null)
         {
-            return false;
+            return new PatientOperationResult(false, "The requested patient could not be found.");
+        }
+
+        if (await _db.Visits.AnyAsync(visit => visit.PatientId == patientId))
+        {
+            var fullName = string.Join(' ', new[] { patient.FirstName, patient.MiddleName, patient.LastName }
+                .Where(name => !string.IsNullOrWhiteSpace(name)));
+            return new PatientOperationResult(false, $"{fullName} has visits and cannot be deleted.");
+        }
+
+        if (await _db.FollowUps.AnyAsync(followUp => followUp.PatientId == patientId)
+            || await _db.MedicalCertificates.AnyAsync(certificate => certificate.PatientId == patientId))
+        {
+            return new PatientOperationResult(false, "This patient cannot be deleted because it has linked records.");
         }
 
         _db.Patients.Remove(patient);
         await _db.SaveChangesAsync();
-        return true;
+        return new PatientOperationResult(true);
     }
+
+    private Task<string?> FindStudentUserIdAsync(string idNumber) =>
+        _db.UserClaims
+            .Where(claim => claim.ClaimType == StudentIdClaimType && claim.ClaimValue == idNumber)
+            .Select(claim => (string?)claim.UserId)
+            .FirstOrDefaultAsync();
 
     public Task<bool> IdNumberExistsAsync(string idNumber, int? excludePatientId = null)
     {
