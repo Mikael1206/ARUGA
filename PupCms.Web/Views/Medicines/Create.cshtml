@@ -1,0 +1,20 @@
+@model PupCms.Web.ViewModels.MedicineFormViewModel
+
+@{
+    ViewData["Title"] = "Add medicine";
+}
+
+<h1>Add medicine</h1>
+<form asp-action="Create" method="post">
+    @Html.AntiForgeryToken()
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <partial name="_Form" model="Model" />
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Save medicine</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
