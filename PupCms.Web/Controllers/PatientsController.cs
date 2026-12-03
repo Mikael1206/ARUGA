@@ -33,14 +33,21 @@ public sealed class PatientsController : Controller
     [HttpGet]
     public IActionResult Create()
     {
+        PopulateAcademicOptions();
         return View(new PatientFormViewModel());
     }
 
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(PatientFormViewModel model)
     {
+        if (!CollegeProgramCatalog.IsValid(model.College, model.Program))
+        {
+            ModelState.AddModelError(nameof(model.Program), "Choose a program offered by the selected college.");
+        }
+
         if (!ModelState.IsValid)
         {
+            PopulateAcademicOptions(model.College);
             return View(model);
         }
 
@@ -84,14 +91,22 @@ public sealed class PatientsController : Controller
             return RedirectToAction(nameof(Index));
         }
 
-        return View(ToFormViewModel(patient));
+        var model = ToFormViewModel(patient);
+        PopulateAcademicOptions(model.College);
+        return View(model);
     }
 
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(PatientFormViewModel model)
     {
+        if (!CollegeProgramCatalog.IsValid(model.College, model.Program))
+        {
+            ModelState.AddModelError(nameof(model.Program), "Choose a program offered by the selected college.");
+        }
+
         if (!ModelState.IsValid)
         {
+            PopulateAcademicOptions(model.College);
             return View(model);
         }
 
@@ -110,6 +125,20 @@ public sealed class PatientsController : Controller
 
         TempData["SuccessMessage"] = "Patient updated successfully.";
         return RedirectToAction(nameof(Index));
+    }
+
+    [HttpGet]
+    public IActionResult Programs(string college)
+    {
+        return Json(CollegeProgramCatalog.GetPrograms(college));
+    }
+
+    private void PopulateAcademicOptions(string? selectedCollege = null)
+    {
+        ViewBag.Colleges = new Microsoft.AspNetCore.Mvc.Rendering.SelectList(
+            CollegeProgramCatalog.Colleges, "Code", "DisplayName", selectedCollege);
+        ViewBag.Programs = new Microsoft.AspNetCore.Mvc.Rendering.SelectList(
+            CollegeProgramCatalog.GetPrograms(selectedCollege), "Code", "DisplayName");
     }
 
     [HttpGet]
@@ -141,16 +170,17 @@ public sealed class PatientsController : Controller
 
         try
         {
-            if (!await _patientService.DeleteAsync(model.PatientId))
+            var result = await _patientService.DeleteAsync(model.PatientId);
+            if (!result.Succeeded)
             {
-                TempData["ErrorMessage"] = "The requested patient could not be found.";
+                TempData["ErrorMessage"] = result.ErrorMessage ?? "The patient could not be deleted.";
                 return RedirectToAction(nameof(Index));
             }
         }
         catch (DbUpdateException)
         {
             TempData["ErrorMessage"] =
-                "This patient cannot be deleted because related records, such as visits or follow-ups, still exist.";
+                "This patient cannot be deleted because it has linked records.";
             return RedirectToAction(nameof(Index));
         }
 

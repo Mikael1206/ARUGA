@@ -23,6 +23,33 @@ public static class DbSeeder
             await db.Database.MigrateAsync();
         }
 
+        // Existing records may predate the college/program catalog. Normalize
+        // only invalid pairs to the agreed temporary CCIS/BSCS values.
+        var existingPatients = await db.Patients.ToListAsync();
+        foreach (var patient in existingPatients)
+        {
+            // Migrate the two previously stored full college names to the
+            // newly specified database codes while retaining valid programs.
+            var collegeCode = patient.College switch
+            {
+                "College of Science" => "CS",
+                "Institute of Technology" => "ITech",
+                _ => patient.College
+            };
+
+            if (CollegeProgramCatalog.IsValid(collegeCode, patient.Program))
+            {
+                patient.College = collegeCode;
+            }
+            else
+            {
+                // Legacy demo/invalid records use the agreed temporary pair.
+                patient.College = "CCIS";
+                patient.Program = "BSCS";
+            }
+        }
+        await db.SaveChangesAsync();
+
         var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
         var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
 
@@ -63,8 +90,8 @@ public static class DbSeeder
                     LastName = $"Student {index + 1:00}",
                     Sex = index % 2 == 0 ? "Female" : "Male",
                     DateOfBirth = new DateTime(2000 + index, 1 + index, 10 + index),
-                    College = index % 2 == 0 ? "Demo College of Science" : "Demo College of Arts",
-                    Program = index % 2 == 0 ? "Demo Program A" : "Demo Program B",
+                    College = "CCIS",
+                    Program = "BSCS",
                     YearLevel = index % 4 + 1,
                     ContactNo = $"090000000{index + 1}",
                     EmergencyContactName = $"Demo Contact {index + 1:00}",
