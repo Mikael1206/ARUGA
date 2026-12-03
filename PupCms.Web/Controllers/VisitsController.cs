@@ -1,12 +1,13 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using PupCms.Web.Models;
 using PupCms.Web.Services;
 using PupCms.Web.ViewModels;
 
 namespace PupCms.Web.Controllers;
 
-[Authorize(Roles = "Admin")]
+[Authorize(Roles = AppRoles.Admin)]
 public sealed class VisitsController : Controller
 {
     private readonly IVisitService _visitService;

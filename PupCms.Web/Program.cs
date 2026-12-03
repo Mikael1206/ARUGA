@@ -37,15 +37,17 @@ builder.Services.AddScoped<IAccountService, AccountService>();
 builder.Services.AddScoped<IPatientService, PatientService>();
 builder.Services.AddScoped<IVisitService, VisitService>();
 
-if (OperatingSystem.IsWindows())
+var dbProvider = builder.Configuration["DatabaseProvider"];
+if (string.Equals(dbProvider, "Sqlite", StringComparison.OrdinalIgnoreCase)
+    || (!OperatingSystem.IsWindows() && string.IsNullOrWhiteSpace(dbProvider)))
 {
     builder.Services.AddDbContext<ApplicationDbContext>(options =>
-        options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+        options.UseSqlite(builder.Configuration.GetConnectionString("SqliteConnection")));
 }
 else
 {
     builder.Services.AddDbContext<ApplicationDbContext>(options =>
-        options.UseSqlite(builder.Configuration.GetConnectionString("SqliteConnection")));
+        options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 }
 
 var app = builder.Build();
