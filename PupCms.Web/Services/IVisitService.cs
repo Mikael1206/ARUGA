@@ -2,7 +2,11 @@ using PupCms.Web.ViewModels;
 
 namespace PupCms.Web.Services;
 
-public sealed record VisitOperationResult(bool Succeeded, string? ErrorMessage = null, int? PatientId = null);
+public sealed record VisitOperationResult(
+    bool Succeeded,
+    string? ErrorMessage = null,
+    int? PatientId = null,
+    int? VisitId = null);
 
 public interface IVisitService
 {

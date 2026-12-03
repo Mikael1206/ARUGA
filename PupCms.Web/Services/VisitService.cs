@@ -152,7 +152,7 @@ public sealed class VisitService : IVisitService
         _db.Visits.Add(visit);
         await _db.SaveChangesAsync();
 
-        return new VisitOperationResult(true, PatientId: visit.PatientId);
+        return new VisitOperationResult(true, PatientId: visit.PatientId, VisitId: visit.VisitId);
     }
 
     public async Task<VisitOperationResult> UpdateAsync(VisitEditViewModel model)

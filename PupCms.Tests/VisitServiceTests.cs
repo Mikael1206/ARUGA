@@ -50,7 +50,9 @@ public class VisitServiceTests
 
         Assert.True(result.Succeeded);
         Assert.Equal(patient.PatientId, result.PatientId);
+        Assert.NotNull(result.VisitId);
         Assert.Equal(1, await db.Visits.CountAsync());
+        Assert.True(await db.Visits.AnyAsync(visit => visit.VisitId == result.VisitId));
     }
 
     [Fact]

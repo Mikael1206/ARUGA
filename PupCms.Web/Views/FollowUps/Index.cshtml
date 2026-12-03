@@ -1,0 +1,100 @@
+@model PupCms.Web.ViewModels.FollowUpListViewModel
+
+@{
+    ViewData["Title"] = "Follow-ups";
+    var filters = new[]
+    {
+        (Value: "all", Label: "All"),
+        (Value: "Scheduled", Label: "Scheduled"),
+        (Value: "Completed", Label: "Completed"),
+        (Value: "Missed", Label: "Missed"),
+        (Value: "Rescheduled", Label: "Rescheduled"),
+        (Value: "Cancelled", Label: "Cancelled")
+    };
+}
+
+<form asp-action="Index" method="get" class="d-flex flex-wrap gap-2 mb-3">
+    <div>
+        <label for="searchText" class="visually-hidden">Search by patient name or ID number</label>
+        <input id="searchText" name="searchText" value="@Model.SearchText"
+               class="form-control" placeholder="Search by patient name or ID number" />
+    </div>
+    <input type="hidden" name="filter" value="@Model.SelectedFilter" />
+    <button type="submit" class="btn btn-outline-primary">Search</button>
+</form>
+
+<h1 class="h3 mb-3">Follow-ups</h1>
+
+@if (TempData["SuccessMessage"] is string successMessage)
+{
+    <div class="alert alert-success" role="alert">@successMessage</div>
+}
+@if (TempData["ErrorMessage"] is string errorMessage)
+{
+    <div class="alert alert-danger" role="alert">@errorMessage</div>
+}
+
+<nav class="d-flex flex-wrap gap-2 mb-3" aria-label="Follow-up status filters">
+    @foreach (var filter in filters)
+    {
+        <a asp-action="Index" asp-route-searchText="@Model.SearchText" asp-route-filter="@filter.Value"
+           class="btn btn-sm @(Model.SelectedFilter == filter.Value ? "btn-primary" : "btn-outline-primary")"
+           aria-current="@(Model.SelectedFilter == filter.Value ? "page" : null)">
+            @filter.Label
+        </a>
+    }
+</nav>
+
+@if (Model.FollowUps.Count == 0)
+{
+    if (!string.IsNullOrWhiteSpace(Model.SearchText))
+    {
+        <p>No follow-ups found. Try a different patient name or ID number.</p>
+    }
+    else
+    {
+        <p>No follow-ups here yet.</p>
+    }
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>Patient</th>
+                    <th>Reason</th>
+                    <th>Scheduled for</th>
+                    <th>Assigned to</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var followUp in Model.FollowUps)
+                {
+                    var statusClass = followUp.Status switch
+                    {
+                        "Scheduled" => "bg-primary",
+                        "Completed" => "bg-success",
+                        "Missed" => "bg-warning text-dark",
+                        "Cancelled" => "bg-danger",
+                        "Rescheduled" => "bg-secondary",
+                        _ => "bg-secondary"
+                    };
+                    <tr>
+                        <td>
+                            @followUp.PatientName
+                            <span class="d-block text-muted">@followUp.PatientIdNumber</span>
+                        </td>
+                        <td>@followUp.Reason</td>
+                        <td>@followUp.ScheduledDate.ToString("MMM d, yyyy h:mm tt")</td>
+                        <td>@followUp.AssignedClinicianName</td>
+                        <td><span class="badge @statusClass">@followUp.Status</span></td>
+                        <td><a asp-controller="Visits" asp-action="Details" asp-route-id="@followUp.VisitId" class="btn btn-sm btn-outline-primary">View visit</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

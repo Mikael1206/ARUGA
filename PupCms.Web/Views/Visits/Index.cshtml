@@ -46,7 +46,11 @@ else
                         <td>@($"{visit.Temperature:0.0} °C, {visit.BloodPressure}, {visit.PulseRate} bpm")</td>
                         <td>@visit.Assessment</td>
                         <td>
-                            <a asp-action="Details" asp-route-id="@visit.VisitId" class="btn btn-sm btn-outline-primary">View</a>
+                            <div class="d-flex flex-wrap gap-2">
+                                <a asp-action="Details" asp-route-id="@visit.VisitId" class="btn btn-sm btn-outline-primary">View visit</a>
+                                <a asp-controller="FollowUps" asp-action="Create" asp-route-visitId="@visit.VisitId"
+                                   class="btn btn-sm btn-outline-secondary">Schedule a follow-up</a>
+                            </div>
                         </td>
                     </tr>
                 }
