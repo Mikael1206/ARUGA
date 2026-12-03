@@ -172,7 +172,8 @@ public sealed class MedicineService : IMedicineService
         && !string.IsNullOrWhiteSpace(model.Unit)
         && model.StockQuantity is >= 0 and <= MaximumQuantity
         && model.ReorderLevel is >= 0 and <= MaximumQuantity
-        && model.ExpiryDate.HasValue;
+        && model.ExpiryDate.HasValue
+        && model.ExpiryDate.Value.Date >= DateTime.Today;
 
     private static void ApplyForm(Medicine medicine, MedicineFormViewModel model)
     {

@@ -102,6 +102,38 @@ public class MedicineServiceTests
         Assert.True(await db.Medicines.AnyAsync(candidate => candidate.MedicineId == medicine.MedicineId));
     }
 
+    [Fact]
+    public async Task UpdateAsync_WithPastExpiryDate_IsRejected()
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        await using var db = CreateDb(connection);
+        await db.Database.EnsureCreatedAsync();
+
+        var medicine = new Medicine
+        {
+            Name = "Existing medicine",
+            Unit = "Bottle",
+            StockQuantity = 10,
+            ReorderLevel = 3,
+            ExpiryDate = DateTime.Today.AddDays(30)
+        };
+        db.Medicines.Add(medicine);
+        await db.SaveChangesAsync();
+
+        var form = CreateForm();
+        form.MedicineId = medicine.MedicineId;
+        form.Name = "Changed medicine";
+        form.ExpiryDate = DateTime.Today.AddDays(-1);
+
+        var result = await new MedicineService(db).UpdateAsync(form);
+
+        Assert.False(result.Succeeded);
+        await db.Entry(medicine).ReloadAsync();
+        Assert.Equal("Existing medicine", medicine.Name);
+        Assert.Equal(DateTime.Today.AddDays(30), medicine.ExpiryDate);
+    }
+
     private static MedicineFormViewModel CreateForm() =>
         new()
         {

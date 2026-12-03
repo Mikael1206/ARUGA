@@ -76,6 +76,13 @@ public sealed class MedicinesController : Controller
     public async Task<IActionResult> Edit(MedicineFormViewModel model)
     {
         NormalizeBindingErrors();
+        if (ModelState.IsValid && model.ExpiryDate!.Value.Date < DateTime.Today)
+        {
+            ModelState.AddModelError(
+                nameof(model.ExpiryDate),
+                MedicineMessages.ExpiryDateMustBeTodayOrLater);
+        }
+
         if (!ModelState.IsValid)
         {
             return View(model);
