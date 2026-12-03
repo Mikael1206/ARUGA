@@ -1,0 +1,32 @@
+@model PupCms.Web.ViewModels.VisitDetailsViewModel
+
+@{
+    ViewData["Title"] = "Visit details";
+}
+
+<h1 class="h3 mb-3">Visit details</h1>
+
+<dl class="row">
+    <dt class="col-sm-3">Patient</dt>
+    <dd class="col-sm-9">@Model.PatientName</dd>
+    <dt class="col-sm-3">Clinician</dt>
+    <dd class="col-sm-9">@Model.ClinicianName</dd>
+    <dt class="col-sm-3">Visit date</dt>
+    <dd class="col-sm-9">@Model.VisitDate.ToString("g")</dd>
+    <dt class="col-sm-3">Complaint</dt>
+    <dd class="col-sm-9">@Model.Complaint</dd>
+    <dt class="col-sm-3">Temperature</dt>
+    <dd class="col-sm-9">@($"{Model.Temperature:0.0} °C")</dd>
+    <dt class="col-sm-3">Blood pressure</dt>
+    <dd class="col-sm-9">@Model.BloodPressure</dd>
+    <dt class="col-sm-3">Pulse rate</dt>
+    <dd class="col-sm-9">@($"{Model.PulseRate} bpm")</dd>
+    <dt class="col-sm-3">Assessment</dt>
+    <dd class="col-sm-9">@Model.Assessment</dd>
+    <dt class="col-sm-3">Action taken</dt>
+    <dd class="col-sm-9">@Model.ActionTaken</dd>
+</dl>
+
+<a asp-action="Edit" asp-route-id="@Model.VisitId" class="btn btn-primary">Edit</a>
+<a asp-action="Delete" asp-route-id="@Model.VisitId" class="btn btn-outline-danger">Delete</a>
+<a asp-action="Index" asp-route-patientId="@Model.PatientId" class="btn btn-outline-secondary">Back to visits</a>

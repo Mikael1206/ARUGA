@@ -34,4 +34,5 @@
 </dl>
 
 <a asp-action="Edit" asp-route-id="@Model.PatientId" class="btn btn-primary">Edit</a>
+<a asp-controller="Visits" asp-action="Index" asp-route-patientId="@Model.PatientId" class="btn btn-outline-primary">Visits</a>
 <a asp-action="Index" class="btn btn-outline-secondary">Back to patients</a>
