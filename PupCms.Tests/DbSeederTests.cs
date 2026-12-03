@@ -27,6 +27,14 @@ public class DbSeederTests
         using var provider = services.BuildServiceProvider();
 
         await DbSeeder.SeedAsync(provider);
+        await using (var seedScope = provider.CreateAsyncScope())
+        {
+            var seedDb = seedScope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            var existingPatient = await seedDb.Patients.FirstAsync();
+            existingPatient.College = "Demo College of Science";
+            existingPatient.Program = "Demo Program A";
+            await seedDb.SaveChangesAsync();
+        }
         await DbSeeder.SeedAsync(provider);
 
         await using var scope = provider.CreateAsyncScope();
@@ -36,6 +44,8 @@ public class DbSeederTests
         Assert.Equal(8, await db.Users.CountAsync(user => user.IsApproved));
         Assert.Equal(5, await db.Patients.CountAsync());
         Assert.Equal(5, await db.Patients.CountAsync(patient => patient.UserId != null));
+        Assert.Equal(5, await db.Patients.CountAsync(patient =>
+            patient.College == "CCIS" && patient.Program == "BSCS"));
         Assert.Equal(10, await db.Visits.CountAsync());
         Assert.Equal(8, await db.FollowUps.CountAsync());
         Assert.Equal(6, await db.Medicines.CountAsync());

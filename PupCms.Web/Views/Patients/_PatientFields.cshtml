@@ -22,7 +22,11 @@
 </div>
 <div class="mb-3">
     <label asp-for="Sex" class="form-label"></label>
-    <input asp-for="Sex" class="form-control" />
+    <select asp-for="Sex" class="form-select">
+        <option value="">Select sex at birth</option>
+        <option value="Female">Female</option>
+        <option value="Male">Male</option>
+    </select>
     <span asp-validation-for="Sex" class="text-danger"></span>
 </div>
 <div class="mb-3">
@@ -32,12 +36,16 @@
 </div>
 <div class="mb-3">
     <label asp-for="College" class="form-label"></label>
-    <input asp-for="College" class="form-control" />
+    <select asp-for="College" asp-items="ViewBag.Colleges" class="form-select" id="College">
+        <option value="">Select a college</option>
+    </select>
     <span asp-validation-for="College" class="text-danger"></span>
 </div>
 <div class="mb-3">
     <label asp-for="Program" class="form-label"></label>
-    <input asp-for="Program" class="form-control" />
+    <select asp-for="Program" asp-items="ViewBag.Programs" class="form-select" id="Program">
+        <option value="">Select a program</option>
+    </select>
     <span asp-validation-for="Program" class="text-danger"></span>
 </div>
 <div class="mb-3">
@@ -45,6 +53,26 @@
     <input asp-for="YearLevel" class="form-control" />
     <span asp-validation-for="YearLevel" class="text-danger"></span>
 </div>
+
+<script>
+    (() => {
+        const college = document.getElementById("College");
+        const program = document.getElementById("Program");
+        const programsUrl = '@Url.Action("Programs", "Patients")';
+
+        college.addEventListener("change", async () => {
+            program.replaceChildren(new Option("Select a program", ""));
+            if (!college.value) return;
+
+            const response = await fetch(`${programsUrl}?college=${encodeURIComponent(college.value)}`);
+            if (!response.ok) return;
+
+            for (const offering of await response.json()) {
+                program.add(new Option(offering.displayName, offering.code));
+            }
+        });
+    })();
+</script>
 <div class="mb-3">
     <label asp-for="ContactNo" class="form-label"></label>
     <input asp-for="ContactNo" class="form-control" />
