@@ -1,6 +1,139 @@
+@model PupCms.Web.ViewModels.MedicineListViewModel
+@using PupCms.Web.Messages
+
 @{
     ViewData["Title"] = "Medicines";
+    var filters = new[]
+    {
+        (Value: "all", Label: "All"),
+        (Value: "low-stock", Label: "Low stock"),
+        (Value: "expiring-soon", Label: "Expiring soon"),
+        (Value: "expired", Label: "Expired")
+    };
 }
 
 <h1>Medicines</h1>
-<p>This page is not built yet.</p>
+
+@if (TempData["SuccessMessage"] is string successMessage)
+{
+    <div class="alert alert-success" role="alert">@successMessage</div>
+}
+@if (TempData["ErrorMessage"] is string errorMessage)
+{
+    <div class="alert alert-danger" role="alert">@errorMessage</div>
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+    <form asp-action="Index" method="get" class="d-flex gap-2">
+        <div>
+            <label for="searchText" class="visually-hidden">@MedicineMessages.SearchPlaceholder</label>
+            <input id="searchText" name="searchText" value="@Model.SearchText"
+                   class="form-control" placeholder="@MedicineMessages.SearchPlaceholder" />
+        </div>
+        <input type="hidden" name="filter" value="@Model.SelectedFilter" />
+        <button type="submit" class="btn btn-outline-primary">Search</button>
+    </form>
+    <a asp-action="Create" class="btn btn-primary">Add medicine</a>
+</div>
+
+<nav class="d-flex flex-wrap gap-2 mb-3" aria-label="Medicine stock filters">
+    @foreach (var filter in filters)
+    {
+        <a asp-action="Index" asp-route-searchText="@Model.SearchText" asp-route-filter="@filter.Value"
+           class="btn btn-sm @(Model.SelectedFilter == filter.Value ? "btn-primary" : "btn-outline-primary")"
+           aria-current="@(Model.SelectedFilter == filter.Value ? "page" : null)">
+            @filter.Label
+        </a>
+    }
+</nav>
+
+@if (Model.Items.Count == 0 && !Model.HasAnyMedicines)
+{
+    <p>@MedicineMessages.EmptyList</p>
+}
+else if (Model.Items.Count == 0 && !string.IsNullOrWhiteSpace(Model.SearchText))
+{
+    <p>@string.Format(MedicineMessages.NoResults, Model.SearchText)</p>
+}
+else if (Model.Items.Count == 0)
+{
+    <p>No medicines match this filter.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Unit</th>
+                    <th>In stock</th>
+                    <th>Reorder level</th>
+                    <th>Expiry date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var medicine in Model.Items)
+                {
+                    <tr>
+                        <td>@medicine.Name</td>
+                        <td>@medicine.Unit</td>
+                        <td>@medicine.StockQuantity</td>
+                        <td>@medicine.ReorderLevel</td>
+                        <td>@MedicineMessages.FormatDate(medicine.ExpiryDate)</td>
+                        <td><span class="badge @medicine.StatusClass">@medicine.Status</span></td>
+                        <td>
+                            <div class="d-flex flex-wrap gap-2">
+                                <a asp-action="Edit" asp-route-id="@medicine.MedicineId"
+                                   class="btn btn-sm btn-outline-secondary">Edit</a>
+                                <button type="button" class="btn btn-sm btn-outline-danger"
+                                        data-bs-toggle="modal" data-bs-target="#deleteMedicineModal"
+                                        data-medicine-id="@medicine.MedicineId"
+                                        data-medicine-name="@medicine.Name">
+                                    Delete
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+<div class="modal fade" id="deleteMedicineModal" tabindex="-1"
+     aria-labelledby="deleteMedicineTitle" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="deleteMedicineTitle">@MedicineMessages.DeleteDialogTitle</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>@MedicineMessages.DeleteDialogBody</p>
+                <p id="deleteMedicineName" class="fw-semibold"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form asp-action="Delete" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" id="deleteMedicineId" />
+                    <button type="submit" class="btn btn-danger">Delete medicine</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (() => {
+        const modal = document.getElementById("deleteMedicineModal");
+        modal.addEventListener("show.bs.modal", event => {
+            const button = event.relatedTarget;
+            document.getElementById("deleteMedicineId").value = button.dataset.medicineId;
+            document.getElementById("deleteMedicineName").textContent = button.dataset.medicineName;
+        });
+    })();
+</script>
