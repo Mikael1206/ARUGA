@@ -5,6 +5,7 @@ namespace PupCms.Web.ViewModels;
 public sealed class PatientFormViewModel
 {
     public int PatientId { get; set; }
+    public IReadOnlyList<PatientFollowUpViewModel> FollowUps { get; set; } = [];
 
     [Required]
     [StringLength(50)]
@@ -66,4 +67,13 @@ public sealed class PatientFormViewModel
     [RegularExpression(@"^(09|\+639)\d{9}$", ErrorMessage = "Enter a valid Philippine mobile number (09XXXXXXXXX or +639XXXXXXXXX).")]
     [Display(Name = "Emergency contact number")]
     public string EmergencyContactNo { get; set; } = string.Empty;
+}
+
+public sealed class PatientFollowUpViewModel
+{
+    public int FollowUpId { get; set; }
+    public int VisitId { get; set; }
+    public DateTime ScheduledDate { get; set; }
+    public string Reason { get; set; } = string.Empty;
+    public string Status { get; set; } = string.Empty;
 }

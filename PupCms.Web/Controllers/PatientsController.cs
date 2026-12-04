@@ -94,6 +94,7 @@ public sealed class PatientsController : Controller
         }
 
         var model = ToFormViewModel(patient);
+        model.FollowUps = await _patientService.GetFollowUpsAsync(id);
         PopulateAcademicOptions(model.College);
         return View(model);
     }
@@ -108,6 +109,7 @@ public sealed class PatientsController : Controller
 
         if (!ModelState.IsValid)
         {
+            model.FollowUps = await _patientService.GetFollowUpsAsync(model.PatientId);
             PopulateAcademicOptions(model.College);
             return View(model);
         }
@@ -118,6 +120,8 @@ public sealed class PatientsController : Controller
             if (result.ErrorMessage == DuplicateIdNumberMessage)
             {
                 ModelState.AddModelError(nameof(model.IdNumber), DuplicateIdNumberMessage);
+                model.FollowUps = await _patientService.GetFollowUpsAsync(model.PatientId);
+                PopulateAcademicOptions(model.College);
                 return View(model);
             }
 

@@ -37,6 +37,7 @@ builder.Services.AddScoped<IAccountService, AccountService>();
 builder.Services.AddScoped<IPatientService, PatientService>();
 builder.Services.AddScoped<IVisitService, VisitService>();
 builder.Services.AddScoped<IFollowUpService, FollowUpService>();
+builder.Services.AddHostedService<FollowUpStatusBackgroundService>();
 builder.Services.AddScoped<IMedicineService, MedicineService>();
 
 var dbProvider = builder.Configuration["DatabaseProvider"];

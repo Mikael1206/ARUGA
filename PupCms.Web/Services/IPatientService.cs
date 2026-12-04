@@ -9,6 +9,7 @@ public interface IPatientService
 {
     Task<IReadOnlyList<Patient>> GetAllAsync(string? search);
     Task<Patient?> GetByIdAsync(int patientId);
+    Task<IReadOnlyList<PatientFollowUpViewModel>> GetFollowUpsAsync(int patientId);
     Task<PatientOperationResult> CreateAsync(PatientFormViewModel model);
     Task<PatientOperationResult> UpdateAsync(PatientFormViewModel model);
     Task<PatientOperationResult> DeleteAsync(int patientId);
