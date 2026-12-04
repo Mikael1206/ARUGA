@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using PupCms.Web.Data;
 using PupCms.Web.Models;
+using PupCms.Web.Models.Enums;
 using PupCms.Web.ViewModels;
 
 namespace PupCms.Web.Services;
@@ -49,9 +50,24 @@ public sealed class VisitService : IVisitService
         };
     }
 
-    public Task<VisitDetailsViewModel?> GetVisitByIdAsync(int id)
+    public async Task<VisitDetailsViewModel?> GetVisitByIdAsync(int id)
     {
-        return _db.Visits
+        var now = DateTime.Now;
+        var overdueFollowUps = await _db.FollowUps
+            .Where(followUp => followUp.VisitId == id
+                && followUp.Status == FollowUpStatus.Scheduled
+                && followUp.ScheduledDate < now)
+            .ToListAsync();
+        foreach (var followUp in overdueFollowUps)
+        {
+            followUp.Status = FollowUpStatus.Missed;
+        }
+        if (overdueFollowUps.Count > 0)
+        {
+            await _db.SaveChangesAsync();
+        }
+
+        return await _db.Visits
             .AsNoTracking()
             .Where(visit => visit.VisitId == id)
             .Select(visit => new VisitDetailsViewModel
@@ -68,7 +84,19 @@ public sealed class VisitService : IVisitService
                 BloodPressure = visit.BloodPressure,
                 PulseRate = visit.PulseRate,
                 Assessment = visit.Assessment,
-                ActionTaken = visit.ActionTaken
+                ActionTaken = visit.ActionTaken,
+                FollowUps = visit.FollowUps
+                    .OrderByDescending(followUp => followUp.ScheduledDate)
+                    .Select(followUp => new VisitFollowUpViewModel
+                    {
+                        FollowUpId = followUp.FollowUpId,
+                        ScheduledDate = followUp.ScheduledDate,
+                        Reason = followUp.Reason,
+                        Status = followUp.Status.ToString(),
+                        Outcome = followUp.Outcome.ToString(),
+                        OutcomeNotes = followUp.OutcomeNotes,
+                        PreviousFollowUpId = followUp.PreviousFollowUpId
+                    }).ToList()
             })
             .SingleOrDefaultAsync();
     }

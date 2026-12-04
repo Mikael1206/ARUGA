@@ -16,6 +16,43 @@
     <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
 </form>
 
+<section class="mt-4" aria-labelledby="patient-follow-ups-heading">
+    <h2 id="patient-follow-ups-heading" class="h5 mb-3">Follow-up history</h2>
+    @if (Model.FollowUps.Count == 0)
+    {
+        <p class="text-muted">This patient has no follow-ups.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <thead>
+                    <tr>
+                        <th scope="col">Scheduled for</th>
+                        <th scope="col">Reason</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Visit</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var followUp in Model.FollowUps)
+                    {
+                        <tr>
+                            <td>@followUp.ScheduledDate.ToString("MMM d, yyyy h:mm tt")</td>
+                            <td>@followUp.Reason</td>
+                            <td>@followUp.Status</td>
+                            <td>
+                                <a asp-controller="Visits" asp-action="Details" asp-route-id="@followUp.VisitId"
+                                   class="btn btn-sm btn-outline-primary">View visit</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
 @section Scripts {
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <partial name="_ValidationScriptsPartial" />

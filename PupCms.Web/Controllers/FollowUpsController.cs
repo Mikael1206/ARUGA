@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using PupCms.Web.Models;
+using PupCms.Web.Models.Enums;
 using PupCms.Web.Services;
 using PupCms.Web.ViewModels;
 
@@ -72,6 +73,39 @@ public sealed class FollowUpsController : Controller
 
         TempData["SuccessMessage"] = $"Follow-up scheduled for {model.ScheduledDate!.Value.ToString("MMM d, yyyy h:mm tt")}.";
         return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> UpdateStatus(
+        int followUpId,
+        int visitId,
+        string status,
+        string? outcome,
+        string? outcomeNotes)
+    {
+        if (!Enum.TryParse<FollowUpStatus>(status, ignoreCase: false, out var parsedStatus)
+            || !Enum.IsDefined(parsedStatus)
+            || !Enum.TryParse<FollowUpOutcome>(outcome, ignoreCase: false, out var parsedOutcome)
+            || !Enum.IsDefined(parsedOutcome))
+        {
+            TempData["ErrorMessage"] = "Choose a valid status and outcome.";
+            return RedirectToAction("Details", "Visits", new { id = visitId });
+        }
+
+        var result = await _followUpService.UpdateStatusAsync(followUpId, parsedStatus, parsedOutcome, outcomeNotes);
+        TempData[result.Succeeded ? "SuccessMessage" : "ErrorMessage"] =
+            result.Succeeded ? "Follow-up status updated." : result.ErrorMessage;
+        return RedirectToAction("Details", "Visits", new { id = visitId });
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Reschedule(int followUpId, int visitId, DateTime scheduledDate)
+    {
+        var result = await _followUpService.RescheduleAsync(followUpId, scheduledDate);
+        TempData[result.Succeeded ? "SuccessMessage" : "ErrorMessage"] = result.Succeeded
+            ? $"Follow-up rescheduled for {scheduledDate.ToString("MMM d, yyyy h:mm tt")}."
+            : result.ErrorMessage;
+        return RedirectToAction("Details", "Visits", new { id = visitId });
     }
 
     private async Task PopulateFormContextAsync(FollowUpCreateViewModel model)

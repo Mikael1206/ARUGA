@@ -13,4 +13,16 @@ public sealed class VisitDetailsViewModel
     public int PulseRate { get; set; }
     public string Assessment { get; set; } = string.Empty;
     public string ActionTaken { get; set; } = string.Empty;
+    public IReadOnlyList<VisitFollowUpViewModel> FollowUps { get; set; } = [];
+}
+
+public sealed class VisitFollowUpViewModel
+{
+    public int FollowUpId { get; set; }
+    public DateTime ScheduledDate { get; set; }
+    public string Reason { get; set; } = string.Empty;
+    public string Status { get; set; } = string.Empty;
+    public string Outcome { get; set; } = string.Empty;
+    public string? OutcomeNotes { get; set; }
+    public int? PreviousFollowUpId { get; set; }
 }

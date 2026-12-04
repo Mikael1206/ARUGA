@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using PupCms.Web.Data;
 using PupCms.Web.Models;
+using PupCms.Web.Models.Enums;
 using PupCms.Web.ViewModels;
 
 namespace PupCms.Web.Services;
@@ -41,6 +42,38 @@ public sealed class PatientService : IPatientService
     {
         return _db.Patients.AsNoTracking()
             .SingleOrDefaultAsync(patient => patient.PatientId == patientId);
+    }
+
+    public async Task<IReadOnlyList<PatientFollowUpViewModel>> GetFollowUpsAsync(int patientId)
+    {
+        var now = DateTime.Now;
+        var overdue = await _db.FollowUps
+            .Where(followUp => followUp.PatientId == patientId
+                && followUp.Status == FollowUpStatus.Scheduled
+                && followUp.ScheduledDate < now)
+            .ToListAsync();
+        foreach (var followUp in overdue)
+        {
+            followUp.Status = FollowUpStatus.Missed;
+        }
+        if (overdue.Count > 0)
+        {
+            await _db.SaveChangesAsync();
+        }
+
+        return await _db.FollowUps
+            .AsNoTracking()
+            .Where(followUp => followUp.PatientId == patientId)
+            .OrderByDescending(followUp => followUp.ScheduledDate)
+            .Select(followUp => new PatientFollowUpViewModel
+            {
+                FollowUpId = followUp.FollowUpId,
+                VisitId = followUp.VisitId,
+                ScheduledDate = followUp.ScheduledDate,
+                Reason = followUp.Reason,
+                Status = followUp.Status.ToString()
+            })
+            .ToListAsync();
     }
 
     public async Task<PatientOperationResult> CreateAsync(PatientFormViewModel model)
