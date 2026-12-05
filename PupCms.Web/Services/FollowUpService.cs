@@ -72,12 +72,15 @@ public sealed class FollowUpService : IFollowUpService
         var query = _db.FollowUps.AsNoTracking();
         if (!string.IsNullOrWhiteSpace(searchText))
         {
-            var term = searchText.Trim();
-            query = query.Where(followUp =>
-                followUp.Patient.FirstName.Contains(term)
-                || followUp.Patient.LastName.Contains(term)
-                || (followUp.Patient.MiddleName != null && followUp.Patient.MiddleName.Contains(term))
-                || followUp.Patient.IdNumber.Contains(term));
+            var terms = searchText.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            foreach (var term in terms)
+            {
+                query = query.Where(followUp =>
+                    followUp.Patient.FirstName.Contains(term)
+                    || followUp.Patient.LastName.Contains(term)
+                    || (followUp.Patient.MiddleName != null && followUp.Patient.MiddleName.Contains(term))
+                    || followUp.Patient.IdNumber.Contains(term));
+            }
         }
 
         if (!string.IsNullOrWhiteSpace(filter) && filter != "all")

@@ -40,5 +40,14 @@ public sealed class RegisterViewModel : IValidatableObject
         {
             yield return new ValidationResult("Student ID number is required for students.", new[] { nameof(StudentIdNumber) });
         }
+
+        if (Role == AppRoles.Student
+            && !string.IsNullOrWhiteSpace(StudentIdNumber)
+            && !StudentIdNumberRules.IsValid(StudentIdNumber.Trim()))
+        {
+            yield return new ValidationResult(
+                "Enter a student ID in the format YYYY-12345-MN-0. The year cannot be in the future.",
+                new[] { nameof(StudentIdNumber) });
+        }
     }
 }

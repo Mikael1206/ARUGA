@@ -166,12 +166,51 @@ public class FollowUpServiceTests
             });
         await db.SaveChangesAsync();
 
-        var result = await new FollowUpService(db).GetAllAsync("STUDENT-001", "Completed");
+        var result = await new FollowUpService(db).GetAllAsync("2024-00001", "Completed");
 
         var item = Assert.Single(result.FollowUps);
         Assert.Equal("Completed item", item.Reason);
-        Assert.Equal("TEST-STUDENT-001", item.PatientIdNumber);
+        Assert.Equal("2024-00001-MN-0", item.PatientIdNumber);
         Assert.Equal("Completed", item.Status);
+    }
+
+    [Theory]
+    [InlineData("Student")]
+    [InlineData("Marie")]
+    [InlineData("Test Marie Student")]
+    [InlineData("Test Student")]
+    public async Task GetAllAsync_SearchesPatientNameParts(string searchText)
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        await using var db = CreateDb(connection);
+        await db.Database.EnsureCreatedAsync();
+
+        var clinician = CreateClinician("clinician-name-search");
+        var patient = CreatePatient();
+        patient.MiddleName = "Marie";
+        db.Users.Add(clinician);
+        db.Patients.Add(patient);
+        await db.SaveChangesAsync();
+
+        var visit = CreateVisit(patient.PatientId, clinician.Id);
+        db.Visits.Add(visit);
+        await db.SaveChangesAsync();
+        db.FollowUps.Add(new FollowUp
+        {
+            VisitId = visit.VisitId,
+            PatientId = patient.PatientId,
+            AssignedClinicianId = clinician.Id,
+            ScheduledDate = DateTime.Now.AddDays(3),
+            Reason = "Name search",
+            Instructions = "Return to the clinic",
+            Status = FollowUpStatus.Scheduled
+        });
+        await db.SaveChangesAsync();
+
+        var result = await new FollowUpService(db).GetAllAsync(searchText);
+
+        Assert.Single(result.FollowUps);
     }
 
     private static ApplicationDbContext CreateDb(SqliteConnection connection)
@@ -201,7 +240,7 @@ public class FollowUpServiceTests
     {
         return new Patient
         {
-            IdNumber = "TEST-STUDENT-001",
+            IdNumber = "2024-00001-MN-0",
             FirstName = "Test",
             LastName = "Student",
             Sex = "Female",

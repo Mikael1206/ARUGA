@@ -78,7 +78,18 @@ public static class DbSeeder
         var patients = new Patient[students.Length];
         for (var index = 0; index < students.Length; index++)
         {
-            var idNumber = $"DEMO-STU-{index + 1:0000}";
+            var idNumber = $"2024-{index + 1:00000}-MN-0";
+            var legacyIdNumber = $"DEMO-STU-{index + 1:0000}";
+            var legacyPatient = await db.Patients.SingleOrDefaultAsync(candidate =>
+                candidate.IdNumber == legacyIdNumber);
+            if (legacyPatient is not null
+                && !await db.Patients.AnyAsync(candidate => candidate.IdNumber == idNumber))
+            {
+                legacyPatient.IdNumber = idNumber;
+                legacyPatient.UserId ??= students[index].Id;
+                await db.SaveChangesAsync();
+            }
+
             var patient = await db.Patients.SingleOrDefaultAsync(candidate => candidate.IdNumber == idNumber);
             if (patient is null)
             {

@@ -38,7 +38,7 @@ public class MedicineServiceTests
 
         var patient = new Patient
         {
-            IdNumber = "TEST-STUDENT-001",
+            IdNumber = "2024-00001-MN-0",
             FirstName = "Test",
             LastName = "Student",
             Sex = "Female",

@@ -85,6 +85,12 @@ public sealed class AccountService : IAccountService
 
         if (model.Role == AppRoles.Student)
         {
+            if (!StudentIdNumberRules.IsValid(studentIdNumber))
+            {
+                return AccountOperationResult.Failed(
+                    "Enter a student ID in the format YYYY-12345-MN-0. The year cannot be in the future.");
+            }
+
             var claimExists = await _db.UserClaims.AnyAsync(claim =>
                 claim.ClaimType == IdNumberClaimType && claim.ClaimValue == studentIdNumber);
             if (claimExists)

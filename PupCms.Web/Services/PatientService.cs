@@ -78,6 +78,16 @@ public sealed class PatientService : IPatientService
 
     public async Task<PatientOperationResult> CreateAsync(PatientFormViewModel model)
     {
+        if (!StudentIdNumberRules.IsValid(model.IdNumber))
+        {
+            return new PatientOperationResult(false, "Enter a student ID in the format YYYY-12345-MN-0. The year cannot be in the future.");
+        }
+
+        if (model.DateOfBirth is null || model.DateOfBirth.Value.Date > DateTime.Today)
+        {
+            return new PatientOperationResult(false, "Date of birth cannot be in the future.");
+        }
+
         if (!CollegeProgramCatalog.IsValid(model.College, model.Program))
         {
             return new PatientOperationResult(false, "Choose a program offered by the selected college.");
@@ -99,6 +109,16 @@ public sealed class PatientService : IPatientService
 
     public async Task<PatientOperationResult> UpdateAsync(PatientFormViewModel model)
     {
+        if (!StudentIdNumberRules.IsValid(model.IdNumber))
+        {
+            return new PatientOperationResult(false, "Enter a student ID in the format YYYY-12345-MN-0. The year cannot be in the future.");
+        }
+
+        if (model.DateOfBirth is null || model.DateOfBirth.Value.Date > DateTime.Today)
+        {
+            return new PatientOperationResult(false, "Date of birth cannot be in the future.");
+        }
+
         if (!CollegeProgramCatalog.IsValid(model.College, model.Program))
         {
             return new PatientOperationResult(false, "Choose a program offered by the selected college.");

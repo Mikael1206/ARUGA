@@ -30,7 +30,8 @@
 
     <div class="mb-3">
         <label asp-for="StudentIdNumber" class="form-label">Student ID number (students only)</label>
-        <input asp-for="StudentIdNumber" class="form-control" />
+        <input asp-for="StudentIdNumber" class="form-control" placeholder="2024-12345-MN-0" />
+        <div class="form-text">Use the format YYYY-12345-MN-0. The year cannot be in the future.</div>
         <span asp-validation-for="StudentIdNumber" class="text-danger"></span>
     </div>
 

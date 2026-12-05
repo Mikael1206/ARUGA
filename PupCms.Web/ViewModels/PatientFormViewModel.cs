@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using PupCms.Web.Models;
 
 namespace PupCms.Web.ViewModels;
 
@@ -9,6 +10,7 @@ public sealed class PatientFormViewModel
 
     [Required]
     [StringLength(50)]
+    [StudentIdNumber]
     [Display(Name = "ID number")]
     public string IdNumber { get; set; } = string.Empty;
 
@@ -34,6 +36,7 @@ public sealed class PatientFormViewModel
 
     [Required]
     [DataType(DataType.Date)]
+    [DateOfBirthNotInFuture]
     [Display(Name = "Date of birth")]
     public DateTime? DateOfBirth { get; set; }
 
@@ -67,6 +70,28 @@ public sealed class PatientFormViewModel
     [RegularExpression(@"^(09|\+639)\d{9}$", ErrorMessage = "Enter a valid Philippine mobile number (09XXXXXXXXX or +639XXXXXXXXX).")]
     [Display(Name = "Emergency contact number")]
     public string EmergencyContactNo { get; set; } = string.Empty;
+}
+
+public sealed class StudentIdNumberAttribute : ValidationAttribute
+{
+    public StudentIdNumberAttribute()
+    {
+        ErrorMessage = "Enter a student ID in the format YYYY-12345-MN-0. The year cannot be in the future.";
+    }
+
+    public override bool IsValid(object? value) =>
+        value is null || value is string idNumber && StudentIdNumberRules.IsValid(idNumber);
+}
+
+public sealed class DateOfBirthNotInFutureAttribute : ValidationAttribute
+{
+    public DateOfBirthNotInFutureAttribute()
+    {
+        ErrorMessage = "Date of birth cannot be in the future.";
+    }
+
+    public override bool IsValid(object? value) =>
+        value is not DateTime dateOfBirth || dateOfBirth.Date <= DateTime.Today;
 }
 
 public sealed class PatientFollowUpViewModel
