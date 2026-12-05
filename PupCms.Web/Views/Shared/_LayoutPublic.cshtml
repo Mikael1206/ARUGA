@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,7 +8,26 @@
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
-<body class="public-layout">
+
+<body class="public-layout @(ViewData["PublicLayoutVariant"] as string == "login" ? "login-layout" : "")">
+    @if (ViewData["PublicLayoutVariant"] as string == "login")
+    {
+    <main class="login-main">
+        <aside class="login-brand-panel" aria-label="PUP Clinic Management System">
+            <div class="login-brand-content">
+                <img src="~/images/aruga-texture.png" alt="ARUGA mark" class="login-aruga-mark" />
+                <div class="login-aruga-name">ARUGA</div>
+            </div>
+        </aside>
+        <section class="login-panel">
+            <div class="public-card login-card" aria-label="Page content">
+                @RenderBody()
+            </div>
+        </section>
+    </main>
+    }
+    else
+    {
     <main class="public-main">
         <div class="public-heading">
             <p class="public-brand">PUP Clinic Management System</p>
@@ -17,6 +37,8 @@
             @RenderBody()
         </section>
     </main>
+    }
     <partial name="_Footer" />
 </body>
+
 </html>

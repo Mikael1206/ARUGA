@@ -3,37 +3,59 @@
 @{
     Layout = "~/Views/Shared/_LayoutPublic.cshtml";
     ViewData["Title"] = "Login";
+    ViewData["PublicLayoutVariant"] = "login";
 }
 
-<h1 class="h3 mb-3">Log in</h1>
+<div class="login-card-content">
+    <header class="login-header">
+        <h1>Log in</h1>
+        <p>Use your PUP CMS account to continue.</p>
+    </header>
 
-@if (TempData["RegistrationMessage"] is string registrationMessage)
-{
-    <div class="alert alert-info" role="alert">@registrationMessage</div>
-}
-@if (TempData["LoginMessage"] is string loginMessage)
-{
-    <div class="alert alert-info" role="alert">@loginMessage</div>
-}
+    @if (TempData["RegistrationMessage"] is string registrationMessage)
+    {
+        <div class="alert alert-info login-alert" role="alert">@registrationMessage</div>
+    }
+    @if (TempData["LoginMessage"] is string loginMessage)
+    {
+        <div class="alert alert-info login-alert" role="alert">@loginMessage</div>
+    }
 
-<form asp-controller="Account" asp-action="Login" method="post">
-    @Html.AntiForgeryToken()
-    <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
+    <form asp-controller="Account" asp-action="Login" method="post" class="login-form">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
 
-    <div asp-validation-summary="All" class="text-danger"></div>
+        <div asp-validation-summary="All" class="text-danger login-validation-summary"></div>
 
-    <div class="mb-3">
-        <label asp-for="Email" class="form-label"></label>
-        <input asp-for="Email" class="form-control" autocomplete="email" />
-        <span asp-validation-for="Email" class="text-danger"></span>
-    </div>
+        <div class="login-field login-field-email">
+            <label asp-for="Email" class="login-label"></label>
+            <input asp-for="Email" class="login-input" autocomplete="email" />
+            <span asp-validation-for="Email" class="text-danger login-field-error"></span>
+        </div>
 
-    <div class="mb-3">
-        <label asp-for="Password" class="form-label"></label>
-        <input asp-for="Password" class="form-control" autocomplete="current-password" />
-        <span asp-validation-for="Password" class="text-danger"></span>
-    </div>
+        <div class="login-field login-field-password">
+            <label asp-for="Password" class="login-label"></label>
+            <input asp-for="Password" id="LoginPassword" class="login-input" autocomplete="current-password" />
+            <span asp-validation-for="Password" class="text-danger login-field-error"></span>
+            <label class="login-show-password" for="LoginPasswordToggle">
+                <input id="LoginPasswordToggle" type="checkbox" aria-label="Show password" />
+                <span>Show Password</span>
+            </label>
+        </div>
 
-    <button type="submit" class="btn btn-primary">Log in</button>
-    <a asp-controller="Account" asp-action="Register" class="btn btn-link">Register</a>
-</form>
+        <label class="login-remember">
+            <input type="checkbox" aria-label="Remember me" />
+            <span>Remember Me</span>
+        </label>
+
+        <button type="submit" class="login-submit">Log in</button>
+
+        <a asp-controller="Account" asp-action="Register" class="login-register">New here? Create an account</a>
+    </form>
+</div>
+
+<script>
+    document.getElementById('LoginPasswordToggle')?.addEventListener('change', function () {
+        document.getElementById('LoginPassword').type = this.checked ? 'text' : 'password';
+    });
+</script>
