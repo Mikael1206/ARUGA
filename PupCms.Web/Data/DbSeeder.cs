@@ -104,9 +104,9 @@ public static class DbSeeder
                     College = "CCIS",
                     Program = "BSCS",
                     YearLevel = index % 4 + 1,
-                    ContactNo = $"090000000{index + 1}",
+                    ContactNo = $"0900000000{index + 1}",
                     EmergencyContactName = $"Demo Contact {index + 1:00}",
-                    EmergencyContactNo = $"091000000{index + 1}"
+                    EmergencyContactNo = $"0910000000{index + 1}"
                 };
                 db.Patients.Add(patient);
                 await db.SaveChangesAsync();
