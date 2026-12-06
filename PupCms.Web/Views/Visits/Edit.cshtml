@@ -1,0 +1,25 @@
+@model PupCms.Web.ViewModels.VisitEditViewModel
+
+@{
+    ViewData["Title"] = "Edit visit";
+}
+
+<h1 class="h3 mb-3">Edit visit</h1>
+
+<form asp-action="Edit" method="post">
+    @Html.AntiForgeryToken()
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <p><strong>Patient:</strong> @Model.PatientName</p>
+    <input asp-for="VisitId" type="hidden" />
+    <span asp-validation-for="VisitId" class="text-danger"></span>
+    <input asp-for="PatientId" type="hidden" />
+    <span asp-validation-for="PatientId" class="text-danger"></span>
+    <partial name="_VisitFields" model="Model" />
+    <button type="submit" class="btn btn-primary">Save changes</button>
+    <a asp-action="Details" asp-route-id="@Model.VisitId" class="btn btn-outline-secondary">Cancel</a>
+</form>
+
+@section Scripts {
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <partial name="_ValidationScriptsPartial" />
+}

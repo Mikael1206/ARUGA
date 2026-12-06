@@ -1,0 +1,50 @@
+@model PupCms.Web.Models.Patient
+
+@{
+    ViewData["Title"] = "Patient details";
+}
+
+<h1 class="h3 mb-3">Patient details</h1>
+
+@if (TempData["SuccessMessage"] is string successMessage)
+{
+    <div class="alert alert-success" role="alert">@successMessage</div>
+}
+@if (TempData["ErrorMessage"] is string errorMessage)
+{
+    <div class="alert alert-danger" role="alert">@errorMessage</div>
+}
+
+<dl class="row">
+    <dt class="col-sm-3">ID number</dt>
+    <dd class="col-sm-9">@Model.IdNumber</dd>
+    <dt class="col-sm-3">First name</dt>
+    <dd class="col-sm-9">@Model.FirstName</dd>
+    <dt class="col-sm-3">Middle name</dt>
+    <dd class="col-sm-9">@Model.MiddleName</dd>
+    <dt class="col-sm-3">Last name</dt>
+    <dd class="col-sm-9">@Model.LastName</dd>
+    <dt class="col-sm-3">Sex at birth</dt>
+    <dd class="col-sm-9">@Model.Sex</dd>
+    <dt class="col-sm-3">Date of birth</dt>
+    <dd class="col-sm-9">@Model.DateOfBirth.ToString("d")</dd>
+    <dt class="col-sm-3">College</dt>
+    <dd class="col-sm-9">@Model.College</dd>
+    <dt class="col-sm-3">Program</dt>
+    <dd class="col-sm-9">@Model.Program</dd>
+    <dt class="col-sm-3">Year level</dt>
+    <dd class="col-sm-9">@Model.YearLevel</dd>
+    <dt class="col-sm-3">Contact number</dt>
+    <dd class="col-sm-9">@Model.ContactNo</dd>
+    <dt class="col-sm-3">Emergency contact name</dt>
+    <dd class="col-sm-9">@Model.EmergencyContactName</dd>
+    <dt class="col-sm-3">Emergency contact number</dt>
+    <dd class="col-sm-9">@Model.EmergencyContactNo</dd>
+</dl>
+
+<div class="d-flex flex-wrap gap-2">
+    <a asp-controller="Visits" asp-action="Create" asp-route-patientId="@Model.PatientId" class="btn btn-primary">New visit</a>
+    <a asp-controller="Visits" asp-action="Index" asp-route-patientId="@Model.PatientId" class="btn btn-outline-primary">Visit history</a>
+    <a asp-action="Edit" asp-route-id="@Model.PatientId" class="btn btn-outline-secondary">Edit patient</a>
+    <a asp-action="Index" class="btn btn-outline-secondary">Back to patients</a>
+</div>

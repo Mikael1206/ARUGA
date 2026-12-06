@@ -1,0 +1,17 @@
+@model PupCms.Web.ViewModels.PatientDeleteViewModel
+
+@{
+    ViewData["Title"] = "Delete patient";
+}
+
+<h1 class="h3 mb-3">Delete patient</h1>
+<div class="alert alert-warning" role="alert">
+    Are you sure you want to delete <strong>@Model.FullName</strong> (ID: @Model.IdNumber)?
+</div>
+<form asp-action="Delete" method="post">
+    @Html.AntiForgeryToken()
+    <input asp-for="PatientId" type="hidden" />
+    <span asp-validation-for="PatientId" class="text-danger"></span>
+    <button type="submit" class="btn btn-danger">Delete patient</button>
+    <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+</form>

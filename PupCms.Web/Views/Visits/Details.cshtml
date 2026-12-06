@@ -1,0 +1,128 @@
+@model PupCms.Web.ViewModels.VisitDetailsViewModel
+
+@{
+    ViewData["Title"] = "Visit details";
+}
+
+<h1 class="h3 mb-3">Visit details</h1>
+
+@if (TempData["SuccessMessage"] is string successMessage)
+{
+    <div class="alert alert-success" role="alert">@successMessage</div>
+}
+@if (TempData["ErrorMessage"] is string errorMessage)
+{
+    <div class="alert alert-danger" role="alert">@errorMessage</div>
+}
+
+<dl class="row">
+    <dt class="col-sm-3">Patient</dt>
+    <dd class="col-sm-9">@Model.PatientName</dd>
+    <dt class="col-sm-3">Clinician</dt>
+    <dd class="col-sm-9">@Model.ClinicianName</dd>
+    <dt class="col-sm-3">Visit date</dt>
+    <dd class="col-sm-9">@Model.VisitDate.ToString("g")</dd>
+    <dt class="col-sm-3">Complaint</dt>
+    <dd class="col-sm-9">@Model.Complaint</dd>
+    <dt class="col-sm-3">Temperature</dt>
+    <dd class="col-sm-9">@($"{Model.Temperature:0.0} °C")</dd>
+    <dt class="col-sm-3">Blood pressure</dt>
+    <dd class="col-sm-9">@Model.BloodPressure</dd>
+    <dt class="col-sm-3">Pulse rate</dt>
+    <dd class="col-sm-9">@($"{Model.PulseRate} bpm")</dd>
+    <dt class="col-sm-3">Assessment</dt>
+    <dd class="col-sm-9">@Model.Assessment</dd>
+    <dt class="col-sm-3">Action taken</dt>
+    <dd class="col-sm-9">@Model.ActionTaken</dd>
+</dl>
+
+<h2 class="h5 mt-4">Follow-ups</h2>
+@if (Model.FollowUps.Count == 0)
+{
+    <p class="text-muted">No follow-ups scheduled for this visit.</p>
+}
+else
+{
+    <div class="table-responsive mb-3">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr><th>Scheduled for</th><th>Reason</th><th>Status / outcome</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var followUp in Model.FollowUps)
+                {
+                    <tr>
+                        <td>@followUp.ScheduledDate.ToString("MMM d, yyyy h:mm tt")</td>
+                        <td>@followUp.Reason</td>
+                        <td>
+                            <span class="badge @(followUp.Status switch { "Scheduled" => "bg-primary", "Completed" => "bg-success", "Missed" => "bg-warning text-dark", "Cancelled" => "bg-danger", _ => "bg-secondary" })">@followUp.Status</span>
+                            @if (followUp.Status == "Completed")
+                            {
+                                <span class="d-block mt-1">@followUp.Outcome</span>
+                                @if (!string.IsNullOrWhiteSpace(followUp.OutcomeNotes))
+                                {
+                                    <span class="d-block text-muted small">@followUp.OutcomeNotes</span>
+                                }
+                            }
+                            @if (followUp.PreviousFollowUpId is int previousId)
+                            {
+                                <span class="d-block text-muted small">Rescheduled from follow-up #@previousId</span>
+                            }
+                        </td>
+                        <td>
+                            @if (followUp.Status != "Rescheduled")
+                            {
+                                <details class="mb-2">
+                                    <summary class="btn btn-sm btn-outline-primary">Update status</summary>
+                                    <form asp-controller="FollowUps" asp-action="UpdateStatus" method="post" class="mt-2">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="followUpId" value="@followUp.FollowUpId" />
+                                        <input type="hidden" name="visitId" value="@Model.VisitId" />
+                                        <label class="form-label small" for="status-@followUp.FollowUpId">Status</label>
+                                        <select id="status-@followUp.FollowUpId" name="status" class="form-select form-select-sm mb-2">
+                                            @foreach (var status in new[] { "Scheduled", "Completed", "Missed", "Cancelled" })
+                                            {
+                                                <option value="@status" selected="@(followUp.Status == status)">@status</option>
+                                            }
+                                        </select>
+                                        <label class="form-label small" for="outcome-@followUp.FollowUpId">Outcome (required when completed)</label>
+                                        <select id="outcome-@followUp.FollowUpId" name="outcome" class="form-select form-select-sm mb-2">
+                                            @foreach (var outcome in new[] { "NotSet", "Recovered", "NeedsAnotherFollowUp" })
+                                            {
+                                                <option value="@outcome" selected="@(followUp.Outcome == outcome)">@outcome</option>
+                                            }
+                                        </select>
+                                        <label class="form-label small" for="outcome-notes-@followUp.FollowUpId">Outcome notes (optional)</label>
+                                        <textarea id="outcome-notes-@followUp.FollowUpId" name="outcomeNotes" maxlength="2000" rows="2" class="form-control form-control-sm mb-2">@followUp.OutcomeNotes</textarea>
+                                        <button type="submit" class="btn btn-sm btn-primary">Save</button>
+                                    </form>
+                                </details>
+                            }
+                            @if (followUp.Status is "Scheduled" or "Missed")
+                            {
+                                <details>
+                                    <summary class="btn btn-sm btn-outline-secondary">Reschedule</summary>
+                                    <form asp-controller="FollowUps" asp-action="Reschedule" method="post" class="mt-2">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="followUpId" value="@followUp.FollowUpId" />
+                                        <input type="hidden" name="visitId" value="@Model.VisitId" />
+                                        <label class="visually-hidden" for="reschedule-date-@followUp.FollowUpId">New date and time</label>
+                                        <input id="reschedule-date-@followUp.FollowUpId" name="scheduledDate" type="datetime-local"
+                                               min="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")" required class="form-control form-control-sm mb-2" />
+                                        <button type="submit" class="btn btn-sm btn-outline-primary">Create new follow-up</button>
+                                    </form>
+                                </details>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+<a asp-action="Edit" asp-route-id="@Model.VisitId" class="btn btn-primary">Edit</a>
+<a asp-controller="FollowUps" asp-action="Create" asp-route-visitId="@Model.VisitId" class="btn btn-outline-primary">Schedule a follow-up</a>
+<a asp-action="Delete" asp-route-id="@Model.VisitId" class="btn btn-outline-danger">Delete</a>
+<a asp-action="Index" asp-route-patientId="@Model.PatientId" class="btn btn-outline-secondary">Back to visits</a>
+<a asp-controller="FollowUps" asp-action="Index" class="btn btn-outline-secondary">Back to follow-ups</a>
