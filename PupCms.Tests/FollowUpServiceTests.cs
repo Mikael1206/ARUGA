@@ -213,6 +213,148 @@ public class FollowUpServiceTests
         Assert.Single(result.FollowUps);
     }
 
+    [Fact]
+    public async Task UpdateStatusAsync_NeedsAnotherFollowUpCompletesAndCreatesLinkedScheduledRow()
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        await using var db = CreateDb(connection);
+        await db.Database.EnsureCreatedAsync();
+
+        var clinician = CreateClinician("clinician-outcome");
+        var patient = CreatePatient();
+        db.Users.Add(clinician);
+        db.Patients.Add(patient);
+        await db.SaveChangesAsync();
+        var visit = CreateVisit(patient.PatientId, clinician.Id);
+        db.Visits.Add(visit);
+        await db.SaveChangesAsync();
+        var original = new FollowUp
+        {
+            VisitId = visit.VisitId,
+            PatientId = patient.PatientId,
+            AssignedClinicianId = clinician.Id,
+            ScheduledDate = DateTime.Now.AddDays(1),
+            Reason = "Review symptoms",
+            Instructions = "Return to clinic",
+            Status = FollowUpStatus.Scheduled
+        };
+        db.FollowUps.Add(original);
+        await db.SaveChangesAsync();
+
+        var nextDate = DateTime.Now.AddDays(10);
+        var result = await new FollowUpService(db).UpdateStatusAsync(
+            original.FollowUpId,
+            FollowUpStatus.Completed,
+            FollowUpOutcome.NeedsAnotherFollowUp,
+            "Symptoms persist",
+            null,
+            nextDate);
+
+        Assert.True(result.Succeeded);
+        Assert.Equal(FollowUpStatus.Completed, original.Status);
+        Assert.Equal(FollowUpOutcome.NeedsAnotherFollowUp, original.Outcome);
+        Assert.Equal("Symptoms persist", original.OutcomeNotes);
+        Assert.NotNull(original.CompletedAt);
+        var next = await db.FollowUps.SingleAsync(candidate => candidate.PreviousFollowUpId == original.FollowUpId);
+        Assert.Equal(FollowUpStatus.Scheduled, next.Status);
+        Assert.Equal(FollowUpOutcome.NotSet, next.Outcome);
+        Assert.Equal(visit.VisitId, next.VisitId);
+        Assert.Equal(patient.PatientId, next.PatientId);
+        Assert.Equal(clinician.Id, next.AssignedClinicianId);
+        Assert.Equal("Review symptoms", next.Reason);
+        Assert.Equal("Return to clinic", next.Instructions);
+        Assert.Equal(nextDate, next.ScheduledDate);
+    }
+
+    [Fact]
+    public async Task UpdateStatusAsync_CancelRequiresReasonAndFinalRowsCannotBeChanged()
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        await using var db = CreateDb(connection);
+        await db.Database.EnsureCreatedAsync();
+
+        var clinician = CreateClinician("clinician-cancel");
+        var patient = CreatePatient();
+        db.Users.Add(clinician);
+        db.Patients.Add(patient);
+        await db.SaveChangesAsync();
+        var visit = CreateVisit(patient.PatientId, clinician.Id);
+        db.Visits.Add(visit);
+        await db.SaveChangesAsync();
+        var followUp = new FollowUp
+        {
+            VisitId = visit.VisitId,
+            PatientId = patient.PatientId,
+            AssignedClinicianId = clinician.Id,
+            ScheduledDate = DateTime.Now.AddDays(1),
+            Reason = "Review",
+            Instructions = "Return to clinic",
+            Status = FollowUpStatus.Scheduled
+        };
+        db.FollowUps.Add(followUp);
+        await db.SaveChangesAsync();
+        var service = new FollowUpService(db);
+
+        var missingReason = await service.UpdateStatusAsync(
+            followUp.FollowUpId, FollowUpStatus.Cancelled, FollowUpOutcome.NotSet, null, " ", null);
+        Assert.False(missingReason.Succeeded);
+        Assert.Equal(FollowUpStatus.Scheduled, followUp.Status);
+
+        var cancelled = await service.UpdateStatusAsync(
+            followUp.FollowUpId, FollowUpStatus.Cancelled, FollowUpOutcome.NotSet, null, "No longer needed", null);
+        Assert.True(cancelled.Succeeded);
+        Assert.Equal("No longer needed", followUp.CancellationReason);
+
+        var editFinal = await service.UpdateStatusAsync(
+            followUp.FollowUpId, FollowUpStatus.Completed, FollowUpOutcome.Recovered, null, null, null);
+        Assert.False(editFinal.Succeeded);
+        Assert.Equal(FollowUpStatus.Cancelled, followUp.Status);
+        Assert.Equal("No longer needed", followUp.CancellationReason);
+    }
+
+    [Fact]
+    public async Task RescheduleAsync_KeepsOriginalAsRescheduledAndLinksNewScheduledRow()
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        await using var db = CreateDb(connection);
+        await db.Database.EnsureCreatedAsync();
+
+        var clinician = CreateClinician("clinician-reschedule");
+        var patient = CreatePatient();
+        db.Users.Add(clinician);
+        db.Patients.Add(patient);
+        await db.SaveChangesAsync();
+        var visit = CreateVisit(patient.PatientId, clinician.Id);
+        db.Visits.Add(visit);
+        await db.SaveChangesAsync();
+        var originalDate = DateTime.Now.AddDays(2);
+        var original = new FollowUp
+        {
+            VisitId = visit.VisitId,
+            PatientId = patient.PatientId,
+            AssignedClinicianId = clinician.Id,
+            ScheduledDate = originalDate,
+            Reason = "Review",
+            Instructions = "Return to clinic",
+            Status = FollowUpStatus.Scheduled
+        };
+        db.FollowUps.Add(original);
+        await db.SaveChangesAsync();
+
+        var newDate = DateTime.Now.AddDays(5);
+        var result = await new FollowUpService(db).RescheduleAsync(original.FollowUpId, newDate);
+
+        Assert.True(result.Succeeded);
+        Assert.Equal(FollowUpStatus.Rescheduled, original.Status);
+        Assert.Equal(originalDate, original.ScheduledDate);
+        var replacement = await db.FollowUps.SingleAsync(candidate => candidate.PreviousFollowUpId == original.FollowUpId);
+        Assert.Equal(FollowUpStatus.Scheduled, replacement.Status);
+        Assert.Equal(newDate, replacement.ScheduledDate);
+    }
+
     private static ApplicationDbContext CreateDb(SqliteConnection connection)
     {
         var options = new DbContextOptionsBuilder<ApplicationDbContext>()
