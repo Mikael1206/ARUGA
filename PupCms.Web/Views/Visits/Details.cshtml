@@ -55,7 +55,7 @@ else
                         <td>@followUp.ScheduledDate.ToString("MMM d, yyyy h:mm tt")</td>
                         <td>@followUp.Reason</td>
                         <td>
-                            <span class="badge @(followUp.Status switch { "Scheduled" => "bg-primary", "Completed" => "bg-success", "Missed" => "bg-warning text-dark", "Cancelled" => "bg-danger", _ => "bg-secondary" })">@followUp.Status</span>
+                            <span class="badge @(followUp.Status switch { "Scheduled" => "bg-primary", "Ongoing" => "bg-info text-dark", "Completed" => "bg-success", "Missed" => "bg-warning text-dark", "Cancelled" => "bg-danger", _ => "bg-secondary" })">@followUp.Status</span>
                             @if (followUp.Status == "Completed")
                             {
                                 <span class="d-block mt-1">@(followUp.Outcome switch
@@ -79,7 +79,7 @@ else
                             }
                         </td>
                         <td>
-                            @if (followUp.Status == "Scheduled")
+                            @if (followUp.Status is "Scheduled" or "Ongoing")
                             {
                                 <details class="mb-2">
                                     <summary class="btn btn-sm btn-outline-primary">Update status</summary>
@@ -90,6 +90,10 @@ else
                                         <label class="form-label small" for="status-@followUp.FollowUpId">Status</label>
                                         <select id="status-@followUp.FollowUpId" name="status" class="form-select form-select-sm mb-2">
                                             <option value="Completed">Completed</option>
+                                            @if (followUp.Status == "Ongoing")
+                                            {
+                                                <option value="Missed">Missed</option>
+                                            }
                                             <option value="Cancelled">Cancelled</option>
                                         </select>
                                         <div data-completion-fields>
@@ -114,7 +118,7 @@ else
                                     </form>
                                 </details>
                             }
-                            @if (followUp.Status is "Scheduled" or "Missed")
+                            @if (followUp.Status is "Scheduled" or "Ongoing" or "Missed")
                             {
                                 <details>
                                     <summary class="btn btn-sm btn-outline-secondary">Reschedule</summary>

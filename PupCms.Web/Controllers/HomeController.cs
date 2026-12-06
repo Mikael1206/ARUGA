@@ -2,14 +2,23 @@ using System.Diagnostics;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using PupCms.Web.Models;
+using PupCms.Web.Services;
 
 namespace PupCms.Web.Controllers;
 
 [Authorize(Roles = AppRoles.Admin)]
 public class HomeController : Controller
 {
-    public IActionResult Index()
+    private readonly IFollowUpService _followUpService;
+
+    public HomeController(IFollowUpService followUpService)
     {
+        _followUpService = followUpService;
+    }
+
+    public async Task<IActionResult> Index()
+    {
+        await _followUpService.UpdateElapsedStatusesAsync();
         return View();
     }
 

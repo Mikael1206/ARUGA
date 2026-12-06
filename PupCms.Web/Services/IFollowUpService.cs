@@ -8,6 +8,7 @@ public sealed record FollowUpOperationResult(bool Succeeded, string? ErrorMessag
 public interface IFollowUpService
 {
     Task<FollowUpCreateViewModel?> GetCreateModelAsync(int visitId);
+    Task UpdateElapsedStatusesAsync(CancellationToken cancellationToken = default);
     Task<FollowUpListViewModel> GetAllAsync(string? searchText = null, string? filter = null);
     Task<FollowUpOperationResult> CreateAsync(FollowUpCreateViewModel model);
     Task<FollowUpOperationResult> UpdateStatusAsync(

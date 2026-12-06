@@ -1,7 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using PupCms.Web.Data;
 using PupCms.Web.Models;
-using PupCms.Web.Models.Enums;
 using PupCms.Web.ViewModels;
 
 namespace PupCms.Web.Services;
@@ -46,20 +45,7 @@ public sealed class PatientService : IPatientService
 
     public async Task<IReadOnlyList<PatientFollowUpViewModel>> GetFollowUpsAsync(int patientId)
     {
-        var now = DateTime.Now;
-        var overdue = await _db.FollowUps
-            .Where(followUp => followUp.PatientId == patientId
-                && followUp.Status == FollowUpStatus.Scheduled
-                && followUp.ScheduledDate < now)
-            .ToListAsync();
-        foreach (var followUp in overdue)
-        {
-            followUp.Status = FollowUpStatus.Missed;
-        }
-        if (overdue.Count > 0)
-        {
-            await _db.SaveChangesAsync();
-        }
+        await FollowUpStatusUpdater.UpdateAsync(_db, DateTime.Now);
 
         return await _db.FollowUps
             .AsNoTracking()

@@ -6,6 +6,7 @@
     {
         (Value: "all", Label: "All"),
         (Value: "Scheduled", Label: "Scheduled"),
+        (Value: "Ongoing", Label: "Ongoing"),
         (Value: "Completed", Label: "Completed"),
         (Value: "Missed", Label: "Missed"),
         (Value: "Rescheduled", Label: "Rescheduled"),
@@ -76,6 +77,7 @@ else
                     var statusClass = followUp.Status switch
                     {
                         "Scheduled" => "bg-primary",
+                        "Ongoing" => "bg-info text-dark",
                         "Completed" => "bg-success",
                         "Missed" => "bg-warning text-dark",
                         "Cancelled" => "bg-danger",
