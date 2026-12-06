@@ -129,6 +129,7 @@ public sealed class FollowUpsController : Controller
 
     private static string NormalizeFilter(string? filter) =>
         filter is "Scheduled" or "Completed" or "Missed" or "Rescheduled" or "Cancelled"
+            or "Ongoing"
             ? filter
             : "all";
 }

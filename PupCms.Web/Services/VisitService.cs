@@ -52,20 +52,7 @@ public sealed class VisitService : IVisitService
 
     public async Task<VisitDetailsViewModel?> GetVisitByIdAsync(int id)
     {
-        var now = DateTime.Now;
-        var overdueFollowUps = await _db.FollowUps
-            .Where(followUp => followUp.VisitId == id
-                && followUp.Status == FollowUpStatus.Scheduled
-                && followUp.ScheduledDate < now)
-            .ToListAsync();
-        foreach (var followUp in overdueFollowUps)
-        {
-            followUp.Status = FollowUpStatus.Missed;
-        }
-        if (overdueFollowUps.Count > 0)
-        {
-            await _db.SaveChangesAsync();
-        }
+        await FollowUpStatusUpdater.UpdateAsync(_db, DateTime.Now);
 
         return await _db.Visits
             .AsNoTracking()

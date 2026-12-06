@@ -11,14 +11,15 @@ document.querySelectorAll("[data-follow-up-update]").forEach((form) => {
     const cancellationReason = form.querySelector('[name="cancellationReason"]');
 
     const updateVisibility = () => {
+        const isCompleted = status.value === "Completed";
         const isCancelled = status.value === "Cancelled";
         const needsAnotherFollowUp = outcome.value === "NeedsAnotherFollowUp";
 
-        completionFields.hidden = isCancelled;
+        completionFields.hidden = !isCompleted;
         cancellationFields.hidden = !isCancelled;
-        nextFollowUpFields.hidden = isCancelled || !needsAnotherFollowUp;
+        nextFollowUpFields.hidden = !isCompleted || !needsAnotherFollowUp;
         cancellationReason.required = isCancelled;
-        nextDate.required = !isCancelled && needsAnotherFollowUp;
+        nextDate.required = isCompleted && needsAnotherFollowUp;
     };
 
     status.addEventListener("change", updateVisibility);

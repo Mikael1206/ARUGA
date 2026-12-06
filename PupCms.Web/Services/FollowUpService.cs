@@ -56,18 +56,7 @@ public sealed class FollowUpService : IFollowUpService
 
     public async Task<FollowUpListViewModel> GetAllAsync(string? searchText = null, string? filter = null)
     {
-        var now = DateTime.Now;
-        var overdueFollowUps = await _db.FollowUps
-            .Where(followUp => followUp.Status == FollowUpStatus.Scheduled && followUp.ScheduledDate < now)
-            .ToListAsync();
-        foreach (var followUp in overdueFollowUps)
-        {
-            followUp.Status = FollowUpStatus.Missed;
-        }
-        if (overdueFollowUps.Count > 0)
-        {
-            await _db.SaveChangesAsync();
-        }
+        await UpdateElapsedStatusesAsync();
 
         var query = _db.FollowUps.AsNoTracking();
         if (!string.IsNullOrWhiteSpace(searchText))
@@ -111,6 +100,11 @@ public sealed class FollowUpService : IFollowUpService
             SearchText = searchText,
             SelectedFilter = filter ?? "all"
         };
+    }
+
+    public Task UpdateElapsedStatusesAsync(CancellationToken cancellationToken = default)
+    {
+        return FollowUpStatusUpdater.UpdateAsync(_db, DateTime.Now, cancellationToken);
     }
 
     public async Task<FollowUpOperationResult> CreateAsync(FollowUpCreateViewModel model)
@@ -169,10 +163,12 @@ public sealed class FollowUpService : IFollowUpService
         string? cancellationReason,
         DateTime? nextScheduledDate)
     {
+        await UpdateElapsedStatusesAsync();
+
         if (!Enum.IsDefined(status) || !Enum.IsDefined(outcome)
-            || status is not (FollowUpStatus.Completed or FollowUpStatus.Cancelled))
+            || status is not (FollowUpStatus.Completed or FollowUpStatus.Missed or FollowUpStatus.Cancelled))
         {
-            return new FollowUpOperationResult(false, "Choose Completed or Cancelled.");
+            return new FollowUpOperationResult(false, "Choose Missed, Completed, or Cancelled.");
         }
         if (status == FollowUpStatus.Completed && outcome == FollowUpOutcome.NotSet)
         {
@@ -203,9 +199,16 @@ public sealed class FollowUpService : IFollowUpService
             return new FollowUpOperationResult(false, "The follow-up could not be found.");
         }
 
-        if (followUp.Status != FollowUpStatus.Scheduled)
+        if (status == FollowUpStatus.Missed)
         {
-            return new FollowUpOperationResult(false, "Only scheduled follow-ups can be completed or cancelled.");
+            if (followUp.Status != FollowUpStatus.Ongoing)
+            {
+                return new FollowUpOperationResult(false, "Only ongoing follow-ups can be marked missed during the grace period.");
+            }
+        }
+        else if (followUp.Status is not (FollowUpStatus.Scheduled or FollowUpStatus.Ongoing))
+        {
+            return new FollowUpOperationResult(false, "Only scheduled or ongoing follow-ups can be updated.");
         }
 
         followUp.Status = status;
@@ -250,9 +253,10 @@ public sealed class FollowUpService : IFollowUpService
         {
             return new FollowUpOperationResult(false, "The follow-up could not be found.");
         }
-        if (followUp.Status is not (FollowUpStatus.Scheduled or FollowUpStatus.Missed))
+        await UpdateElapsedStatusesAsync();
+        if (followUp.Status is not (FollowUpStatus.Scheduled or FollowUpStatus.Ongoing or FollowUpStatus.Missed))
         {
-            return new FollowUpOperationResult(false, "Only scheduled or missed follow-ups can be rescheduled.");
+            return new FollowUpOperationResult(false, "Only scheduled, ongoing, or missed follow-ups can be rescheduled.");
         }
 
         followUp.Status = FollowUpStatus.Rescheduled;

@@ -127,6 +127,182 @@ public class FollowUpServiceTests
     }
 
     [Fact]
+    public async Task GetAllAsync_MarksOverdueScheduledFollowUpsMissedAndKeepsOverdueListVisible()
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        await using var db = CreateDb(connection);
+        await db.Database.EnsureCreatedAsync();
+
+        var clinician = CreateClinician("clinician-overdue");
+        var patient = CreatePatient();
+        db.Users.Add(clinician);
+        db.Patients.Add(patient);
+        await db.SaveChangesAsync();
+
+        var visit = CreateVisit(patient.PatientId, clinician.Id);
+        db.Visits.Add(visit);
+        await db.SaveChangesAsync();
+
+        var overdue = new FollowUp
+        {
+            VisitId = visit.VisitId,
+            PatientId = patient.PatientId,
+            AssignedClinicianId = clinician.Id,
+            ScheduledDate = DateTime.Now.AddDays(-1),
+            Reason = "Overdue review",
+            Instructions = "Return to clinic",
+            Status = FollowUpStatus.Scheduled
+        };
+        var future = new FollowUp
+        {
+            VisitId = visit.VisitId,
+            PatientId = patient.PatientId,
+            AssignedClinicianId = clinician.Id,
+            ScheduledDate = DateTime.Now.AddDays(1),
+            Reason = "Future review",
+            Instructions = "Return to clinic",
+            Status = FollowUpStatus.Scheduled
+        };
+        db.FollowUps.AddRange(overdue, future);
+        await db.SaveChangesAsync();
+
+        var result = await new FollowUpService(db).GetAllAsync(filter: nameof(FollowUpStatus.Missed));
+
+        var missedItem = Assert.Single(result.FollowUps);
+        Assert.Equal(overdue.FollowUpId, missedItem.FollowUpId);
+        Assert.Equal(nameof(FollowUpStatus.Missed), missedItem.Status);
+        Assert.Equal(FollowUpStatus.Missed,
+            (await db.FollowUps.AsNoTracking()
+                .SingleAsync(candidate => candidate.FollowUpId == overdue.FollowUpId)).Status);
+        Assert.Equal(FollowUpStatus.Scheduled,
+            (await db.FollowUps.AsNoTracking()
+                .SingleAsync(candidate => candidate.FollowUpId == future.FollowUpId)).Status);
+
+        var lateCompletion = await new FollowUpService(db).UpdateStatusAsync(
+            overdue.FollowUpId,
+            FollowUpStatus.Completed,
+            FollowUpOutcome.Recovered,
+            null,
+            null,
+            null);
+        Assert.False(lateCompletion.Succeeded);
+    }
+
+    [Fact]
+    public async Task GetAllAsync_MarksFollowUpOngoingDuringOneHourGracePeriod()
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        await using var db = CreateDb(connection);
+        await db.Database.EnsureCreatedAsync();
+
+        var clinician = CreateClinician("clinician-grace-list");
+        var patient = CreatePatient();
+        db.Users.Add(clinician);
+        db.Patients.Add(patient);
+        await db.SaveChangesAsync();
+
+        var visit = CreateVisit(patient.PatientId, clinician.Id);
+        db.Visits.Add(visit);
+        await db.SaveChangesAsync();
+
+        var followUp = new FollowUp
+        {
+            VisitId = visit.VisitId,
+            PatientId = patient.PatientId,
+            AssignedClinicianId = clinician.Id,
+            ScheduledDate = DateTime.Now.AddMinutes(-30),
+            Reason = "Grace period review",
+            Instructions = "Return to clinic",
+            Status = FollowUpStatus.Scheduled
+        };
+        db.FollowUps.Add(followUp);
+        await db.SaveChangesAsync();
+
+        var result = await new FollowUpService(db).GetAllAsync(filter: nameof(FollowUpStatus.Ongoing));
+
+        var item = Assert.Single(result.FollowUps);
+        Assert.Equal(followUp.FollowUpId, item.FollowUpId);
+        Assert.Equal(nameof(FollowUpStatus.Ongoing), item.Status);
+    }
+
+    [Fact]
+    public async Task UpdateStatusAsync_AllowsGracePeriodActionsAndReschedulesOngoingFollowUp()
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        await using var db = CreateDb(connection);
+        await db.Database.EnsureCreatedAsync();
+
+        var clinician = CreateClinician("clinician-grace-actions");
+        var patient = CreatePatient();
+        db.Users.Add(clinician);
+        db.Patients.Add(patient);
+        await db.SaveChangesAsync();
+
+        var visit = CreateVisit(patient.PatientId, clinician.Id);
+        db.Visits.Add(visit);
+        await db.SaveChangesAsync();
+
+        FollowUp NewGracePeriodFollowUp(string reason) => new()
+        {
+            VisitId = visit.VisitId,
+            PatientId = patient.PatientId,
+            AssignedClinicianId = clinician.Id,
+            ScheduledDate = DateTime.Now.AddMinutes(-30),
+            Reason = reason,
+            Instructions = "Return to clinic",
+            Status = FollowUpStatus.Scheduled
+        };
+
+        var completed = NewGracePeriodFollowUp("Complete during grace");
+        var missed = NewGracePeriodFollowUp("Mark missed during grace");
+        var cancelled = NewGracePeriodFollowUp("Cancel during grace");
+        var rescheduled = NewGracePeriodFollowUp("Reschedule during grace");
+        db.FollowUps.AddRange(completed, missed, cancelled, rescheduled);
+        await db.SaveChangesAsync();
+        var service = new FollowUpService(db);
+
+        var completedResult = await service.UpdateStatusAsync(
+            completed.FollowUpId,
+            FollowUpStatus.Completed,
+            FollowUpOutcome.Recovered,
+            null,
+            null,
+            null);
+        var missedResult = await service.UpdateStatusAsync(
+            missed.FollowUpId,
+            FollowUpStatus.Missed,
+            FollowUpOutcome.NotSet,
+            null,
+            null,
+            null);
+        var cancelledResult = await service.UpdateStatusAsync(
+            cancelled.FollowUpId,
+            FollowUpStatus.Cancelled,
+            FollowUpOutcome.NotSet,
+            null,
+            "Patient no longer needs the visit",
+            null);
+        var rescheduledResult = await service.RescheduleAsync(
+            rescheduled.FollowUpId,
+            DateTime.Now.AddDays(2));
+
+        Assert.True(completedResult.Succeeded);
+        Assert.Equal(FollowUpStatus.Completed, completed.Status);
+        Assert.True(missedResult.Succeeded);
+        Assert.Equal(FollowUpStatus.Missed, missed.Status);
+        Assert.True(cancelledResult.Succeeded);
+        Assert.Equal(FollowUpStatus.Cancelled, cancelled.Status);
+        Assert.True(rescheduledResult.Succeeded);
+        Assert.Equal(FollowUpStatus.Rescheduled, rescheduled.Status);
+        Assert.True(await db.FollowUps.AnyAsync(candidate =>
+            candidate.PreviousFollowUpId == rescheduled.FollowUpId
+            && candidate.Status == FollowUpStatus.Scheduled));
+    }
+
+    [Fact]
     public async Task GetAllAsync_FiltersByPatientIdNumberAndStatus()
     {
         await using var connection = new SqliteConnection("Data Source=:memory:");
