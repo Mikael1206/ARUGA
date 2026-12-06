@@ -54,9 +54,12 @@ public sealed class FollowUpService : IFollowUpService
         return model;
     }
 
-    public async Task<FollowUpListViewModel> GetAllAsync(string? searchText = null, string? filter = null)
+    public async Task<FollowUpListViewModel> GetAllAsync(
+        string? searchText = null,
+        string? filter = null,
+        CancellationToken cancellationToken = default)
     {
-        await UpdateElapsedStatusesAsync();
+        await UpdateElapsedStatusesAsync(cancellationToken);
 
         var query = _db.FollowUps.AsNoTracking();
         if (!string.IsNullOrWhiteSpace(searchText))
@@ -72,7 +75,20 @@ public sealed class FollowUpService : IFollowUpService
             }
         }
 
-        if (!string.IsNullOrWhiteSpace(filter) && filter != "all")
+        var today = DateTime.Today;
+        if (filter == "due-today")
+        {
+            query = query.Where(followUp =>
+                (followUp.Status == FollowUpStatus.Scheduled || followUp.Status == FollowUpStatus.Ongoing)
+                && followUp.ScheduledDate >= today && followUp.ScheduledDate < today.AddDays(1));
+        }
+        else if (filter == "next-seven-days")
+        {
+            query = query.Where(followUp =>
+                (followUp.Status == FollowUpStatus.Scheduled || followUp.Status == FollowUpStatus.Ongoing)
+                && followUp.ScheduledDate >= today.AddDays(1) && followUp.ScheduledDate < today.AddDays(8));
+        }
+        else if (!string.IsNullOrWhiteSpace(filter) && filter != "all")
         {
             query = query.Where(followUp => followUp.Status.ToString() == filter);
         }
@@ -92,7 +108,7 @@ public sealed class FollowUpService : IFollowUpService
                 AssignedClinicianName = followUp.AssignedClinician.FullName,
                 Status = followUp.Status.ToString()
             })
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
 
         return new FollowUpListViewModel
         {
