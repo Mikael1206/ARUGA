@@ -81,7 +81,9 @@ public sealed class FollowUpsController : Controller
         int visitId,
         string status,
         string? outcome,
-        string? outcomeNotes)
+        string? outcomeNotes,
+        string? cancellationReason,
+        DateTime? nextScheduledDate)
     {
         if (!Enum.TryParse<FollowUpStatus>(status, ignoreCase: false, out var parsedStatus)
             || !Enum.IsDefined(parsedStatus)
@@ -92,7 +94,8 @@ public sealed class FollowUpsController : Controller
             return RedirectToAction("Details", "Visits", new { id = visitId });
         }
 
-        var result = await _followUpService.UpdateStatusAsync(followUpId, parsedStatus, parsedOutcome, outcomeNotes);
+        var result = await _followUpService.UpdateStatusAsync(
+            followUpId, parsedStatus, parsedOutcome, outcomeNotes, cancellationReason, nextScheduledDate);
         TempData[result.Succeeded ? "SuccessMessage" : "ErrorMessage"] =
             result.Succeeded ? "Follow-up status updated." : result.ErrorMessage;
         return RedirectToAction("Details", "Visits", new { id = visitId });

@@ -165,20 +165,36 @@ public sealed class FollowUpService : IFollowUpService
         int followUpId,
         FollowUpStatus status,
         FollowUpOutcome outcome,
-        string? outcomeNotes)
+        string? outcomeNotes,
+        string? cancellationReason,
+        DateTime? nextScheduledDate)
     {
-        if (!Enum.IsDefined(status) || status == FollowUpStatus.Rescheduled
-            || !Enum.IsDefined(outcome))
+        if (!Enum.IsDefined(status) || !Enum.IsDefined(outcome)
+            || status is not (FollowUpStatus.Completed or FollowUpStatus.Cancelled))
         {
-            return new FollowUpOperationResult(false, "Choose a valid follow-up status.");
+            return new FollowUpOperationResult(false, "Choose Completed or Cancelled.");
         }
         if (status == FollowUpStatus.Completed && outcome == FollowUpOutcome.NotSet)
         {
             return new FollowUpOperationResult(false, "Choose an outcome when completing a follow-up.");
         }
+        if (status == FollowUpStatus.Cancelled && string.IsNullOrWhiteSpace(cancellationReason))
+        {
+            return new FollowUpOperationResult(false, "Enter a reason for cancelling the follow-up.");
+        }
+        if (status == FollowUpStatus.Cancelled && cancellationReason!.Trim().Length > 1000)
+        {
+            return new FollowUpOperationResult(false, "Cancellation reason must be 1000 characters or fewer.");
+        }
         if (outcomeNotes?.Length > 2000)
         {
             return new FollowUpOperationResult(false, "Outcome notes must be 2000 characters or fewer.");
+        }
+        if (status == FollowUpStatus.Completed
+            && outcome == FollowUpOutcome.NeedsAnotherFollowUp
+            && (nextScheduledDate is null || nextScheduledDate.Value < DateTime.Now))
+        {
+            return new FollowUpOperationResult(false, "Choose a date and time today or later for the next follow-up.");
         }
 
         var followUp = await _db.FollowUps.SingleOrDefaultAsync(candidate => candidate.FollowUpId == followUpId);
@@ -187,12 +203,37 @@ public sealed class FollowUpService : IFollowUpService
             return new FollowUpOperationResult(false, "The follow-up could not be found.");
         }
 
+        if (followUp.Status != FollowUpStatus.Scheduled)
+        {
+            return new FollowUpOperationResult(false, "Only scheduled follow-ups can be completed or cancelled.");
+        }
+
         followUp.Status = status;
         followUp.CompletedAt = status == FollowUpStatus.Completed ? DateTime.UtcNow : null;
         followUp.Outcome = status == FollowUpStatus.Completed ? outcome : FollowUpOutcome.NotSet;
         followUp.OutcomeNotes = status == FollowUpStatus.Completed
             ? (string.IsNullOrWhiteSpace(outcomeNotes) ? null : outcomeNotes.Trim())
             : null;
+        followUp.CancellationReason = status == FollowUpStatus.Cancelled ? cancellationReason!.Trim() : null;
+
+        if (status == FollowUpStatus.Completed
+            && outcome == FollowUpOutcome.NeedsAnotherFollowUp)
+        {
+            _db.FollowUps.Add(new FollowUp
+            {
+                VisitId = followUp.VisitId,
+                PatientId = followUp.PatientId,
+                AssignedClinicianId = followUp.AssignedClinicianId,
+                ScheduledDate = nextScheduledDate!.Value,
+                Reason = followUp.Reason,
+                Instructions = followUp.Instructions,
+                Status = FollowUpStatus.Scheduled,
+                Outcome = FollowUpOutcome.NotSet,
+                PreviousFollowUpId = followUp.FollowUpId,
+                CreatedAt = DateTime.UtcNow
+            });
+        }
+
         await _db.SaveChangesAsync();
         return new FollowUpOperationResult(true);
     }

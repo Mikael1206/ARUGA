@@ -24,5 +24,6 @@ public sealed class VisitFollowUpViewModel
     public string Status { get; set; } = string.Empty;
     public string Outcome { get; set; } = string.Empty;
     public string? OutcomeNotes { get; set; }
+    public string? CancellationReason { get; set; }
     public int? PreviousFollowUpId { get; set; }
 }

@@ -95,6 +95,7 @@ public sealed class VisitService : IVisitService
                         Status = followUp.Status.ToString(),
                         Outcome = followUp.Outcome.ToString(),
                         OutcomeNotes = followUp.OutcomeNotes,
+                        CancellationReason = followUp.CancellationReason,
                         PreviousFollowUpId = followUp.PreviousFollowUpId
                     }).ToList()
             })
