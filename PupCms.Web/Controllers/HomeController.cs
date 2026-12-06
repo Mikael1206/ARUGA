@@ -9,17 +9,16 @@ namespace PupCms.Web.Controllers;
 [Authorize(Roles = AppRoles.Admin)]
 public class HomeController : Controller
 {
-    private readonly IFollowUpService _followUpService;
+    private readonly IDashboardService _dashboardService;
 
-    public HomeController(IFollowUpService followUpService)
+    public HomeController(IDashboardService dashboardService)
     {
-        _followUpService = followUpService;
+        _dashboardService = dashboardService;
     }
 
     public async Task<IActionResult> Index()
     {
-        await _followUpService.UpdateElapsedStatusesAsync();
-        return View();
+        return View(await _dashboardService.GetDashboardAsync(HttpContext.RequestAborted));
     }
 
     public IActionResult Privacy()

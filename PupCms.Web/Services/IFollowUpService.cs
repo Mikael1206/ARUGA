@@ -9,7 +9,10 @@ public interface IFollowUpService
 {
     Task<FollowUpCreateViewModel?> GetCreateModelAsync(int visitId);
     Task UpdateElapsedStatusesAsync(CancellationToken cancellationToken = default);
-    Task<FollowUpListViewModel> GetAllAsync(string? searchText = null, string? filter = null);
+    Task<FollowUpListViewModel> GetAllAsync(
+        string? searchText = null,
+        string? filter = null,
+        CancellationToken cancellationToken = default);
     Task<FollowUpOperationResult> CreateAsync(FollowUpCreateViewModel model);
     Task<FollowUpOperationResult> UpdateStatusAsync(
         int followUpId,

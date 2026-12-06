@@ -21,7 +21,7 @@ public sealed class FollowUpsController : Controller
     public async Task<IActionResult> Index(string? searchText, string? filter)
     {
         var selectedFilter = NormalizeFilter(filter);
-        return View(await _followUpService.GetAllAsync(searchText, selectedFilter));
+        return View(await _followUpService.GetAllAsync(searchText, selectedFilter, HttpContext.RequestAborted));
     }
 
     [HttpGet]
@@ -129,7 +129,7 @@ public sealed class FollowUpsController : Controller
 
     private static string NormalizeFilter(string? filter) =>
         filter is "Scheduled" or "Completed" or "Missed" or "Rescheduled" or "Cancelled"
-            or "Ongoing"
+            or "Ongoing" or "due-today" or "next-seven-days"
             ? filter
             : "all";
 }
