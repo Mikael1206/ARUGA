@@ -1,0 +1,195 @@
+@model PupCms.Web.ViewModels.PatientHistoryViewModel
+@using PupCms.Web.Helpers
+@using PupCms.Web.Models.Enums
+
+@{
+    @* // TODO: replace with design file text *@
+    ViewData["Title"] = "Patient history";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    @* // TODO: replace with design file text *@
+    <h1 class="h3 mb-0">Patient History</h1>
+    @* // TODO: replace with design file text *@
+    <a asp-action="Index" class="btn btn-outline-secondary">Back to Patients</a>
+</div>
+
+<section class="card mb-4">
+    <div class="card-body">
+        @* // TODO: replace with design file text *@
+        <h2 class="h5 card-title">Patient Details</h2>
+        <dl class="row mb-0">
+            @* // TODO: replace with design file text *@
+            <dt class="col-sm-4 col-lg-3">ID number</dt>
+            <dd class="col-sm-8 col-lg-9">@Model.IdNumber</dd>
+            @* // TODO: replace with design file text *@
+            <dt class="col-sm-4 col-lg-3">Full name</dt>
+            <dd class="col-sm-8 col-lg-9">@Model.FullName</dd>
+            @* // TODO: replace with design file text *@
+            <dt class="col-sm-4 col-lg-3">Sex</dt>
+            <dd class="col-sm-8 col-lg-9">@Model.Sex</dd>
+            @* // TODO: replace with design file text *@
+            <dt class="col-sm-4 col-lg-3">Date of birth</dt>
+            <dd class="col-sm-8 col-lg-9">@DisplayFormatters.FormatDate(Model.DateOfBirth)</dd>
+            @* // TODO: replace with design file text *@
+            <dt class="col-sm-4 col-lg-3">College</dt>
+            <dd class="col-sm-8 col-lg-9">@Model.College</dd>
+            @* // TODO: replace with design file text *@
+            <dt class="col-sm-4 col-lg-3">Program</dt>
+            <dd class="col-sm-8 col-lg-9">@Model.Program</dd>
+            @* // TODO: replace with design file text *@
+            <dt class="col-sm-4 col-lg-3">Year level</dt>
+            <dd class="col-sm-8 col-lg-9">@Model.YearLevel</dd>
+            @* // TODO: replace with design file text *@
+            <dt class="col-sm-4 col-lg-3">Contact number</dt>
+            <dd class="col-sm-8 col-lg-9">@Model.ContactNo</dd>
+        </dl>
+    </div>
+</section>
+
+<section class="mb-4">
+    @* // TODO: replace with design file text *@
+    <h2 class="h4">Visits</h2>
+    @if (Model.Visits.Count == 0)
+    {
+        @* // TODO: replace with design file text *@
+        <p class="text-body-secondary">No visits recorded yet.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <thead>
+                    <tr>
+                        @* // TODO: replace with design file text *@
+                        <th scope="col">Visit date</th>
+                        @* // TODO: replace with design file text *@
+                        <th scope="col">Complaint</th>
+                        @* // TODO: replace with design file text *@
+                        <th scope="col">Temperature</th>
+                        @* // TODO: replace with design file text *@
+                        <th scope="col">Blood pressure</th>
+                        @* // TODO: replace with design file text *@
+                        <th scope="col">Pulse rate</th>
+                        @* // TODO: replace with design file text *@
+                        <th scope="col">Assessment</th>
+                        @* // TODO: replace with design file text *@
+                        <th scope="col">Action taken</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var visit in Model.Visits)
+                    {
+                        <tr>
+                            <td>@DisplayFormatters.FormatDateTime(visit.VisitDate)</td>
+                            <td>@visit.Complaint</td>
+                            <td>@visit.Temperature</td>
+                            <td>@visit.BloodPressure</td>
+                            <td>@visit.PulseRate</td>
+                            <td>@visit.Assessment</td>
+                            <td>@visit.ActionTaken</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+<section class="mb-4">
+    @* // TODO: replace with design file text *@
+    <h2 class="h4">Follow-ups</h2>
+    @if (Model.FollowUps.Count == 0)
+    {
+        @* // TODO: replace with design file text *@
+        <p class="text-body-secondary">No follow-ups recorded yet.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <thead>
+                    <tr>
+                        @* // TODO: replace with design file text *@
+                        <th scope="col">Scheduled date</th>
+                        @* // TODO: replace with design file text *@
+                        <th scope="col">Visit</th>
+                        @* // TODO: replace with design file text *@
+                        <th scope="col">Reason</th>
+                        @* // TODO: replace with design file text *@
+                        <th scope="col">Status</th>
+                        @* // TODO: replace with design file text *@
+                        <th scope="col">Outcome</th>
+                        @* // TODO: replace with design file text *@
+                        <th scope="col">Previous follow-up</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var followUp in Model.FollowUps)
+                    {
+                        var statusClass = followUp.Status switch
+                        {
+                            FollowUpStatus.Scheduled => "text-bg-primary",
+                            FollowUpStatus.Completed => "text-bg-success",
+                            FollowUpStatus.Missed => "text-bg-danger",
+                            FollowUpStatus.Rescheduled => "text-bg-warning",
+                            FollowUpStatus.Cancelled => "text-bg-secondary",
+                            _ => "text-bg-info"
+                        };
+
+                        <tr>
+                            <td>@DisplayFormatters.FormatDateTime(followUp.ScheduledDate)</td>
+                            <td>@DisplayFormatters.FormatDateTime(followUp.VisitDate)</td>
+                            <td>@followUp.Reason</td>
+                            <td><span class="badge @statusClass">@followUp.Status</span></td>
+                            <td>@DisplayFormatters.FormatOutcome(followUp.Outcome)</td>
+                            <td>@(followUp.PreviousFollowUpScheduledDate is DateTime previousDate
+                                     ? $"Rescheduled from {DisplayFormatters.FormatDateTime(previousDate)}"
+                                     : "-")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+<section class="mb-4">
+    @* // TODO: replace with design file text *@
+    <h2 class="h4">Certificates</h2>
+    @if (Model.Certificates.Count == 0)
+    {
+        @* // TODO: replace with design file text *@
+        <p class="text-body-secondary">No certificates recorded yet.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <thead>
+                    <tr>
+                        @* // TODO: replace with design file text *@
+                        <th scope="col">Reference number</th>
+                        @* // TODO: replace with design file text *@
+                        <th scope="col">Issued date</th>
+                        @* // TODO: replace with design file text *@
+                        <th scope="col">Excused from</th>
+                        @* // TODO: replace with design file text *@
+                        <th scope="col">Excused to</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var certificate in Model.Certificates)
+                    {
+                        <tr>
+                            <td>@certificate.ReferenceNo</td>
+                            <td>@DisplayFormatters.FormatDate(certificate.IssuedDate)</td>
+                            <td>@DisplayFormatters.FormatDate(certificate.ExcusedFrom)</td>
+                            <td>@DisplayFormatters.FormatDate(certificate.ExcusedTo)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

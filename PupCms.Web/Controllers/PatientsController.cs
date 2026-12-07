@@ -84,6 +84,19 @@ public sealed class PatientsController : Controller
     }
 
     [HttpGet]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> History(int id)
+    {
+        var history = await _patientService.GetPatientHistoryAsync(id);
+        if (history is null)
+        {
+            return NotFound();
+        }
+
+        return View(history);
+    }
+
+    [HttpGet]
     public async Task<IActionResult> Edit(int id)
     {
         var patient = await _patientService.GetByIdAsync(id);

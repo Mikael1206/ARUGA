@@ -62,6 +62,8 @@ else
                         <td>
                             <div class="d-flex flex-wrap gap-2">
                                 <a asp-action="Details" asp-route-id="@patient.PatientId" class="btn btn-sm btn-outline-primary">View</a>
+                                @* // TODO: replace with design file text *@
+                                <a asp-action="History" asp-route-id="@patient.PatientId" class="btn btn-sm btn-outline-info">History</a>
                                 <a asp-action="Edit" asp-route-id="@patient.PatientId" class="btn btn-sm btn-outline-secondary">Edit</a>
                                 <a asp-action="Delete" asp-route-id="@patient.PatientId" class="btn btn-sm btn-outline-danger">Delete</a>
                             </div>
