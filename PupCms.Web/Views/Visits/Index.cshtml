@@ -1,4 +1,5 @@
 @model PupCms.Web.ViewModels.VisitListViewModel
+@using PupCms.Web.Helpers
 
 @{
     ViewData["Title"] = "Patient visits";
@@ -41,7 +42,7 @@ else
                 @foreach (var visit in Model.Visits)
                 {
                     <tr>
-                        <td>@visit.VisitDate.ToString("g")</td>
+                        <td>@DisplayFormatters.FormatDateTime(visit.VisitDate)</td>
                         <td>@visit.Complaint</td>
                         <td>@($"{visit.Temperature:0.0} °C, {visit.BloodPressure}, {visit.PulseRate} bpm")</td>
                         <td>@visit.Assessment</td>
