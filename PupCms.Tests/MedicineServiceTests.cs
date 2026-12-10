@@ -134,6 +134,127 @@ public class MedicineServiceTests
         Assert.Equal(DateTime.Today.AddDays(30), medicine.ExpiryDate);
     }
 
+    [Fact]
+    public async Task SaveDispensedMedicinesAsync_DeductsStockByDispensedQuantity()
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        await using var db = CreateDb(connection);
+        await db.Database.EnsureCreatedAsync();
+
+        var visitId = await CreateVisitAsync(db);
+        var medicine = await AddMedicineAsync(db, 10);
+
+        var result = await new MedicineService(db).SaveDispensedMedicinesAsync(
+            visitId,
+            [new DispensedMedicineViewModel { MedicineId = medicine.MedicineId, Quantity = 4 }]);
+
+        Assert.True(result.Succeeded);
+        Assert.Equal(6, await db.Medicines
+            .Where(item => item.MedicineId == medicine.MedicineId)
+            .Select(item => item.StockQuantity)
+            .SingleAsync());
+    }
+
+    [Fact]
+    public async Task SaveDispensedMedicinesAsync_WhenQuantityEqualsStock_LeavesZero()
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        await using var db = CreateDb(connection);
+        await db.Database.EnsureCreatedAsync();
+
+        var visitId = await CreateVisitAsync(db);
+        var medicine = await AddMedicineAsync(db, 4);
+
+        var result = await new MedicineService(db).SaveDispensedMedicinesAsync(
+            visitId,
+            [new DispensedMedicineViewModel { MedicineId = medicine.MedicineId, Quantity = 4 }]);
+
+        Assert.True(result.Succeeded);
+        Assert.Equal(0, await db.Medicines
+            .Where(item => item.MedicineId == medicine.MedicineId)
+            .Select(item => item.StockQuantity)
+            .SingleAsync());
+    }
+
+    [Fact]
+    public async Task SaveDispensedMedicinesAsync_WhenQuantityExceedsStock_LeavesStockUnchanged()
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        await using var db = CreateDb(connection);
+        await db.Database.EnsureCreatedAsync();
+
+        var visitId = await CreateVisitAsync(db);
+        var medicine = await AddMedicineAsync(db, 3);
+
+        var result = await new MedicineService(db).SaveDispensedMedicinesAsync(
+            visitId,
+            [new DispensedMedicineViewModel { MedicineId = medicine.MedicineId, Quantity = 4 }]);
+
+        Assert.False(result.Succeeded);
+        Assert.Equal("Only 3 tablet of Demo medicine left in stock.", result.Errors.Single().Message);
+        Assert.Equal(3, await db.Medicines
+            .Where(item => item.MedicineId == medicine.MedicineId)
+            .Select(item => item.StockQuantity)
+            .SingleAsync());
+        Assert.Empty(await db.MedicineDispensed.ToListAsync());
+    }
+
+    [Fact]
+    public async Task SaveDispensedMedicinesAsync_AddsDuplicateMedicineRowsBeforeDeductingStock()
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        await using var db = CreateDb(connection);
+        await db.Database.EnsureCreatedAsync();
+
+        var visitId = await CreateVisitAsync(db);
+        var medicine = await AddMedicineAsync(db, 10);
+
+        var result = await new MedicineService(db).SaveDispensedMedicinesAsync(
+            visitId,
+            [
+                new DispensedMedicineViewModel { MedicineId = medicine.MedicineId, Quantity = 2 },
+                new DispensedMedicineViewModel { MedicineId = medicine.MedicineId, Quantity = 3 }
+            ]);
+
+        Assert.True(result.Succeeded);
+        Assert.Equal(5, await db.Medicines
+            .Where(item => item.MedicineId == medicine.MedicineId)
+            .Select(item => item.StockQuantity)
+            .SingleAsync());
+        Assert.Equal(new[] { 2, 3 },
+            await db.MedicineDispensed
+                .OrderBy(item => item.DispensedId)
+                .Select(item => item.Quantity)
+                .ToArrayAsync());
+    }
+
+    [Fact]
+    public async Task SaveDispensedMedicinesAsync_RejectsExpiredMedicine()
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        await using var db = CreateDb(connection);
+        await db.Database.EnsureCreatedAsync();
+
+        var visitId = await CreateVisitAsync(db);
+        var medicine = await AddMedicineAsync(db, 10, DateTime.Today.AddDays(-1));
+
+        var result = await new MedicineService(db).SaveDispensedMedicinesAsync(
+            visitId,
+            [new DispensedMedicineViewModel { MedicineId = medicine.MedicineId, Quantity = 1 }]);
+
+        Assert.False(result.Succeeded);
+        Assert.Equal("Demo medicine is expired and cannot be given.", result.Errors.Single().Message);
+        Assert.Equal(10, await db.Medicines
+            .Where(item => item.MedicineId == medicine.MedicineId)
+            .Select(item => item.StockQuantity)
+            .SingleAsync());
+    }
+
     private static MedicineFormViewModel CreateForm() =>
         new()
         {
@@ -143,6 +264,71 @@ public class MedicineServiceTests
             ReorderLevel = 5,
             ExpiryDate = DateTime.Today.AddDays(60)
         };
+
+    private static async Task<Medicine> AddMedicineAsync(
+        ApplicationDbContext db,
+        int stockQuantity,
+        DateTime? expiryDate = null)
+    {
+        var medicine = new Medicine
+        {
+            Name = "Demo medicine",
+            Unit = "tablet",
+            StockQuantity = stockQuantity,
+            ReorderLevel = 2,
+            ExpiryDate = expiryDate ?? DateTime.Today.AddDays(60)
+        };
+        db.Medicines.Add(medicine);
+        await db.SaveChangesAsync();
+        return medicine;
+    }
+
+    private static async Task<int> CreateVisitAsync(ApplicationDbContext db)
+    {
+        var patient = new Patient
+        {
+            IdNumber = "2024-00001-MN-0",
+            FirstName = "Test",
+            LastName = "Student",
+            Sex = "Female",
+            DateOfBirth = new DateTime(2005, 1, 1),
+            College = "Test College",
+            Program = "Test Program",
+            YearLevel = 1,
+            ContactNo = "09123456789",
+            EmergencyContactName = "Test Contact",
+            EmergencyContactNo = "09987654321"
+        };
+        var clinician = new ApplicationUser
+        {
+            Id = "clinician-test",
+            UserName = "clinician@test.demo",
+            Email = "clinician@test.demo",
+            EmailConfirmed = true,
+            FullName = "Test Clinician",
+            IsApproved = true,
+            CreatedAt = DateTime.UtcNow
+        };
+        db.Patients.Add(patient);
+        db.Users.Add(clinician);
+        await db.SaveChangesAsync();
+
+        var visit = new Visit
+        {
+            PatientId = patient.PatientId,
+            ClinicianId = clinician.Id,
+            VisitDate = DateTime.Today,
+            Complaint = "Test complaint",
+            Temperature = 36.8m,
+            BloodPressure = "120/80",
+            PulseRate = 72,
+            Assessment = "Test assessment",
+            ActionTaken = "Test action"
+        };
+        db.Visits.Add(visit);
+        await db.SaveChangesAsync();
+        return visit.VisitId;
+    }
 
     private static ApplicationDbContext CreateDb(SqliteConnection connection)
     {

@@ -35,7 +35,7 @@ public class VisitServiceTests
         db.Users.Add(clinician);
         await db.SaveChangesAsync();
 
-        var service = new VisitService(db);
+        var service = new VisitService(db, new MedicineService(db));
         var result = await service.CreateAsync(new VisitCreateViewModel
         {
             PatientId = patient.PatientId,
@@ -106,12 +106,110 @@ public class VisitServiceTests
         });
         await db.SaveChangesAsync();
 
-        var service = new VisitService(db);
+        var service = new VisitService(db, new MedicineService(db));
         var result = await service.DeleteAsync(visit.VisitId);
 
         Assert.False(result.Succeeded);
         Assert.Contains("follow-ups", result.ErrorMessage, StringComparison.OrdinalIgnoreCase);
         Assert.True(await db.Visits.AnyAsync(candidate => candidate.VisitId == visit.VisitId));
+    }
+
+    [Fact]
+    public async Task CreateAsync_WhenDispensingExceedsStock_SavesNeitherVisitNorStockChange()
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        await using var db = CreateDb(connection);
+        await db.Database.EnsureCreatedAsync();
+
+        var patient = CreatePatient();
+        var clinician = CreateClinician("clinician-create");
+        var medicine = CreateMedicine(2);
+        db.Patients.Add(patient);
+        db.Users.AddRange(clinician);
+        db.Medicines.Add(medicine);
+        await db.SaveChangesAsync();
+
+        var service = new VisitService(db, new MedicineService(db));
+        var result = await service.CreateAsync(new VisitCreateViewModel
+        {
+            PatientId = patient.PatientId,
+            VisitDate = DateTime.Today,
+            Complaint = "Headache",
+            Temperature = 36.8m,
+            BloodPressure = "120/80",
+            PulseRate = 72,
+            Assessment = "Minor headache",
+            ActionTaken = "Provided rest and hydration advice",
+            DispensedMedicines =
+            [
+                new DispensedMedicineViewModel
+                {
+                    MedicineId = medicine.MedicineId,
+                    Quantity = 3
+                }
+            ]
+        }, clinician.Id);
+
+        Assert.False(result.Succeeded);
+        Assert.Single(result.FieldErrors!);
+        Assert.Equal(0, await db.Visits.CountAsync());
+        Assert.Equal(2, await db.Medicines
+            .Where(item => item.MedicineId == medicine.MedicineId)
+            .Select(item => item.StockQuantity)
+            .SingleAsync());
+        Assert.Empty(await db.MedicineDispensed.ToListAsync());
+    }
+
+    [Fact]
+    public async Task UpdateAsync_ChangesOnlyDispensingDifference()
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        await using var db = CreateDb(connection);
+        await db.Database.EnsureCreatedAsync();
+
+        var patient = CreatePatient();
+        var clinician = CreateClinician("clinician-edit");
+        var medicine = CreateMedicine(8);
+        db.Patients.Add(patient);
+        db.Users.Add(clinician);
+        db.Medicines.Add(medicine);
+        await db.SaveChangesAsync();
+
+        var visit = CreateVisit(patient.PatientId, clinician.Id);
+        db.Visits.Add(visit);
+        await db.SaveChangesAsync();
+        db.MedicineDispensed.Add(new MedicineDispensed
+        {
+            VisitId = visit.VisitId,
+            MedicineId = medicine.MedicineId,
+            Quantity = 2
+        });
+        await db.SaveChangesAsync();
+
+        var service = new VisitService(db, new MedicineService(db));
+        var editModel = await service.GetVisitForEditAsync(visit.VisitId);
+        Assert.NotNull(editModel);
+        Assert.Equal(2, editModel.DispensedMedicines.Single().Quantity);
+        editModel.DispensedMedicines.Single().Quantity = 5;
+
+        var increaseResult = await service.UpdateAsync(editModel);
+
+        Assert.True(increaseResult.Succeeded);
+        Assert.Equal(5, await ReadStockAsync(db, medicine.MedicineId));
+        Assert.Equal(5, await ReadDispensedQuantityAsync(db, visit.VisitId, medicine.MedicineId));
+
+        var unchangedResult = await service.UpdateAsync(CreateEditModel(visit, medicine, 5));
+
+        Assert.True(unchangedResult.Succeeded);
+        Assert.Equal(5, await ReadStockAsync(db, medicine.MedicineId));
+
+        var decreaseResult = await service.UpdateAsync(CreateEditModel(visit, medicine, 2));
+
+        Assert.True(decreaseResult.Succeeded);
+        Assert.Equal(8, await ReadStockAsync(db, medicine.MedicineId));
+        Assert.Equal(2, await ReadDispensedQuantityAsync(db, visit.VisitId, medicine.MedicineId));
     }
 
     private static ApplicationDbContext CreateDb(SqliteConnection connection)
@@ -139,4 +237,76 @@ public class VisitServiceTests
             EmergencyContactNo = "09987654321"
         };
     }
+
+    private static ApplicationUser CreateClinician(string id) =>
+        new()
+        {
+            Id = id,
+            UserName = $"{id}@pupcms.demo",
+            Email = $"{id}@pupcms.demo",
+            EmailConfirmed = true,
+            FullName = "Demo Clinician",
+            IsApproved = true,
+            CreatedAt = DateTime.UtcNow
+        };
+
+    private static Medicine CreateMedicine(int stockQuantity) =>
+        new()
+        {
+            Name = "Demo medicine",
+            Unit = "tablet",
+            StockQuantity = stockQuantity,
+            ReorderLevel = 2,
+            ExpiryDate = DateTime.Today.AddDays(60)
+        };
+
+    private static Visit CreateVisit(int patientId, string clinicianId) =>
+        new()
+        {
+            PatientId = patientId,
+            ClinicianId = clinicianId,
+            VisitDate = DateTime.Today,
+            Complaint = "Test complaint",
+            Temperature = 36.8m,
+            BloodPressure = "120/80",
+            PulseRate = 72,
+            Assessment = "Test assessment",
+            ActionTaken = "Test action"
+        };
+
+    private static VisitEditViewModel CreateEditModel(Visit visit, Medicine medicine, int quantity) =>
+        new()
+        {
+            VisitId = visit.VisitId,
+            PatientId = visit.PatientId,
+            VisitDate = visit.VisitDate,
+            Complaint = visit.Complaint,
+            Temperature = visit.Temperature,
+            BloodPressure = visit.BloodPressure,
+            PulseRate = visit.PulseRate,
+            Assessment = visit.Assessment,
+            ActionTaken = visit.ActionTaken,
+            DispensedMedicines =
+            [
+                new DispensedMedicineViewModel
+                {
+                    MedicineId = medicine.MedicineId,
+                    Quantity = quantity
+                }
+            ]
+        };
+
+    private static Task<int> ReadStockAsync(ApplicationDbContext db, int medicineId) =>
+        db.Medicines
+            .Where(item => item.MedicineId == medicineId)
+            .Select(item => item.StockQuantity)
+            .SingleAsync();
+
+    private static Task<int> ReadDispensedQuantityAsync(
+        ApplicationDbContext db,
+        int visitId,
+        int medicineId) =>
+        db.MedicineDispensed
+            .Where(item => item.VisitId == visitId && item.MedicineId == medicineId)
+            .SumAsync(item => item.Quantity);
 }

@@ -1,7 +1,9 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using PupCms.Web.Models;
+using PupCms.Web.Messages;
 using PupCms.Web.Services;
 using PupCms.Web.ViewModels;
 
@@ -11,10 +13,12 @@ namespace PupCms.Web.Controllers;
 public sealed class VisitsController : Controller
 {
     private readonly IVisitService _visitService;
+    private readonly IMedicineService _medicineService;
 
-    public VisitsController(IVisitService visitService)
+    public VisitsController(IVisitService visitService, IMedicineService medicineService)
     {
         _visitService = visitService;
+        _medicineService = medicineService;
     }
 
     [HttpGet]
@@ -40,12 +44,15 @@ public sealed class VisitsController : Controller
             return RedirectToAction("Index", "Patients");
         }
 
-        return View(new VisitCreateViewModel
+        var model = new VisitCreateViewModel
         {
             PatientId = patientId,
             PatientName = patientName,
-            VisitDate = DateTime.Today
-        });
+            VisitDate = DateTime.Today,
+            DispensedMedicines = [new()]
+        };
+        await PopulateMedicineOptionsAsync(model);
+        return View(model);
     }
 
     [HttpPost, ValidateAntiForgeryToken]
@@ -72,11 +79,12 @@ public sealed class VisitsController : Controller
                 return RedirectToAction("Index", "Patients");
             }
 
-            ModelState.AddModelError(string.Empty, result.ErrorMessage ?? "The visit could not be created.");
+            AddOperationErrors(result);
+            await PopulateMedicineOptionsAsync(model);
             return View(model);
         }
 
-        TempData["SuccessMessage"] = "Visit added successfully.";
+        TempData["SuccessMessage"] = GetSuccessMessage(result);
         return result.VisitId is int visitId
             ? RedirectToAction(nameof(Details), new { id = visitId })
             : RedirectToAction(nameof(Index), new { patientId = result.PatientId });
@@ -105,6 +113,7 @@ public sealed class VisitsController : Controller
             return RedirectToAction("Index", "Patients");
         }
 
+        await PopulateMedicineOptionsAsync(model);
         return View(model);
     }
 
@@ -128,11 +137,12 @@ public sealed class VisitsController : Controller
 
             model.PatientId = existingVisit.PatientId;
             model.PatientName = existingVisit.PatientName;
-            ModelState.AddModelError(string.Empty, result.ErrorMessage ?? "The visit could not be updated.");
+            AddOperationErrors(result);
+            await PopulateMedicineOptionsAsync(model);
             return View(model);
         }
 
-        TempData["SuccessMessage"] = "Visit updated successfully.";
+        TempData["SuccessMessage"] = GetSuccessMessage(result);
         return RedirectToAction(nameof(Index), new { patientId = result.PatientId });
     }
 
@@ -180,6 +190,7 @@ public sealed class VisitsController : Controller
             return RedirectToAction("Index", "Patients");
         }
 
+        await PopulateMedicineOptionsAsync(model);
         return View(model);
     }
 
@@ -194,6 +205,47 @@ public sealed class VisitsController : Controller
 
         model.PatientId = existingVisit.PatientId;
         model.PatientName = existingVisit.PatientName;
+        await PopulateMedicineOptionsAsync(model);
         return View(model);
+    }
+
+    private async Task PopulateMedicineOptionsAsync(VisitFormViewModel model)
+    {
+        var medicines = await _medicineService.GetListAsync(null, "all");
+        model.MedicineOptions = medicines
+            .Select(medicine => new SelectListItem
+            {
+                Value = medicine.MedicineId.ToString(),
+                Text = $"{medicine.Name} ({medicine.StockQuantity} {medicine.Unit})"
+                    + (medicine.Status == "Expired" ? " - Expired" : string.Empty)
+            })
+            .ToList();
+    }
+
+    private void AddOperationErrors(VisitOperationResult result)
+    {
+        if (result.FieldErrors is { Count: > 0 })
+        {
+            foreach (var error in result.FieldErrors)
+            {
+                ModelState.AddModelError(error.Field, error.Message);
+            }
+
+            return;
+        }
+
+        ModelState.AddModelError(
+            string.Empty,
+            result.ErrorMessage ?? DispensingMessages.SaveFailed);
+    }
+
+    private static string GetSuccessMessage(VisitOperationResult result)
+    {
+        if (result.PatientName is null)
+        {
+            throw new InvalidOperationException("A successful visit result must include the patient name.");
+        }
+
+        return DispensingMessages.VisitSaved(result.PatientName);
     }
 }
