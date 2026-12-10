@@ -33,7 +33,7 @@ public static class MedicineMessages
     public static string MedicineDeleted(string name) => $"{name} was deleted.";
 
     public static string LowStockAlert(string name, int stockQuantity, string unit, int reorderLevel) =>
-        $"{name}: {stockQuantity} {unit} left. Reorder at {reorderLevel}.";
+        $"{name}: {stockQuantity} {unit} left. Restock at {reorderLevel}.";
 
     public static string ExpiryAlert(string name, DateTime expiryDate) =>
         $"{name} expires on {FormatDate(expiryDate)}.";

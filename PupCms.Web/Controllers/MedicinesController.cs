@@ -142,7 +142,7 @@ public sealed class MedicinesController : Controller
             string.Format(MedicineMessages.WholeNumber, "Stock quantity"));
         ReplaceConversionError(
             nameof(MedicineFormViewModel.ReorderLevel),
-            string.Format(MedicineMessages.WholeNumber, "Reorder level"));
+            string.Format(MedicineMessages.WholeNumber, "Restock level"));
         ReplaceConversionError(
             nameof(MedicineFormViewModel.ExpiryDate),
             MedicineMessages.ValidDate);

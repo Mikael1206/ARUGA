@@ -24,7 +24,7 @@ public sealed class MedicineFormViewModel
 
     [Required(ErrorMessage = MedicineMessages.Required)]
     [Range(0, 100000, ErrorMessage = MedicineMessages.OutOfRange)]
-    [Display(Name = "Reorder level")]
+    [Display(Name = "Restock level")]
     public int? ReorderLevel { get; set; }
 
     [Required(ErrorMessage = MedicineMessages.Required)]
