@@ -255,6 +255,52 @@ public class MedicineServiceTests
             .SingleAsync());
     }
 
+    [Fact]
+    public async Task GetLowStockAsync_IncludesAtReorderLevelAndExcludesAboveIt()
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        await using var db = CreateDb(connection);
+        await db.Database.EnsureCreatedAsync();
+
+        db.Medicines.AddRange(
+            CreateAlertMedicine("At reorder level", 5, 5, new DateTime(2026, 8, 1)),
+            CreateAlertMedicine("Below reorder level", 2, 5, new DateTime(2026, 8, 1)),
+            CreateAlertMedicine("Above reorder level", 6, 5, new DateTime(2026, 8, 1)));
+        await db.SaveChangesAsync();
+
+        var service = new MedicineService(db);
+        var lowStock = await service.GetLowStockAsync();
+
+        Assert.Equal(
+            new[] { "Below reorder level", "At reorder level" },
+            lowStock.Select(medicine => medicine.Name));
+        Assert.Equal(2, await service.GetLowStockCountAsync());
+    }
+
+    [Fact]
+    public async Task GetExpiringSoonAsync_IncludesExpiredAndThirtyDayBoundaryOnly()
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        await using var db = CreateDb(connection);
+        await db.Database.EnsureCreatedAsync();
+
+        var asOfDate = new DateTime(2026, 4, 15);
+        db.Medicines.AddRange(
+            CreateAlertMedicine("Exactly 30 days", 10, 2, asOfDate.AddDays(30)),
+            CreateAlertMedicine("31 days", 10, 2, asOfDate.AddDays(31)),
+            CreateAlertMedicine("Already expired", 10, 2, asOfDate.AddDays(-1)));
+        await db.SaveChangesAsync();
+
+        var expiringSoon = await new MedicineService(db).GetExpiringSoonAsync(asOfDate);
+
+        Assert.Equal(
+            new[] { "Already expired", "Exactly 30 days" },
+            expiringSoon.Select(medicine => medicine.Name));
+        Assert.Equal("Expired", expiringSoon[0].Status);
+    }
+
     private static MedicineFormViewModel CreateForm() =>
         new()
         {
@@ -263,6 +309,20 @@ public class MedicineServiceTests
             StockQuantity = 20,
             ReorderLevel = 5,
             ExpiryDate = DateTime.Today.AddDays(60)
+        };
+
+    private static Medicine CreateAlertMedicine(
+        string name,
+        int stockQuantity,
+        int reorderLevel,
+        DateTime expiryDate) =>
+        new()
+        {
+            Name = name,
+            Unit = "tablet",
+            StockQuantity = stockQuantity,
+            ReorderLevel = reorderLevel,
+            ExpiryDate = expiryDate
         };
 
     private static async Task<Medicine> AddMedicineAsync(

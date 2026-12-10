@@ -33,6 +33,18 @@ public sealed class MedicinesController : Controller
     }
 
     [HttpGet]
+    public async Task<IActionResult> Alerts()
+    {
+        var model = new MedicineAlertsViewModel
+        {
+            LowStock = await _medicineService.GetLowStockAsync(),
+            ExpiringSoon = await _medicineService.GetExpiringSoonAsync()
+        };
+
+        return View(model);
+    }
+
+    [HttpGet]
     public IActionResult Create()
     {
         return View(new MedicineFormViewModel());

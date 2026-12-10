@@ -18,6 +18,9 @@ public sealed record MedicineDispensingResult(
 public interface IMedicineService
 {
     Task<IReadOnlyList<MedicineListItemViewModel>> GetListAsync(string? searchText, string? filter);
+    Task<IReadOnlyList<MedicineListItemViewModel>> GetLowStockAsync();
+    Task<IReadOnlyList<MedicineListItemViewModel>> GetExpiringSoonAsync(DateTime? asOfDate = null);
+    Task<int> GetLowStockCountAsync();
     Task<bool> HasAnyMedicinesAsync();
     Task<MedicineFormViewModel?> GetByIdAsync(int medicineId);
     Task<MedicineDispensingResult> SaveDispensedMedicinesAsync(

@@ -33,7 +33,10 @@
         <input type="hidden" name="filter" value="@Model.SelectedFilter" />
         <button type="submit" class="btn btn-outline-primary">Search</button>
     </form>
-    <a asp-action="Create" class="btn btn-primary">Add medicine</a>
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-action="Alerts" class="btn btn-outline-warning">@MedicineMessages.ViewAlerts</a>
+        <a asp-action="Create" class="btn btn-primary">Add medicine</a>
+    </div>
 </div>
 
 <nav class="d-flex flex-wrap gap-2 mb-3" aria-label="Medicine stock filters">

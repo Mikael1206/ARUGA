@@ -41,6 +41,42 @@ public sealed class MedicineService : IMedicineService
             .ToList();
     }
 
+    public async Task<IReadOnlyList<MedicineListItemViewModel>> GetLowStockAsync()
+    {
+        var today = DateTime.Today;
+        var medicines = await _db.Medicines
+            .AsNoTracking()
+            .Where(medicine => medicine.StockQuantity <= medicine.ReorderLevel)
+            .OrderBy(medicine => medicine.StockQuantity)
+            .ThenBy(medicine => medicine.Name)
+            .ToListAsync();
+
+        return medicines
+            .Select(medicine => ToListItem(medicine, today))
+            .ToList();
+    }
+
+    public async Task<IReadOnlyList<MedicineListItemViewModel>> GetExpiringSoonAsync(
+        DateTime? asOfDate = null)
+    {
+        var today = (asOfDate ?? DateTime.Today).Date;
+        var throughDate = today.AddDays(30);
+        var medicines = await _db.Medicines
+            .AsNoTracking()
+            // Deliberately omit a lower bound so expired medicines remain visible.
+            .Where(medicine => medicine.ExpiryDate.Date <= throughDate)
+            .OrderBy(medicine => medicine.ExpiryDate.Date)
+            .ThenBy(medicine => medicine.Name)
+            .ToListAsync();
+
+        return medicines
+            .Select(medicine => ToListItem(medicine, today))
+            .ToList();
+    }
+
+    public Task<int> GetLowStockCountAsync() =>
+        _db.Medicines.CountAsync(medicine => medicine.StockQuantity <= medicine.ReorderLevel);
+
     public Task<bool> HasAnyMedicinesAsync() => _db.Medicines.AnyAsync();
 
     public Task<MedicineFormViewModel?> GetByIdAsync(int medicineId)
