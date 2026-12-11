@@ -21,10 +21,22 @@ public static class MedicineMessages
     public const string UpdateFailed = "The medicine could not be updated.";
     public const string DeleteFailed = "The medicine could not be deleted.";
     public const string SavedChanges = "Changes saved.";
+    public const string AlertsPageTitle = "Medicine alerts";
+    public const string LowStockHeading = "Low stock";
+    public const string ExpiringSoonHeading = "Expiring soon";
+    public const string AllMedicinesWellStocked = "All medicines are well stocked.";
+    public const string NoMedicinesExpiringSoon = "No medicines are expiring soon.";
+    public const string ViewAlerts = "View alerts";
 
     public static string MedicineAdded(string name) => $"Saved. {name} was added.";
 
     public static string MedicineDeleted(string name) => $"{name} was deleted.";
+
+    public static string LowStockAlert(string name, int stockQuantity, string unit, int reorderLevel) =>
+        $"{name}: {stockQuantity} {unit} left. Restock at {reorderLevel}.";
+
+    public static string ExpiryAlert(string name, DateTime expiryDate) =>
+        $"{name} expires on {FormatDate(expiryDate)}.";
 
     public static string FormatDate(DateTime date) =>
         date.ToString("MMM d, yyyy", CultureInfo.InvariantCulture);

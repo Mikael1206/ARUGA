@@ -40,7 +40,7 @@
            class="dashboard-metric dashboard-metric-stock">
             <span class="dashboard-metric-label">Low stock</span>
             <strong>@Model.LowStockCount</strong>
-            <span class="dashboard-metric-note">At or below reorder level</span>
+            <span class="dashboard-metric-note">At or below restock level</span>
         </a>
         <a asp-controller="Admin" asp-action="Accounts" class="dashboard-metric dashboard-metric-approvals">
             <span class="dashboard-metric-label">Pending approvals</span>
@@ -138,7 +138,7 @@
             </div>
             @if (Model.LowStockMedicines.Count == 0)
             {
-                <p class="dashboard-empty">No medicines are at or below their reorder level.</p>
+                <p class="dashboard-empty">No medicines are at or below their restock level.</p>
             }
             else
             {
@@ -147,7 +147,7 @@
                     {
                         <li>
                             <span class="fw-semibold">@medicine.Name</span>
-                            <span class="d-block text-muted">@medicine.StockQuantity @medicine.Unit in stock · reorder at @medicine.ReorderLevel</span>
+                            <span class="d-block text-muted">@medicine.StockQuantity @medicine.Unit in stock · restock at @medicine.ReorderLevel</span>
                             <span class="badge dashboard-low-stock-badge">Low stock</span>
                         </li>
                     }

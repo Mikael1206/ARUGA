@@ -33,6 +33,18 @@ public sealed class MedicinesController : Controller
     }
 
     [HttpGet]
+    public async Task<IActionResult> Alerts()
+    {
+        var model = new MedicineAlertsViewModel
+        {
+            LowStock = await _medicineService.GetLowStockAsync(),
+            ExpiringSoon = await _medicineService.GetExpiringSoonAsync()
+        };
+
+        return View(model);
+    }
+
+    [HttpGet]
     public IActionResult Create()
     {
         return View(new MedicineFormViewModel());
@@ -130,7 +142,7 @@ public sealed class MedicinesController : Controller
             string.Format(MedicineMessages.WholeNumber, "Stock quantity"));
         ReplaceConversionError(
             nameof(MedicineFormViewModel.ReorderLevel),
-            string.Format(MedicineMessages.WholeNumber, "Reorder level"));
+            string.Format(MedicineMessages.WholeNumber, "Restock level"));
         ReplaceConversionError(
             nameof(MedicineFormViewModel.ExpiryDate),
             MedicineMessages.ValidDate);
