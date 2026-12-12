@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using PupCms.Web.Models;
 using PupCms.Web.Services;
 using PupCms.Web.ViewModels;
 
@@ -66,6 +67,17 @@ public sealed class AccountController : Controller
         if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
         {
             return Redirect(returnUrl);
+        }
+
+        var roles = await _accountService.GetRolesAsync(result.User);
+        if (roles.Contains(AppRoles.Student))
+        {
+            return RedirectToAction("Certificates", "StudentPortal");
+        }
+
+        if (roles.Contains(AppRoles.Professor))
+        {
+            return RedirectToAction("Index", "ProfessorPortal");
         }
 
         return RedirectToAction("Index", "Home");
