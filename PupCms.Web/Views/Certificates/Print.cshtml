@@ -1,0 +1,65 @@
+@model PupCms.Web.ViewModels.CertificatePrintViewModel
+
+@{
+    ViewData["Title"] = "Medical certificate";
+}
+
+<style>
+    .certificate-page {
+        max-width: 800px;
+        margin: 2rem auto;
+        padding: 3rem;
+        border: 1px solid #adb5bd;
+        background: #fff;
+        color: #212529;
+    }
+
+    @@media print {
+        .certificate-page {
+            max-width: none;
+            margin: 0;
+            padding: 0;
+            border: 0;
+        }
+    }
+</style>
+
+<article class="certificate-page">
+    <header class="text-center mb-5">
+        <h1 class="h3">Medical Certificate</h1>
+        <p class="mb-0">Reference no. @Model.ReferenceNo</p>
+    </header>
+
+    <p>This is to certify that</p>
+    <h2 class="h4 mb-4">@Model.PatientName</h2>
+
+    <dl class="row">
+        <dt class="col-sm-4">ID number</dt>
+        <dd class="col-sm-8">@Model.IdNumber</dd>
+        <dt class="col-sm-4">College</dt>
+        <dd class="col-sm-8">@Model.College</dd>
+        <dt class="col-sm-4">Program</dt>
+        <dd class="col-sm-8">@Model.Program</dd>
+        <dt class="col-sm-4">Excused from</dt>
+        <dd class="col-sm-8">@Model.ExcusedFrom.ToString("MMMM d, yyyy")</dd>
+        <dt class="col-sm-4">Excused to</dt>
+        <dd class="col-sm-8">@Model.ExcusedTo.ToString("MMMM d, yyyy")</dd>
+        <dt class="col-sm-4">Date issued</dt>
+        <dd class="col-sm-8">@Model.IssuedDate.ToString("MMMM d, yyyy")</dd>
+        @if (!string.IsNullOrWhiteSpace(Model.Remarks))
+        {
+            <dt class="col-sm-4">Remarks</dt>
+            <dd class="col-sm-8">@Model.Remarks</dd>
+        }
+    </dl>
+
+    <div class="mt-5 pt-4">
+        <p class="mb-1">@Model.IssuingClinician</p>
+        <p class="border-top pt-2">Issuing clinician</p>
+    </div>
+</article>
+
+<div class="d-flex gap-2 certificate-actions d-print-none">
+    <button type="button" class="btn btn-primary" onclick="window.print()">Print</button>
+    <a asp-controller="Patients" asp-action="Index" class="btn btn-outline-secondary">Back to patients</a>
+</div>
