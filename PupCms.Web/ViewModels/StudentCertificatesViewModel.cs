@@ -15,4 +15,5 @@ public sealed class StudentCertificateListItemViewModel
     public DateTime ExcusedFrom { get; init; }
     public DateTime ExcusedTo { get; init; }
     public string ShareStatus { get; init; } = "Not shared";
+    public bool HasActiveShare { get; init; }
 }

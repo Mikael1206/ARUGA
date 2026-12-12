@@ -124,4 +124,50 @@ public sealed class CertificateService : ICertificateService
             })
             .SingleOrDefaultAsync();
     }
+
+    public async Task<IReadOnlyList<StudentCertificateListItemViewModel>> GetStudentCertificatesAsync(string userId)
+    {
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            return Array.Empty<StudentCertificateListItemViewModel>();
+        }
+
+        return await _db.MedicalCertificates
+            .AsNoTracking()
+            .Where(certificate => certificate.Patient.UserId == userId)
+            .OrderByDescending(certificate => certificate.IssuedDate)
+            .Select(certificate => new StudentCertificateListItemViewModel
+            {
+                CertificateId = certificate.CertificateId,
+                ReferenceNo = certificate.ReferenceNo,
+                IssuedDate = certificate.IssuedDate,
+                ExcusedFrom = certificate.ExcusedFrom,
+                ExcusedTo = certificate.ExcusedTo,
+                HasActiveShare = certificate.Shares.Any(share => share.RevokedAt == null)
+            })
+            .ToListAsync();
+    }
+
+    public async Task<StudentCertificateListItemViewModel?> GetStudentCertificateAsync(int certificateId, string userId)
+    {
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            return null;
+        }
+
+        return await _db.MedicalCertificates
+            .AsNoTracking()
+            .Where(certificate => certificate.CertificateId == certificateId
+                && certificate.Patient.UserId == userId)
+            .Select(certificate => new StudentCertificateListItemViewModel
+            {
+                CertificateId = certificate.CertificateId,
+                ReferenceNo = certificate.ReferenceNo,
+                IssuedDate = certificate.IssuedDate,
+                ExcusedFrom = certificate.ExcusedFrom,
+                ExcusedTo = certificate.ExcusedTo,
+                HasActiveShare = certificate.Shares.Any(share => share.RevokedAt == null)
+            })
+            .SingleOrDefaultAsync();
+    }
 }
