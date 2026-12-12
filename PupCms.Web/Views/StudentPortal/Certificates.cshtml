@@ -1,0 +1,76 @@
+@model PupCms.Web.ViewModels.StudentCertificatesViewModel
+
+@{
+    ViewData["Title"] = "My certificates";
+}
+
+<section>
+    <h1>My medical certificates</h1>
+    @if (TempData["SuccessMessage"] is string success)
+    {
+        <div class="alert alert-success">@success</div>
+    }
+    @if (TempData["ErrorMessage"] is string error)
+    {
+        <div class="alert alert-danger">@error</div>
+    }
+
+    @if (Model.Certificates.Count == 0)
+    {
+        <p>No certificates yet.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <thead>
+                    <tr>
+                        <th>Reference number</th>
+                        <th>Issued</th>
+                        <th>Excused from</th>
+                        <th>Excused to</th>
+                        <th>Share status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var certificate in Model.Certificates)
+                    {
+                        <tr>
+                            <td>@certificate.ReferenceNo</td>
+                            <td>@certificate.IssuedDate.ToString("MMM d, yyyy")</td>
+                            <td>@certificate.ExcusedFrom.ToString("MMM d, yyyy")</td>
+                            <td>@certificate.ExcusedTo.ToString("MMM d, yyyy")</td>
+                            <td>@certificate.ShareStatus</td>
+                            <td>
+                                @if (certificate.ActiveShareId is null)
+                                {
+                                    <form asp-action="Share" method="post" class="d-flex gap-2">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="CertificateId" value="@certificate.CertificateId" />
+                                        <select name="ProfessorId" class="form-select form-select-sm" required>
+                                            <option value="">Choose professor</option>
+                                            @foreach (var professor in Model.Professors)
+                                            {
+                                                <option value="@professor.ProfessorId">@professor.FullName</option>
+                                            }
+                                        </select>
+                                        <button type="submit" class="btn btn-primary btn-sm">Share</button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <form asp-action="Revoke" method="post">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="ShareId" value="@certificate.ActiveShareId" />
+                                        <button type="submit" class="btn btn-outline-danger btn-sm">Revoke</button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

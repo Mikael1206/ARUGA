@@ -15,10 +15,14 @@ public sealed class NavigationService : INavigationService
     ];
 
     private static readonly NavigationMenuItem[] StudentMenuItems =
-    [];
+    [
+        new("My certificates", "StudentPortal", "Certificates")
+    ];
 
     private static readonly NavigationMenuItem[] ProfessorMenuItems =
-    [];
+    [
+        new("Shared certificates", "ProfessorPortal", "Index")
+    ];
 
     public string? GetRole(ClaimsPrincipal user)
     {

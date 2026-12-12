@@ -1,0 +1,79 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using PupCms.Web.Models;
+using PupCms.Web.Services;
+using PupCms.Web.ViewModels;
+
+namespace PupCms.Web.Controllers;
+
+[Authorize(Roles = AppRoles.Student)]
+public sealed class StudentPortalController : Controller
+{
+    private readonly ICertificateShareService _shareService;
+
+    public StudentPortalController(ICertificateShareService shareService)
+    {
+        _shareService = shareService;
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Certificates()
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            return Challenge();
+        }
+
+        return View(new StudentCertificatesViewModel
+        {
+            Certificates = await _shareService.GetStudentCertificatesAsync(userId),
+            Professors = await _shareService.GetApprovedProfessorsAsync()
+        });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Share(ShareCertificateViewModel model)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            return Challenge();
+        }
+
+        if (!ModelState.IsValid)
+        {
+            TempData["ErrorMessage"] = "Choose a certificate and an approved professor.";
+            return RedirectToAction(nameof(Certificates));
+        }
+
+        var result = await _shareService.ShareAsync(model.CertificateId, model.ProfessorId, userId);
+        TempData[result.Succeeded ? "SuccessMessage" : "ErrorMessage"] =
+            result.Succeeded ? "Certificate shared successfully." : result.ErrorMessage;
+        return RedirectToAction(nameof(Certificates));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Revoke(RevokeCertificateShareViewModel model)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            return Challenge();
+        }
+
+        if (!ModelState.IsValid)
+        {
+            TempData["ErrorMessage"] = "The share request was invalid.";
+            return RedirectToAction(nameof(Certificates));
+        }
+
+        var result = await _shareService.RevokeAsync(model.ShareId, userId);
+        TempData[result.Succeeded ? "SuccessMessage" : "ErrorMessage"] =
+            result.Succeeded ? "Certificate share revoked." : result.ErrorMessage;
+        return RedirectToAction(nameof(Certificates));
+    }
+}
