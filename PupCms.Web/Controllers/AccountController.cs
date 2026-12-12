@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using PupCms.Web.Models;
 using PupCms.Web.Services;
 using PupCms.Web.ViewModels;
 
@@ -50,7 +51,8 @@ public sealed class AccountController : Controller
             new(ClaimTypes.Email, result.User.Email ?? model.Email.Trim())
         };
 
-        foreach (var role in await _accountService.GetRolesAsync(result.User))
+        var roles = await _accountService.GetRolesAsync(result.User);
+        foreach (var role in roles)
         {
             claims.Add(new Claim(ClaimTypes.Role, role));
         }
@@ -62,6 +64,11 @@ public sealed class AccountController : Controller
             CookieAuthenticationDefaults.AuthenticationScheme,
             principal,
             new AuthenticationProperties { IsPersistent = true });
+
+        if (roles.Contains(AppRoles.Student))
+        {
+            return RedirectToAction("FollowUps", "StudentPortal");
+        }
 
         if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
         {
