@@ -7,4 +7,6 @@ public interface ICertificateService
     Task<IssueCertificateViewModel?> GetIssueFormAsync(int visitId);
     Task<int?> CreateAsync(IssueCertificateViewModel model, string issuedById, DateTime issuedDate);
     Task<CertificatePrintViewModel?> GetForPrintAsync(int certificateId);
+    Task<IReadOnlyList<StudentCertificateListItemViewModel>> GetStudentCertificatesAsync(string userId);
+    Task<StudentCertificateListItemViewModel?> GetStudentCertificateAsync(int certificateId, string userId);
 }

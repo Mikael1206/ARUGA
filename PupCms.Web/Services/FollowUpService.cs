@@ -118,6 +118,50 @@ public sealed class FollowUpService : IFollowUpService
         };
     }
 
+    public async Task<IReadOnlyList<StudentFollowUpListItemViewModel>> GetStudentFollowUpsAsync(string userId)
+    {
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            return Array.Empty<StudentFollowUpListItemViewModel>();
+        }
+
+        return await _db.FollowUps
+            .AsNoTracking()
+            .Where(followUp => followUp.Patient.UserId == userId)
+            .OrderBy(followUp => followUp.ScheduledDate)
+            .Select(followUp => new StudentFollowUpListItemViewModel
+            {
+                FollowUpId = followUp.FollowUpId,
+                ScheduledDate = followUp.ScheduledDate,
+                Status = followUp.Status.ToString(),
+                Reason = followUp.Reason,
+                Instructions = followUp.Instructions
+            })
+            .ToListAsync();
+    }
+
+    public async Task<StudentFollowUpDetailsViewModel?> GetStudentFollowUpDetailsAsync(int followUpId, string userId)
+    {
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            return null;
+        }
+
+        return await _db.FollowUps
+            .AsNoTracking()
+            .Where(followUp => followUp.FollowUpId == followUpId
+                && followUp.Patient.UserId == userId)
+            .Select(followUp => new StudentFollowUpDetailsViewModel
+            {
+                FollowUpId = followUp.FollowUpId,
+                ScheduledDate = followUp.ScheduledDate,
+                Status = followUp.Status.ToString(),
+                Reason = followUp.Reason,
+                Instructions = followUp.Instructions
+            })
+            .SingleOrDefaultAsync();
+    }
+
     public Task UpdateElapsedStatusesAsync(CancellationToken cancellationToken = default)
     {
         return FollowUpStatusUpdater.UpdateAsync(_db, DateTime.Now, cancellationToken);

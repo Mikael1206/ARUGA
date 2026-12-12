@@ -1,0 +1,51 @@
+@model PupCms.Web.ViewModels.StudentCertificatesViewModel
+
+@{
+    ViewData["Title"] = "My certificates";
+}
+
+<section aria-labelledby="certificates-heading">
+    <div class="mb-4">
+        <h1 id="certificates-heading">My medical certificates</h1>
+        <p class="mb-0">View your clinic-issued certificates and their current share status.</p>
+    </div>
+
+    @if (Model.Certificates.Count == 0)
+    {
+        <div class="card border-0 shadow-sm">
+            <div class="card-body py-4">
+                <h2 class="h5">No certificates yet</h2>
+                <p class="mb-0">Your medical certificates will appear here when they are issued.</p>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive rounded bg-white shadow-sm">
+            <table class="table table-hover align-middle mb-0">
+                <caption class="visually-hidden">Your medical certificates</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Reference number</th>
+                        <th scope="col">Issued</th>
+                        <th scope="col">Excused from</th>
+                        <th scope="col">Excused to</th>
+                        <th scope="col">Share status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var certificate in Model.Certificates)
+                    {
+                        <tr>
+                            <td class="text-break">@certificate.ReferenceNo</td>
+                            <td class="text-nowrap">@certificate.IssuedDate.ToString("MMM d, yyyy")</td>
+                            <td class="text-nowrap">@certificate.ExcusedFrom.ToString("MMM d, yyyy")</td>
+                            <td class="text-nowrap">@certificate.ExcusedTo.ToString("MMM d, yyyy")</td>
+                            <td>@(certificate.HasActiveShare ? "Shared" : "Not shared")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
