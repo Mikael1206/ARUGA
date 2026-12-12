@@ -13,9 +13,6 @@ public interface IFollowUpService
         string? searchText = null,
         string? filter = null,
         CancellationToken cancellationToken = default);
-    Task<IReadOnlyList<StudentFollowUpListItemViewModel>> GetStudentFollowUpsAsync(
-        string studentUserId,
-        CancellationToken cancellationToken = default);
     Task<FollowUpOperationResult> CreateAsync(FollowUpCreateViewModel model);
     Task<FollowUpOperationResult> UpdateStatusAsync(
         int followUpId,

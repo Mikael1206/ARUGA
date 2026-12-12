@@ -10,32 +10,11 @@ namespace PupCms.Web.Controllers;
 [Authorize(Roles = AppRoles.Student)]
 public sealed class StudentPortalController : Controller
 {
-    private readonly IFollowUpService _followUpService;
     private readonly ICertificateShareService _shareService;
 
-    public StudentPortalController(
-        IFollowUpService followUpService,
-        ICertificateShareService shareService)
+    public StudentPortalController(ICertificateShareService shareService)
     {
-        _followUpService = followUpService;
         _shareService = shareService;
-    }
-
-    [HttpGet]
-    public async Task<IActionResult> FollowUps()
-    {
-        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-        if (string.IsNullOrWhiteSpace(userId))
-        {
-            return Challenge();
-        }
-
-        return View(new StudentFollowUpsViewModel
-        {
-            FollowUps = await _followUpService.GetStudentFollowUpsAsync(
-                userId,
-                HttpContext.RequestAborted)
-        });
     }
 
     [HttpGet]
