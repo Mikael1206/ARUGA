@@ -61,5 +61,7 @@
 
 <div class="d-flex gap-2 certificate-actions d-print-none">
     <button type="button" class="btn btn-primary" onclick="window.print()">Print</button>
+    <a asp-action="DownloadPdf" asp-route-id="@Context.Request.RouteValues["id"]"
+       class="btn btn-outline-primary">Download PDF</a>
     <a asp-controller="Patients" asp-action="Index" class="btn btn-outline-secondary">Back to patients</a>
 </div>

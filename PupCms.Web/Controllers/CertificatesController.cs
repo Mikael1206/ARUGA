@@ -69,6 +69,22 @@ public sealed class CertificatesController : Controller
         return View(model);
     }
 
+    [HttpGet]
+    public async Task<IActionResult> DownloadPdf(int id)
+    {
+        var model = await _certificateService.GetForPrintAsync(id);
+        if (model is null)
+        {
+            TempData["ErrorMessage"] = "The requested certificate could not be found.";
+            return RedirectToAction("Index", "Patients");
+        }
+
+        return File(
+            CertificatePdfGenerator.Generate(model),
+            "application/pdf",
+            CertificatePdfGenerator.CreateFileName(model));
+    }
+
     private async Task<IActionResult> ReturnIssueViewAsync(IssueCertificateViewModel model)
     {
         var visitContext = await _certificateService.GetIssueFormAsync(model.VisitId);

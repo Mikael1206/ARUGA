@@ -132,4 +132,35 @@ public class CertificateServiceTests
         Assert.Equal("Demo Clinic Admin", printable.IssuingClinician);
         Assert.Equal("Demo remark", printable.Remarks);
     }
+
+    [Fact]
+    public void CertificatePdfGenerator_MatchesPrintableCertificateContentAndFileName()
+    {
+        var certificate = new CertificatePrintViewModel
+        {
+            ReferenceNo = "PUP-MC-00000001",
+            PatientName = "Demo Student",
+            IdNumber = "2024-12345-MN-0",
+            College = "CCIS",
+            Program = "BSCS",
+            IssuedDate = new DateTime(2026, 12, 12),
+            ExcusedFrom = new DateTime(2026, 12, 12),
+            ExcusedTo = new DateTime(2026, 12, 13),
+            Remarks = "Sample remark",
+            IssuingClinician = "Demo Clinic Admin"
+        };
+
+        var pdf = CertificatePdfGenerator.Generate(certificate);
+        var pdfText = System.Text.Encoding.ASCII.GetString(pdf);
+
+        Assert.StartsWith("%PDF-1.4", pdfText, StringComparison.Ordinal);
+        Assert.Contains("This is to certify that", pdfText, StringComparison.Ordinal);
+        Assert.Contains("Demo Student", pdfText, StringComparison.Ordinal);
+        Assert.Contains("Excused from December 12, 2026", pdfText, StringComparison.Ordinal);
+        Assert.Contains("Remarks Sample remark", pdfText, StringComparison.Ordinal);
+        Assert.DoesNotContain("Assessment", pdfText, StringComparison.Ordinal);
+        Assert.Equal(
+            "PUP-MC-00000001_Demo_Student.pdf",
+            CertificatePdfGenerator.CreateFileName(certificate));
+    }
 }
