@@ -51,7 +51,8 @@ public sealed class AccountController : Controller
             new(ClaimTypes.Email, result.User.Email ?? model.Email.Trim())
         };
 
-        foreach (var role in await _accountService.GetRolesAsync(result.User))
+        var roles = await _accountService.GetRolesAsync(result.User);
+        foreach (var role in roles)
         {
             claims.Add(new Claim(ClaimTypes.Role, role));
         }
@@ -64,12 +65,6 @@ public sealed class AccountController : Controller
             principal,
             new AuthenticationProperties { IsPersistent = true });
 
-        if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
-        {
-            return Redirect(returnUrl);
-        }
-
-        var roles = await _accountService.GetRolesAsync(result.User);
         if (roles.Contains(AppRoles.Student))
         {
             return RedirectToAction("FollowUps", "StudentPortal");
@@ -78,6 +73,11 @@ public sealed class AccountController : Controller
         if (roles.Contains(AppRoles.Professor))
         {
             return RedirectToAction("Index", "ProfessorPortal");
+        }
+
+        if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
+        {
+            return Redirect(returnUrl);
         }
 
         return RedirectToAction("Index", "Home");
