@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Mvc;
-using PupCms.Web.Models;
 using PupCms.Web.Services;
 using PupCms.Web.ViewModels;
 
@@ -23,8 +22,7 @@ public sealed class UserMenuViewComponent : ViewComponent
         return View(new UserMenuViewModel
         {
             FullName = fullName,
-            RoleLabel = _navigationService.GetRoleLabel(role),
-            ShowDirectLogout = role == AppRoles.Student
+            RoleLabel = _navigationService.GetRoleLabel(role)
         });
     }
 }

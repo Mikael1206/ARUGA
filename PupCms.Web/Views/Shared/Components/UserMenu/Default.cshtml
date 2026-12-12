@@ -1,33 +1,17 @@
 @model PupCms.Web.ViewModels.UserMenuViewModel
 
-@if (Model.ShowDirectLogout)
-{
-    <div class="d-flex align-items-center gap-3">
-        <div class="d-none d-sm-flex flex-column">
-            <span class="user-menu-name">@Model.FullName</span>
-            <span class="user-menu-role">@Model.RoleLabel</span>
-        </div>
-        <form asp-controller="Account" asp-action="Logout" method="post">
-            @Html.AntiForgeryToken()
-            <button class="btn btn-outline-clinic" type="submit">Log out</button>
-        </form>
-    </div>
-}
-else
-{
-    <div class="dropdown user-menu">
-        <button class="btn user-menu-toggle dropdown-toggle" type="button"
-                data-bs-toggle="dropdown" aria-expanded="false">
-            <span class="user-menu-name">@Model.FullName</span>
-            <span class="user-menu-role">@Model.RoleLabel</span>
-        </button>
-        <ul class="dropdown-menu dropdown-menu-end">
-            <li>
+<div class="dropdown user-menu">
+    <button class="btn user-menu-toggle dropdown-toggle" type="button"
+            data-bs-toggle="dropdown" aria-expanded="false">
+        <span class="user-menu-name">@Model.FullName</span>
+        <span class="user-menu-role">@Model.RoleLabel</span>
+    </button>
+    <ul class="dropdown-menu dropdown-menu-end">
+        <li>
             <form asp-controller="Account" asp-action="Logout" method="post">
                 @Html.AntiForgeryToken()
                 <button class="dropdown-item" type="submit">Log out</button>
             </form>
-            </li>
-        </ul>
-    </div>
-}
+        </li>
+    </ul>
+</div>
