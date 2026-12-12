@@ -72,7 +72,7 @@ public sealed class AccountController : Controller
         var roles = await _accountService.GetRolesAsync(result.User);
         if (roles.Contains(AppRoles.Student))
         {
-            return RedirectToAction("Certificates", "StudentPortal");
+            return RedirectToAction("FollowUps", "StudentPortal");
         }
 
         if (roles.Contains(AppRoles.Professor))

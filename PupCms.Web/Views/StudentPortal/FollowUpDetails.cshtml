@@ -1,0 +1,30 @@
+@model PupCms.Web.ViewModels.StudentFollowUpDetailsViewModel
+
+@{
+    ViewData["Title"] = "Follow-up details";
+}
+
+<section aria-labelledby="follow-up-heading">
+    <a class="d-inline-block mb-3" asp-action="FollowUps">Back to my follow-ups</a>
+    <h1 id="follow-up-heading">Follow-up details</h1>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body">
+            <dl class="row mb-0">
+                <dt class="col-sm-3">Date</dt>
+                <dd class="col-sm-9">@Model.ScheduledDate.ToString("MMM d, yyyy h:mm tt")</dd>
+
+                <dt class="col-sm-3">Status</dt>
+                <dd class="col-sm-9">@Model.Status</dd>
+
+                <dt class="col-sm-3">Reason</dt>
+                <dd class="col-sm-9">@Model.Reason</dd>
+
+                <dt class="col-sm-3">Instructions</dt>
+                <dd class="col-sm-9 text-break">
+                    <p class="mb-0" style="white-space: pre-wrap">@Model.Instructions</p>
+                </dd>
+            </dl>
+        </div>
+    </div>
+</section>
