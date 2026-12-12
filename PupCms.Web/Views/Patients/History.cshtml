@@ -176,6 +176,7 @@
                         <th scope="col">Excused from</th>
                         @* // TODO: replace with design file text *@
                         <th scope="col">Excused to</th>
+                        <th scope="col">Certificate</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -186,6 +187,11 @@
                             <td>@DisplayFormatters.FormatDate(certificate.IssuedDate)</td>
                             <td>@DisplayFormatters.FormatDate(certificate.ExcusedFrom)</td>
                             <td>@DisplayFormatters.FormatDate(certificate.ExcusedTo)</td>
+                            <td>
+                                <a asp-controller="Certificates" asp-action="Print"
+                                   asp-route-id="@certificate.CertificateId"
+                                   class="btn btn-sm btn-outline-primary">View certificate</a>
+                            </td>
                         </tr>
                     }
                 </tbody>

@@ -142,6 +142,7 @@ else
 }
 
 <a asp-action="Edit" asp-route-id="@Model.VisitId" class="btn btn-primary">Edit</a>
+<a asp-controller="Certificates" asp-action="Issue" asp-route-visitId="@Model.VisitId" class="btn btn-outline-primary">Issue certificate</a>
 <a asp-controller="FollowUps" asp-action="Create" asp-route-visitId="@Model.VisitId" class="btn btn-outline-primary">Schedule a follow-up</a>
 <a asp-action="Delete" asp-route-id="@Model.VisitId" class="btn btn-outline-danger">Delete</a>
 <a asp-action="Index" asp-route-patientId="@Model.PatientId" class="btn btn-outline-secondary">Back to visits</a>
