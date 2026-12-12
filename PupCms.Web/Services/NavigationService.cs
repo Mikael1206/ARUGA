@@ -15,7 +15,10 @@ public sealed class NavigationService : INavigationService
     ];
 
     private static readonly NavigationMenuItem[] StudentMenuItems =
-    [];
+    [
+        new("My follow-ups", "StudentPortal", "FollowUps"),
+        new("My certificates", "StudentPortal", "Certificates")
+    ];
 
     private static readonly NavigationMenuItem[] ProfessorMenuItems =
     [];
