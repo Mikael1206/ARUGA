@@ -8,9 +8,12 @@ public sealed class StudentCertificatesViewModel
 
 public sealed class StudentCertificateListItemViewModel
 {
+    public int CertificateId { get; init; }
+    public int? ActiveShareId { get; init; }
     public string ReferenceNo { get; init; } = string.Empty;
     public DateTime IssuedDate { get; init; }
     public DateTime ExcusedFrom { get; init; }
     public DateTime ExcusedTo { get; init; }
+    public string ShareStatus { get; init; } = "Not shared";
     public bool HasActiveShare { get; init; }
 }

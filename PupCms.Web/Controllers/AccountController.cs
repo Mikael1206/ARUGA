@@ -70,6 +70,11 @@ public sealed class AccountController : Controller
             return RedirectToAction("FollowUps", "StudentPortal");
         }
 
+        if (roles.Contains(AppRoles.Professor))
+        {
+            return RedirectToAction("Index", "ProfessorPortal");
+        }
+
         if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
         {
             return Redirect(returnUrl);

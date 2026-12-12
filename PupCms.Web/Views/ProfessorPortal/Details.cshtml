@@ -1,0 +1,23 @@
+@model PupCms.Web.ViewModels.ProfessorCertificateDetailViewModel
+
+@{
+    ViewData["Title"] = "Shared certificate";
+}
+
+<article>
+    <h1>Medical certificate</h1>
+    <dl class="row">
+        <dt class="col-sm-3">Student</dt>
+        <dd class="col-sm-9">@Model.StudentName</dd>
+        <dt class="col-sm-3">Reference number</dt>
+        <dd class="col-sm-9">@Model.ReferenceNo</dd>
+        <dt class="col-sm-3">Excused from</dt>
+        <dd class="col-sm-9">@Model.ExcusedFrom.ToString("MMM d, yyyy")</dd>
+        <dt class="col-sm-3">Excused to</dt>
+        <dd class="col-sm-9">@Model.ExcusedTo.ToString("MMM d, yyyy")</dd>
+        <dt class="col-sm-3">Remarks</dt>
+        <dd class="col-sm-9">@Model.Remarks</dd>
+    </dl>
+    <p class="fw-bold">@Model.VerificationMark</p>
+    <a asp-action="Index" class="btn btn-secondary">Back</a>
+</article>

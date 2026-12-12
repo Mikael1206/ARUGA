@@ -138,6 +138,7 @@ public sealed class CertificateService : ICertificateService
             .OrderByDescending(certificate => certificate.IssuedDate)
             .Select(certificate => new StudentCertificateListItemViewModel
             {
+                CertificateId = certificate.CertificateId,
                 ReferenceNo = certificate.ReferenceNo,
                 IssuedDate = certificate.IssuedDate,
                 ExcusedFrom = certificate.ExcusedFrom,
@@ -160,6 +161,7 @@ public sealed class CertificateService : ICertificateService
                 && certificate.Patient.UserId == userId)
             .Select(certificate => new StudentCertificateListItemViewModel
             {
+                CertificateId = certificate.CertificateId,
                 ReferenceNo = certificate.ReferenceNo,
                 IssuedDate = certificate.IssuedDate,
                 ExcusedFrom = certificate.ExcusedFrom,
