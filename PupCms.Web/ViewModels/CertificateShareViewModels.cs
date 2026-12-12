@@ -6,6 +6,7 @@ public sealed class ApprovedProfessorViewModel
 {
     public string ProfessorId { get; init; } = string.Empty;
     public string FullName { get; init; } = string.Empty;
+    public string Identity { get; init; } = string.Empty;
 }
 
 public sealed class ShareCertificateViewModel
@@ -16,8 +17,9 @@ public sealed class ShareCertificateViewModel
     [Required]
     public string ProfessorId { get; set; } = string.Empty;
 
-    public IReadOnlyList<ApprovedProfessorViewModel> Professors { get; init; } =
-        Array.Empty<ApprovedProfessorViewModel>();
+    public string? ReferenceNo { get; init; }
+    public string? Search { get; init; }
+    public IReadOnlyList<ApprovedProfessorViewModel> Professors { get; init; } = Array.Empty<ApprovedProfessorViewModel>();
 }
 
 public sealed class RevokeCertificateShareViewModel

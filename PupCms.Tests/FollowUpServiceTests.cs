@@ -12,6 +12,76 @@ namespace PupCms.Tests;
 public class FollowUpServiceTests
 {
     [Fact]
+    public async Task GetStudentFollowUpsAsync_ReturnsOnlyOwnFollowUpsIncludingInstructions()
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        await using var db = CreateDb(connection);
+        await db.Database.EnsureCreatedAsync();
+
+        var clinician = CreateClinician("clinician-student-view");
+        var student1 = new ApplicationUser
+        {
+            Id = "student-follow-up-1",
+            UserName = "student1@pupcms.demo",
+            Email = "student1@pupcms.demo",
+            FullName = "Student One",
+            IsApproved = true
+        };
+        var student2 = new ApplicationUser
+        {
+            Id = "student-follow-up-2",
+            UserName = "student2@pupcms.demo",
+            Email = "student2@pupcms.demo",
+            FullName = "Student Two",
+            IsApproved = true
+        };
+        var patient1 = CreatePatient();
+        patient1.UserId = student1.Id;
+        var patient2 = CreatePatient();
+        patient2.IdNumber = "2024-00002-MN-0";
+        patient2.UserId = student2.Id;
+
+        db.Users.AddRange(clinician, student1, student2);
+        db.Patients.AddRange(patient1, patient2);
+        await db.SaveChangesAsync();
+
+        var visit1 = CreateVisit(patient1.PatientId, clinician.Id);
+        var visit2 = CreateVisit(patient2.PatientId, clinician.Id);
+        db.Visits.AddRange(visit1, visit2);
+        await db.SaveChangesAsync();
+
+        db.FollowUps.AddRange(
+            new FollowUp
+            {
+                VisitId = visit1.VisitId,
+                PatientId = patient1.PatientId,
+                AssignedClinicianId = clinician.Id,
+                ScheduledDate = DateTime.Now.AddDays(2),
+                Reason = "Routine check",
+                Instructions = "Return to the clinic",
+                Status = FollowUpStatus.Scheduled
+            },
+            new FollowUp
+            {
+                VisitId = visit2.VisitId,
+                PatientId = patient2.PatientId,
+                AssignedClinicianId = clinician.Id,
+                ScheduledDate = DateTime.Now.AddDays(3),
+                Reason = "Other student check",
+                Instructions = "Do not disclose this",
+                Status = FollowUpStatus.Scheduled
+            });
+        await db.SaveChangesAsync();
+
+        var result = await new FollowUpService(db).GetStudentFollowUpsAsync(student1.Id);
+
+        var item = Assert.Single(result);
+        Assert.Equal("Routine check", item.Reason);
+        Assert.Equal("Return to the clinic", item.Instructions);
+    }
+
+    [Fact]
     public async Task CreateAsync_CreatesScheduledFollowUpForVisitAndApprovedStaffMember()
     {
         await using var connection = new SqliteConnection("Data Source=:memory:");

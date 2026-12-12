@@ -118,6 +118,31 @@ public sealed class FollowUpService : IFollowUpService
         };
     }
 
+    public async Task<IReadOnlyList<StudentFollowUpListItemViewModel>> GetStudentFollowUpsAsync(
+        string studentUserId,
+        CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(studentUserId))
+        {
+            return Array.Empty<StudentFollowUpListItemViewModel>();
+        }
+
+        await UpdateElapsedStatusesAsync(cancellationToken);
+
+        return await _db.FollowUps
+            .AsNoTracking()
+            .Where(followUp => followUp.Patient.UserId == studentUserId)
+            .OrderByDescending(followUp => followUp.ScheduledDate)
+            .Select(followUp => new StudentFollowUpListItemViewModel
+            {
+                ScheduledDate = followUp.ScheduledDate,
+                Reason = followUp.Reason,
+                Instructions = followUp.Instructions,
+                Status = followUp.Status.ToString()
+            })
+            .ToListAsync(cancellationToken);
+    }
+
     public Task UpdateElapsedStatusesAsync(CancellationToken cancellationToken = default)
     {
         return FollowUpStatusUpdater.UpdateAsync(_db, DateTime.Now, cancellationToken);

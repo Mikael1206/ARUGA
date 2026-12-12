@@ -75,6 +75,64 @@ public sealed class CertificateShareService : ICertificateShareService
             .ToListAsync();
     }
 
+    public async Task<ShareCertificateViewModel?> GetShareOptionsAsync(
+        int certificateId,
+        string studentUserId,
+        string? search)
+    {
+        if (string.IsNullOrWhiteSpace(studentUserId))
+        {
+            return null;
+        }
+
+        var certificate = await _db.MedicalCertificates
+            .AsNoTracking()
+            .Where(candidate => candidate.CertificateId == certificateId
+                && candidate.Patient.UserId == studentUserId)
+            .Select(candidate => new { candidate.CertificateId, candidate.ReferenceNo })
+            .SingleOrDefaultAsync();
+        if (certificate is null)
+        {
+            return null;
+        }
+
+        var professorRoleId = await _db.Roles
+            .AsNoTracking()
+            .Where(role => role.Name == AppRoles.Professor)
+            .Select(role => role.Id)
+            .SingleOrDefaultAsync();
+        var normalizedSearch = search?.Trim();
+        var professorQuery = _db.Users
+            .AsNoTracking()
+            .Where(user => user.IsApproved
+                && professorRoleId != null
+                && _db.Set<IdentityUserRole<string>>().Any(
+                    userRole => userRole.UserId == user.Id && userRole.RoleId == professorRoleId));
+
+        if (!string.IsNullOrWhiteSpace(normalizedSearch))
+        {
+            professorQuery = professorQuery.Where(user =>
+                user.FullName.Contains(normalizedSearch)
+                || (user.Email != null && user.Email.Contains(normalizedSearch)));
+        }
+
+        return new ShareCertificateViewModel
+        {
+            CertificateId = certificate.CertificateId,
+            ReferenceNo = certificate.ReferenceNo,
+            Search = search,
+            Professors = await professorQuery
+                .OrderBy(user => user.FullName)
+                .Select(user => new ApprovedProfessorViewModel
+                {
+                    ProfessorId = user.Id,
+                    FullName = user.FullName,
+                    Identity = user.Email ?? user.UserName ?? string.Empty
+                })
+                .ToListAsync()
+        };
+    }
+
     public async Task<CertificateShareResult> ShareAsync(
         int certificateId,
         string professorId,

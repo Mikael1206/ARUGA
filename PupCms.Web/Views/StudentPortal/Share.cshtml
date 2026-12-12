@@ -1,0 +1,64 @@
+@model PupCms.Web.ViewModels.ShareCertificateViewModel
+
+@{
+    ViewData["Title"] = "Choose a professor";
+}
+
+<section aria-labelledby="share-certificate-heading">
+    <div class="mb-4">
+        <h1 id="share-certificate-heading">Share certificate</h1>
+        <p class="mb-0">Choose an approved professor to share certificate <strong>@Model.ReferenceNo</strong> with.</p>
+    </div>
+
+    <form asp-action="Share" method="get" class="mb-3 d-flex gap-2" role="search">
+        <input type="hidden" name="id" value="@Model.CertificateId" />
+        <label for="search" class="visually-hidden">Search professors</label>
+        <input id="search" name="search" value="@Model.Search" class="form-control"
+               placeholder="Search by name or email" autocomplete="off" />
+        <button type="submit" class="btn btn-primary">Search</button>
+    </form>
+
+    @if (Model.Professors.Count == 0)
+    {
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-body py-4">
+                <h2 class="h5">No professors found</h2>
+                <p class="mb-0">No approved professors match your search.</p>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive rounded bg-white shadow-sm mb-3">
+            <table class="table table-hover align-middle mb-0">
+                <caption class="visually-hidden">Approved professors available for certificate sharing</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Professor name</th>
+                        <th scope="col">Account email</th>
+                        <th scope="col"><span class="visually-hidden">Action</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var professor in Model.Professors)
+                    {
+                        <tr>
+                            <td>@professor.FullName</td>
+                            <td class="text-break">@professor.Identity</td>
+                            <td class="text-nowrap">
+                                <form asp-action="Share" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="CertificateId" value="@Model.CertificateId" />
+                                    <input type="hidden" name="ProfessorId" value="@professor.ProfessorId" />
+                                    <button type="submit" class="btn btn-primary btn-sm">Share</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    <a asp-action="Certificates" class="btn btn-outline-secondary">Back to certificates</a>
+</section>

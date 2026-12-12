@@ -4,66 +4,66 @@
     ViewData["Title"] = "My certificates";
 }
 
-<section>
-    <h1>My medical certificates</h1>
+<section aria-labelledby="certificates-heading">
+    <div class="mb-4">
+        <h1 id="certificates-heading">My medical certificates</h1>
+        <p class="mb-0">View your clinic-issued certificates and manage professor sharing.</p>
+    </div>
+
     @if (TempData["SuccessMessage"] is string success)
     {
-        <div class="alert alert-success">@success</div>
+        <div class="alert alert-success" role="status">@success</div>
     }
     @if (TempData["ErrorMessage"] is string error)
     {
-        <div class="alert alert-danger">@error</div>
+        <div class="alert alert-danger" role="alert">@error</div>
     }
 
     @if (Model.Certificates.Count == 0)
     {
-        <p>No certificates yet.</p>
+        <div class="card border-0 shadow-sm">
+            <div class="card-body py-4">
+                <h2 class="h5">No certificates yet</h2>
+                <p class="mb-0">Your clinic-issued medical certificates will appear here.</p>
+            </div>
+        </div>
     }
     else
     {
-        <div class="table-responsive">
-            <table class="table table-striped align-middle">
+        <div class="table-responsive rounded bg-white shadow-sm">
+            <table class="table table-hover align-middle mb-0">
+                <caption class="visually-hidden">Your medical certificates and sharing status</caption>
                 <thead>
                     <tr>
-                        <th>Reference number</th>
-                        <th>Issued</th>
-                        <th>Excused from</th>
-                        <th>Excused to</th>
-                        <th>Share status</th>
-                        <th>Action</th>
+                        <th scope="col">Reference number</th>
+                        <th scope="col">Issued</th>
+                        <th scope="col">Excused from</th>
+                        <th scope="col">Excused to</th>
+                        <th scope="col">Share status</th>
+                        <th scope="col"><span class="visually-hidden">Action</span></th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach (var certificate in Model.Certificates)
                     {
                         <tr>
-                            <td>@certificate.ReferenceNo</td>
-                            <td>@certificate.IssuedDate.ToString("MMM d, yyyy")</td>
-                            <td>@certificate.ExcusedFrom.ToString("MMM d, yyyy")</td>
-                            <td>@certificate.ExcusedTo.ToString("MMM d, yyyy")</td>
+                            <td class="text-break">@certificate.ReferenceNo</td>
+                            <td class="text-nowrap">@certificate.IssuedDate.ToString("MMM d, yyyy")</td>
+                            <td class="text-nowrap">@certificate.ExcusedFrom.ToString("MMM d, yyyy")</td>
+                            <td class="text-nowrap">@certificate.ExcusedTo.ToString("MMM d, yyyy")</td>
                             <td>@certificate.ShareStatus</td>
-                            <td>
+                            <td class="text-nowrap">
                                 @if (certificate.ActiveShareId is null)
                                 {
-                                    <form asp-action="Share" method="post" class="d-flex gap-2">
-                                        @Html.AntiForgeryToken()
-                                        <input type="hidden" name="CertificateId" value="@certificate.CertificateId" />
-                                        <select name="ProfessorId" class="form-select form-select-sm" required>
-                                            <option value="">Choose professor</option>
-                                            @foreach (var professor in Model.Professors)
-                                            {
-                                                <option value="@professor.ProfessorId">@professor.FullName</option>
-                                            }
-                                        </select>
-                                        <button type="submit" class="btn btn-primary btn-sm">Share</button>
-                                    </form>
+                                    <a asp-action="Share" asp-route-id="@certificate.CertificateId"
+                                       class="btn btn-primary btn-sm">Share</a>
                                 }
                                 else
                                 {
                                     <form asp-action="Revoke" method="post">
                                         @Html.AntiForgeryToken()
                                         <input type="hidden" name="ShareId" value="@certificate.ActiveShareId" />
-                                        <button type="submit" class="btn btn-outline-danger btn-sm">Revoke</button>
+                                        <button type="submit" class="btn btn-outline-danger btn-sm">Revoke share</button>
                                     </form>
                                 }
                             </td>

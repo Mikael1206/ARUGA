@@ -10,11 +10,32 @@ namespace PupCms.Web.Controllers;
 [Authorize(Roles = AppRoles.Student)]
 public sealed class StudentPortalController : Controller
 {
+    private readonly IFollowUpService _followUpService;
     private readonly ICertificateShareService _shareService;
 
-    public StudentPortalController(ICertificateShareService shareService)
+    public StudentPortalController(
+        IFollowUpService followUpService,
+        ICertificateShareService shareService)
     {
+        _followUpService = followUpService;
         _shareService = shareService;
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> FollowUps()
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            return Challenge();
+        }
+
+        return View(new StudentFollowUpsViewModel
+        {
+            FollowUps = await _followUpService.GetStudentFollowUpsAsync(
+                userId,
+                HttpContext.RequestAborted)
+        });
     }
 
     [HttpGet]
@@ -28,9 +49,21 @@ public sealed class StudentPortalController : Controller
 
         return View(new StudentCertificatesViewModel
         {
-            Certificates = await _shareService.GetStudentCertificatesAsync(userId),
-            Professors = await _shareService.GetApprovedProfessorsAsync()
+            Certificates = await _shareService.GetStudentCertificatesAsync(userId)
         });
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Share(int id, string? search)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            return Challenge();
+        }
+
+        var model = await _shareService.GetShareOptionsAsync(id, userId, search);
+        return model is null ? NotFound() : View(model);
     }
 
     [HttpPost]

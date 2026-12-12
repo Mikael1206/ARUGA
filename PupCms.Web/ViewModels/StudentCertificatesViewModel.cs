@@ -4,8 +4,6 @@ public sealed class StudentCertificatesViewModel
 {
     public IReadOnlyList<StudentCertificateListItemViewModel> Certificates { get; init; } =
         Array.Empty<StudentCertificateListItemViewModel>();
-    public IReadOnlyList<ApprovedProfessorViewModel> Professors { get; init; } =
-        Array.Empty<ApprovedProfessorViewModel>();
 }
 
 public sealed class StudentCertificateListItemViewModel

@@ -95,6 +95,28 @@ public sealed class CertificateShareServiceTests
     }
 
     [Fact]
+    public async Task ShareOptionsAreOwnedByStudentAndSearchApprovedProfessorsByNameOrEmail()
+    {
+        await using var db = await CreateDbAsync();
+        var fixture = await SeedAsync(db);
+        var service = new CertificateShareService(db, new AuditService(db));
+
+        var options = await service.GetShareOptionsAsync(
+            fixture.Certificate1.CertificateId,
+            fixture.Student1.Id,
+            "professor-2@pupcms.demo");
+        Assert.NotNull(options);
+        var professor = Assert.Single(options.Professors);
+        Assert.Equal(fixture.Professor2.Id, professor.ProfessorId);
+        Assert.Equal(fixture.Professor2.Email, professor.Identity);
+
+        Assert.Null(await service.GetShareOptionsAsync(
+            fixture.Certificate2.CertificateId,
+            fixture.Student1.Id,
+            null));
+    }
+
+    [Fact]
     public async Task RefusedViewWritesNoAuditAndAllowedViewWritesOne()
     {
         await using var db = await CreateDbAsync();

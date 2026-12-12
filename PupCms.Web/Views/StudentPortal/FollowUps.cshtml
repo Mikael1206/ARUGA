@@ -1,0 +1,49 @@
+@model PupCms.Web.ViewModels.StudentFollowUpsViewModel
+
+@{
+    ViewData["Title"] = "My follow-ups";
+}
+
+<section aria-labelledby="follow-ups-heading">
+    <div class="mb-4">
+        <h1 id="follow-ups-heading">My follow-ups</h1>
+        <p class="mb-0">Review your scheduled follow-ups and clinic instructions.</p>
+    </div>
+
+    @if (Model.FollowUps.Count == 0)
+    {
+        <div class="card border-0 shadow-sm">
+            <div class="card-body py-4">
+                <h2 class="h5">No follow-ups yet</h2>
+                <p class="mb-0">Your follow-up appointments and instructions will appear here.</p>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive rounded bg-white shadow-sm">
+            <table class="table table-hover align-middle mb-0">
+                <caption class="visually-hidden">Your follow-up appointments and clinic instructions</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Scheduled</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Reason</th>
+                        <th scope="col">Instructions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var followUp in Model.FollowUps)
+                    {
+                        <tr>
+                            <td class="text-nowrap">@followUp.ScheduledDate.ToString("MMM d, yyyy h:mm tt")</td>
+                            <td>@followUp.Status</td>
+                            <td class="text-break">@followUp.Reason</td>
+                            <td class="text-break">@followUp.Instructions</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
