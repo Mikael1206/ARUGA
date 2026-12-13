@@ -362,6 +362,11 @@
   box-shadow: var(--auth-shadow);
 }
 
+.auth-register-card-professor {
+  min-height: 910px;
+  margin: 22px auto;
+}
+
 .auth-register-card h1 {
   font-size: 30px;
   font-weight: 700;
