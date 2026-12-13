@@ -439,3 +439,140 @@ a:hover {
     border: 1px solid #999 !important;
   }
 }
+
+.student-certificate-print-area {
+  max-width: 850px;
+  margin: 0 auto;
+  color: #19333a;
+  background: #fff;
+  border: 1px solid #d7e4e2;
+  border-radius: 0.9rem;
+  box-shadow: 0 0.25rem 0.75rem rgba(25, 51, 58, 0.07);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.student-certificate-print-area h1 {
+  margin-bottom: 0.5rem;
+}
+
+.admin-certificate-print-area {
+  max-width: 850px;
+  margin: 0 auto;
+}
+
+.certificate-details-list {
+  margin: 0;
+}
+
+.certificate-detail-row {
+  display: grid;
+  grid-template-columns: minmax(0, 29%) minmax(0, 71%);
+  margin-bottom: 0.5rem;
+}
+
+.certificate-detail-row dt,
+.certificate-detail-row dd {
+  min-width: 0;
+  margin: 0;
+}
+
+.certificate-divider {
+  border-color: #d7e4e2;
+  opacity: 1;
+}
+
+@media (max-width: 575.98px) {
+  .certificate-detail-row {
+    grid-template-columns: 1fr;
+    margin-bottom: 0.75rem;
+  }
+}
+
+@page {
+  size: A4;
+  margin: 12mm;
+}
+
+@media print {
+  html,
+  body {
+    background: #f3f8f7 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .clinic-header,
+  .clinic-sidebar,
+  .clinic-footer,
+  .student-certificate-actions {
+    display: none !important;
+  }
+
+  .clinic-page,
+  .clinic-page > .row,
+  .clinic-main {
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .student-certificate-print-area {
+    max-width: 190mm !important;
+    margin: 0 auto !important;
+    color: #19333a !important;
+    background: #fff !important;
+    border: 1px solid #d7e4e2 !important;
+    border-radius: 0.9rem !important;
+    box-shadow: none !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .student-certificate-print-area,
+  .student-certificate-print-area * {
+    font-family: Arial, Helvetica, sans-serif !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .admin-certificate-print-area {
+    max-width: 176mm !important;
+    min-height: 251mm !important;
+    margin: 11mm auto !important;
+  }
+
+  .admin-certificate-print-area .card-body {
+    padding: 30pt !important;
+  }
+
+  .admin-certificate-print-area h1 {
+    font-size: 20pt !important;
+    line-height: 1.2 !important;
+  }
+
+  .admin-certificate-print-area .certificate-subtitle {
+    font-size: 10pt !important;
+    line-height: 1.2 !important;
+  }
+
+  .admin-certificate-print-area .certificate-divider {
+    margin: 10pt 0 15pt !important;
+  }
+
+  .admin-certificate-print-area .certificate-detail-row {
+    grid-template-columns: minmax(0, 29%) minmax(0, 71%);
+    margin-bottom: 2pt;
+    min-height: 16pt;
+    line-height: 11pt;
+  }
+
+  .admin-certificate-print-area .certificate-detail-row dt {
+    font-size: 9pt !important;
+  }
+
+  .admin-certificate-print-area .certificate-detail-row dd {
+    font-size: 9pt !important;
+  }
+}

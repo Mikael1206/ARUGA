@@ -19,12 +19,15 @@
     </div>
     <div class="col-sm-6 col-md-3">
         <label asp-for="From" class="form-label">From</label>
-        <input asp-for="From" type="date" class="form-control" />
+        <input asp-for="From" asp-format="{0:MM/dd/yyyy}" type="text" placeholder="MM/DD/YYYY" inputmode="numeric" autocomplete="off" class="form-control" />
+        <span asp-validation-for="From" class="text-danger"></span>
     </div>
     <div class="col-sm-6 col-md-3">
         <label asp-for="To" class="form-label">To</label>
-        <input asp-for="To" type="date" class="form-control" />
+        <input asp-for="To" asp-format="{0:MM/dd/yyyy}" type="text" placeholder="MM/DD/YYYY" inputmode="numeric" autocomplete="off" class="form-control" />
+        <span asp-validation-for="To" class="text-danger"></span>
     </div>
+    <div asp-validation-summary="All" class="col-12 text-danger"></div>
     <div class="col-12">
         <button type="submit" class="btn btn-primary">Apply filters</button>
         <a asp-action="AuditLog" class="btn btn-outline-secondary">Clear</a>

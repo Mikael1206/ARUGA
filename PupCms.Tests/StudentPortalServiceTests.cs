@@ -1,5 +1,10 @@
+using System.Security.Claims;
+using System.Text;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using PupCms.Web.Controllers;
 using PupCms.Web.Data;
 using PupCms.Web.Models;
 using PupCms.Web.Models.Enums;
@@ -82,6 +87,114 @@ public sealed class StudentPortalServiceTests
         Assert.False(certificate.HasActiveShare);
     }
 
+    [Fact]
+    public async Task OwnerGetsCertificateDetailsWithCertificateFields()
+    {
+        await using var scenario = await TestScenario.CreateAsync();
+
+        var details = await scenario.CertificateService.GetStudentCertificateDetailsAsync(
+            scenario.FirstStudentCertificateId,
+            TestScenario.FirstStudentId);
+
+        Assert.NotNull(details);
+        Assert.Equal("PUP-MC-STUDENT-ONE", details.ReferenceNo);
+        Assert.Equal("Student One Test", details.StudentName);
+        Assert.Equal(1, details.YearLevel);
+        Assert.Equal("Student one certificate remark", details.Remarks);
+        Assert.Equal("Clinic User", details.IssuingClinician);
+        Assert.Equal(DateTime.Today, details.IssuedDate);
+        Assert.Equal(DateTime.Today, details.ExcusedFrom);
+        Assert.Equal(DateTime.Today.AddDays(1), details.ExcusedTo);
+    }
+
+    [Fact]
+    public async Task DifferentStudentCannotGetAnotherStudentsCertificateDetails()
+    {
+        await using var scenario = await TestScenario.CreateAsync();
+
+        var details = await scenario.CertificateService.GetStudentCertificateDetailsAsync(
+            scenario.SecondStudentCertificateId,
+            TestScenario.FirstStudentId);
+
+        Assert.Null(details);
+    }
+
+    [Fact]
+    public async Task EmptyRemarksProduceNoneAndDetailsModelContainsNoVisitData()
+    {
+        await using var scenario = await TestScenario.CreateAsync();
+
+        var details = await scenario.CertificateService.GetStudentCertificateDetailsAsync(
+            scenario.SecondStudentCertificateId,
+            TestScenario.SecondStudentId);
+
+        Assert.NotNull(details);
+        Assert.Equal("None", details.Remarks);
+
+        var propertyNames = typeof(PupCms.Web.ViewModels.StudentCertificateDetailsViewModel)
+            .GetProperties()
+            .Select(property => property.Name)
+            .ToHashSet(System.StringComparer.OrdinalIgnoreCase);
+
+        Assert.DoesNotContain(propertyNames, name => name.Contains("Diagnosis", StringComparison.OrdinalIgnoreCase));
+        Assert.DoesNotContain(propertyNames, name => name.Contains("Assessment", StringComparison.OrdinalIgnoreCase));
+        Assert.DoesNotContain(propertyNames, name => name.Contains("Visit", StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Fact]
+    public async Task OwnerGetsOnePagePdfWithDetailsAndExpectedFileName()
+    {
+        await using var scenario = await TestScenario.CreateAsync();
+        var controller = CreateStudentPortalController(
+            scenario.CertificateService,
+            TestScenario.FirstStudentId);
+
+        var result = await controller.DownloadCertificatePdf(scenario.FirstStudentCertificateId);
+
+        var file = Assert.IsType<FileContentResult>(result);
+        Assert.Equal("application/pdf", file.ContentType);
+        Assert.Equal("Medical-Certificate-PUP-MC-STUDENT-ONE.pdf", file.FileDownloadName);
+        var pdf = Encoding.ASCII.GetString(file.FileContents);
+        Assert.StartsWith("%PDF-1.4", pdf, StringComparison.Ordinal);
+        Assert.Contains("/Count 1", pdf, StringComparison.Ordinal);
+        Assert.Contains("Student One Test", pdf, StringComparison.Ordinal);
+        Assert.Contains("Student one certificate remark", pdf, StringComparison.Ordinal);
+        Assert.DoesNotContain("Test-only assessment", pdf, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task DifferentStudentCannotDownloadAnotherStudentsCertificatePdf()
+    {
+        await using var scenario = await TestScenario.CreateAsync();
+        var controller = CreateStudentPortalController(
+            scenario.CertificateService,
+            TestScenario.FirstStudentId);
+
+        var result = await controller.DownloadCertificatePdf(scenario.SecondStudentCertificateId);
+
+        Assert.IsType<NotFoundResult>(result);
+    }
+
+    private static StudentPortalController CreateStudentPortalController(
+        ICertificateService certificateService,
+        string userId)
+    {
+        var controller = new StudentPortalController(null!, null!, certificateService)
+        {
+            ControllerContext = new ControllerContext
+            {
+                HttpContext = new DefaultHttpContext
+                {
+                    User = new ClaimsPrincipal(new ClaimsIdentity(
+                        [new Claim(ClaimTypes.NameIdentifier, userId)],
+                        "Test"))
+                }
+            }
+        };
+
+        return controller;
+    }
+
     private sealed class TestScenario : IAsyncDisposable
     {
         public const string FirstStudentId = "student-one";
@@ -96,6 +209,7 @@ public sealed class StudentPortalServiceTests
             int firstStudentEarlierFollowUpId,
             int firstStudentLaterFollowUpId,
             int secondStudentFollowUpId,
+            int firstStudentCertificateId,
             int secondStudentCertificateId)
         {
             _connection = connection;
@@ -103,14 +217,16 @@ public sealed class StudentPortalServiceTests
             FirstStudentEarlierFollowUpId = firstStudentEarlierFollowUpId;
             FirstStudentLaterFollowUpId = firstStudentLaterFollowUpId;
             SecondStudentFollowUpId = secondStudentFollowUpId;
+            FirstStudentCertificateId = firstStudentCertificateId;
             SecondStudentCertificateId = secondStudentCertificateId;
             FollowUpService = new FollowUpService(db);
-            CertificateService = new CertificateService(db);
+            CertificateService = new CertificateService(db, TimeProvider.System);
         }
 
         public int FirstStudentEarlierFollowUpId { get; }
         public int FirstStudentLaterFollowUpId { get; }
         public int SecondStudentFollowUpId { get; }
+        public int FirstStudentCertificateId { get; }
         public int SecondStudentCertificateId { get; }
         public FollowUpService FollowUpService { get; }
         public CertificateService CertificateService { get; }
@@ -168,12 +284,14 @@ public sealed class StudentPortalServiceTests
                 firstVisit,
                 firstPatient.PatientId,
                 clinician.Id,
-                "PUP-MC-STUDENT-ONE");
+                "PUP-MC-STUDENT-ONE",
+                "Student one certificate remark");
             var secondCertificate = CreateCertificate(
                 secondVisit,
                 secondPatient.PatientId,
                 clinician.Id,
-                "PUP-MC-STUDENT-TWO");
+                "PUP-MC-STUDENT-TWO",
+                null);
             db.MedicalCertificates.AddRange(firstCertificate, secondCertificate);
             await db.SaveChangesAsync();
 
@@ -206,6 +324,7 @@ public sealed class StudentPortalServiceTests
                 earlierFollowUp.FollowUpId,
                 laterFollowUp.FollowUpId,
                 secondStudentFollowUp.FollowUpId,
+                firstCertificate.CertificateId,
                 secondCertificate.CertificateId);
         }
 
@@ -279,7 +398,8 @@ public sealed class StudentPortalServiceTests
             Visit visit,
             int patientId,
             string issuerId,
-            string referenceNo) =>
+            string referenceNo,
+            string? remarks) =>
             new()
             {
                 Visit = visit,
@@ -288,7 +408,8 @@ public sealed class StudentPortalServiceTests
                 ReferenceNo = referenceNo,
                 IssuedDate = DateTime.Today,
                 ExcusedFrom = DateTime.Today,
-                ExcusedTo = DateTime.Today.AddDays(1)
+                ExcusedTo = DateTime.Today.AddDays(1),
+                Remarks = remarks
             };
     }
 }

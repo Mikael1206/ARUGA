@@ -1,0 +1,49 @@
+@model PupCms.Web.ViewModels.StudentCertificateDetailsViewModel
+
+@{
+    ViewData["Title"] = "Certificate details";
+}
+
+<section aria-labelledby="certificate-details-heading">
+    <article class="card student-certificate-print-area">
+        <div class="card-body p-4 p-md-5">
+            <header class="mb-4">
+                <h1 id="certificate-details-heading">Medical certificate</h1>
+                <p class="mb-0">View the details of your medical certificate.</p>
+            </header>
+
+            <dl class="row mb-0">
+                <dt class="col-sm-4">Reference Number</dt>
+                <dd class="col-sm-8 text-break">@Model.ReferenceNo</dd>
+
+                <dt class="col-sm-4">Student Name</dt>
+                <dd class="col-sm-8">@Model.StudentName</dd>
+
+                <dt class="col-sm-4">Year Level</dt>
+                <dd class="col-sm-8">@Model.YearLevel</dd>
+
+                <dt class="col-sm-4">Remarks</dt>
+                <dd class="col-sm-8">@Model.Remarks</dd>
+
+                <dt class="col-sm-4">Issuing Clinician</dt>
+                <dd class="col-sm-8">@Model.IssuingClinician</dd>
+
+                <dt class="col-sm-4">Issued Date</dt>
+                <dd class="col-sm-8">@Model.IssuedDate.ToString("MMM d, yyyy")</dd>
+
+                <dt class="col-sm-4">Excused From</dt>
+                <dd class="col-sm-8">@Model.ExcusedFrom.ToString("MMM d, yyyy")</dd>
+
+                <dt class="col-sm-4">Excused To</dt>
+                <dd class="col-sm-8">@Model.ExcusedTo.ToString("MMM d, yyyy")</dd>
+            </dl>
+        </div>
+    </article>
+
+    <div class="mt-3 d-flex flex-wrap gap-2 student-certificate-actions">
+        <button type="button" class="btn btn-primary" onclick="window.print()">Print</button>
+        <a asp-action="DownloadCertificatePdf" asp-route-id="@Model.CertificateId"
+           class="btn btn-outline-primary">Download PDF</a>
+        <a asp-action="Certificates" class="btn btn-outline-secondary">Back to my certificates</a>
+    </div>
+</section>

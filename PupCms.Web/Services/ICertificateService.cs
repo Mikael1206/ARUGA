@@ -9,4 +9,5 @@ public interface ICertificateService
     Task<CertificatePrintViewModel?> GetForPrintAsync(int certificateId);
     Task<IReadOnlyList<StudentCertificateListItemViewModel>> GetStudentCertificatesAsync(string userId);
     Task<StudentCertificateListItemViewModel?> GetStudentCertificateAsync(int certificateId, string userId);
+    Task<StudentCertificateDetailsViewModel?> GetStudentCertificateDetailsAsync(int certificateId, string userId);
 }

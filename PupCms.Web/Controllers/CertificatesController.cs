@@ -11,11 +11,19 @@ public sealed class CertificatesController : Controller
 {
     private readonly ICertificateService _certificateService;
     private readonly IAuditService _auditService;
+    private readonly IPdfService _pdfService;
+    private readonly TimeProvider _timeProvider;
 
-    public CertificatesController(ICertificateService certificateService, IAuditService auditService)
+    public CertificatesController(
+        ICertificateService certificateService,
+        IAuditService auditService,
+        IPdfService pdfService,
+        TimeProvider timeProvider)
     {
         _certificateService = certificateService;
         _auditService = auditService;
+        _pdfService = pdfService;
+        _timeProvider = timeProvider;
     }
 
     [HttpGet]
@@ -45,7 +53,10 @@ public sealed class CertificatesController : Controller
             return Challenge();
         }
 
-        var certificateId = await _certificateService.CreateAsync(model, issuedById, DateTime.Today);
+        var certificateId = await _certificateService.CreateAsync(
+            model,
+            issuedById,
+            _timeProvider.GetLocalNow().Date);
         if (certificateId is null)
         {
             TempData["ErrorMessage"] = "The requested visit could not be found.";
@@ -59,34 +70,42 @@ public sealed class CertificatesController : Controller
     }
 
     [HttpGet]
-    public async Task<IActionResult> Print(int id)
+    [Authorize(Roles = "Admin")]
+    public Task<IActionResult> Details(int id) => GetCertificateDetailsAsync(id);
+
+    [HttpGet]
+    [Authorize(Roles = "Admin")]
+    public Task<IActionResult> Print(int id) => GetCertificateDetailsAsync(id);
+
+    private async Task<IActionResult> GetCertificateDetailsAsync(int id)
     {
         var model = await _certificateService.GetForPrintAsync(id);
         if (model is null)
         {
-            TempData["ErrorMessage"] = "The requested certificate could not be found.";
-            return RedirectToAction("Index", "Patients");
+            return NotFound();
         }
 
         await LogEntityAsync("Viewed", "MedicalCertificate", id.ToString());
-        return View(model);
+        return View(nameof(Print), model);
     }
 
     [HttpGet]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> DownloadPdf(int id)
     {
         var model = await _certificateService.GetForPrintAsync(id);
         if (model is null)
         {
-            TempData["ErrorMessage"] = "The requested certificate could not be found.";
-            return RedirectToAction("Index", "Patients");
+            return NotFound();
         }
 
+        var pdf = _pdfService.GenerateCertificatePdf(model);
+        var fileName = _pdfService.CreateCertificateFileName(model);
         await LogEntityAsync("Downloaded", "MedicalCertificate", id.ToString());
         return File(
-            CertificatePdfGenerator.Generate(model),
+            pdf,
             "application/pdf",
-            CertificatePdfGenerator.CreateFileName(model));
+            fileName);
     }
 
     private async Task<IActionResult> ReturnIssueViewAsync(IssueCertificateViewModel model)

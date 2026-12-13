@@ -8,10 +8,12 @@ namespace PupCms.Web.Services;
 public sealed class CertificateService : ICertificateService
 {
     private readonly ApplicationDbContext _db;
+    private readonly TimeProvider _timeProvider;
 
-    public CertificateService(ApplicationDbContext db)
+    public CertificateService(ApplicationDbContext db, TimeProvider timeProvider)
     {
         _db = db;
+        _timeProvider = timeProvider;
     }
 
     public Task<IssueCertificateViewModel?> GetIssueFormAsync(int visitId)
@@ -41,6 +43,14 @@ public sealed class CertificateService : ICertificateService
             || model.ExcusedTo is not DateTime excusedTo)
         {
             throw new ArgumentException("Both excused dates are required.", nameof(model));
+        }
+
+        var today = _timeProvider.GetLocalNow().Date;
+        if (excusedFrom.Date < today || excusedTo.Date < today)
+        {
+            throw new ArgumentException(
+                "Excused dates cannot be earlier than today.",
+                nameof(model));
         }
 
         if (excusedTo.Date < excusedFrom.Date)
@@ -102,17 +112,22 @@ public sealed class CertificateService : ICertificateService
 
     public Task<CertificatePrintViewModel?> GetForPrintAsync(int certificateId)
     {
-        return _db.MedicalCertificates
+        return GetCertificatePrintModelAsync(certificateId);
+    }
+
+    private async Task<CertificatePrintViewModel?> GetCertificatePrintModelAsync(int certificateId)
+    {
+        var certificate = await _db.MedicalCertificates
             .AsNoTracking()
             .Where(certificate => certificate.CertificateId == certificateId)
-            .Select(certificate => new CertificatePrintViewModel
+            .Select(certificate => new
             {
+                certificate.PatientId,
                 ReferenceNo = certificate.ReferenceNo,
-                PatientName = certificate.Patient.MiddleName == null
-                    || certificate.Patient.MiddleName == ""
-                    ? certificate.Patient.FirstName + " " + certificate.Patient.LastName
-                    : certificate.Patient.FirstName + " " + certificate.Patient.MiddleName + " "
-                        + certificate.Patient.LastName,
+                certificate.Patient.FirstName,
+                certificate.Patient.MiddleName,
+                certificate.Patient.LastName,
+                YearLevel = certificate.Patient.YearLevel,
                 IdNumber = certificate.Patient.IdNumber,
                 College = certificate.Patient.College,
                 Program = certificate.Patient.Program,
@@ -123,7 +138,36 @@ public sealed class CertificateService : ICertificateService
                 IssuingClinician = certificate.IssuedBy.FullName
             })
             .SingleOrDefaultAsync();
+
+        if (certificate is null)
+        {
+            return null;
+        }
+
+        var patientName = string.Join(
+            " ",
+            new[] { certificate.FirstName, certificate.MiddleName, certificate.LastName }
+                .Where(part => !string.IsNullOrWhiteSpace(part)));
+
+        return new CertificatePrintViewModel
+        {
+            PatientId = certificate.PatientId,
+            ReferenceNo = DisplayValue(certificate.ReferenceNo),
+            PatientName = DisplayValue(patientName),
+            YearLevel = certificate.YearLevel,
+            IdNumber = DisplayValue(certificate.IdNumber),
+            College = DisplayValue(certificate.College),
+            Program = DisplayValue(certificate.Program),
+            IssuedDate = certificate.IssuedDate,
+            ExcusedFrom = certificate.ExcusedFrom,
+            ExcusedTo = certificate.ExcusedTo,
+            Remarks = DisplayValue(certificate.Remarks),
+            IssuingClinician = DisplayValue(certificate.IssuingClinician)
+        };
     }
+
+    private static string DisplayValue(string? value) =>
+        string.IsNullOrWhiteSpace(value) ? "None" : value.Trim();
 
     public async Task<IReadOnlyList<StudentCertificateListItemViewModel>> GetStudentCertificatesAsync(string userId)
     {
@@ -169,5 +213,59 @@ public sealed class CertificateService : ICertificateService
                 HasActiveShare = certificate.Shares.Any(share => share.RevokedAt == null)
             })
             .SingleOrDefaultAsync();
+    }
+
+    public async Task<StudentCertificateDetailsViewModel?> GetStudentCertificateDetailsAsync(
+        int certificateId,
+        string userId)
+    {
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            return null;
+        }
+
+        var model = await _db.MedicalCertificates
+            .AsNoTracking()
+            .Where(certificate => certificate.CertificateId == certificateId
+                && certificate.Patient.UserId == userId)
+            .Select(certificate => new
+            {
+                certificate.CertificateId,
+                certificate.ReferenceNo,
+                FirstName = certificate.Patient.FirstName,
+                MiddleName = certificate.Patient.MiddleName,
+                LastName = certificate.Patient.LastName,
+                certificate.Patient.YearLevel,
+                certificate.Remarks,
+                IssuingClinician = certificate.IssuedBy.FullName,
+                certificate.IssuedDate,
+                certificate.ExcusedFrom,
+                certificate.ExcusedTo
+            })
+            .SingleOrDefaultAsync();
+
+        if (model is null)
+        {
+            return null;
+        }
+
+        var patientName = string.IsNullOrWhiteSpace(model.MiddleName)
+            ? $"{model.FirstName} {model.LastName}"
+            : $"{model.FirstName} {model.MiddleName} {model.LastName}";
+
+        return new StudentCertificateDetailsViewModel
+        {
+            CertificateId = model.CertificateId,
+            ReferenceNo = model.ReferenceNo,
+            StudentName = patientName,
+            YearLevel = model.YearLevel,
+            Remarks = string.IsNullOrWhiteSpace(model.Remarks) ? "None" : model.Remarks.Trim(),
+            IssuingClinician = string.IsNullOrWhiteSpace(model.IssuingClinician)
+                ? "None"
+                : model.IssuingClinician,
+            IssuedDate = model.IssuedDate,
+            ExcusedFrom = model.ExcusedFrom,
+            ExcusedTo = model.ExcusedTo
+        };
     }
 }

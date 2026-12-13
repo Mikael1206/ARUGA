@@ -20,4 +20,7 @@ public interface ICertificateShareService
         string professorUserId);
 }
 
-public sealed record CertificateShareResult(bool Succeeded, string? ErrorMessage);
+public sealed record CertificateShareResult(
+    bool Succeeded,
+    string? ErrorMessage,
+    int? CertificateId = null);

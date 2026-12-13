@@ -19,7 +19,18 @@ public sealed class ShareCertificateViewModel
 
     public string? ReferenceNo { get; init; }
     public string? Search { get; init; }
-    public IReadOnlyList<ApprovedProfessorViewModel> Professors { get; init; } = Array.Empty<ApprovedProfessorViewModel>();
+    public bool IsExpired { get; init; }
+    public IReadOnlyList<SharedProfessorViewModel> SharedProfessors { get; init; } =
+        Array.Empty<SharedProfessorViewModel>();
+    public IReadOnlyList<ApprovedProfessorViewModel> Professors { get; init; } =
+        Array.Empty<ApprovedProfessorViewModel>();
+}
+
+public sealed class SharedProfessorViewModel
+{
+    public int ShareId { get; init; }
+    public string FullName { get; init; } = string.Empty;
+    public DateTime SharedAt { get; init; }
 }
 
 public sealed class RevokeCertificateShareViewModel
