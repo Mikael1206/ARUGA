@@ -126,4 +126,10 @@ public sealed class AccountController : Controller
     {
         return View();
     }
+
+    [HttpGet]
+    public IActionResult Loading()
+    {
+        return View();
+    }
 }
