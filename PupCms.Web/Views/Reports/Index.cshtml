@@ -7,7 +7,7 @@
 <section class="report-page">
     <header class="report-print-header d-none">
         <h1>PUP CMS Reports</h1>
-        <p>Report period: @Model.StartDate.ToString("MMMM d, yyyy") - @((Model.To ?? Model.StartDate).ToString("MMMM d, yyyy"))</p>
+        <p>Report period: @Model.PeriodLabel</p>
         <p>Printed: @DateTime.Now.ToString("MMMM d, yyyy h:mm tt")</p>
     </header>
 
@@ -16,18 +16,19 @@
     <form asp-action="Index" method="get" class="report-filter-form row g-3 mb-4">
         <div class="col-sm-6 col-md-3">
             <label asp-for="From" class="form-label">From</label>
-            <input asp-for="From" type="date" class="form-control" />
+            <input asp-for="From" asp-format="{0:MM/dd/yyyy}" type="text" placeholder="MM/DD/YYYY" inputmode="numeric" autocomplete="off" class="form-control" />
             <span asp-validation-for="From" class="text-danger"></span>
         </div>
         <div class="col-sm-6 col-md-3">
             <label asp-for="To" class="form-label">To</label>
-            <input asp-for="To" type="date" class="form-control" />
+            <input asp-for="To" asp-format="{0:MM/dd/yyyy}" type="text" placeholder="MM/DD/YYYY" inputmode="numeric" autocomplete="off" class="form-control" />
             <span asp-validation-for="To" class="text-danger"></span>
         </div>
         <div class="col-12">
             <button type="submit" class="btn btn-primary">Update date range</button>
         </div>
     </form>
+    <div asp-validation-summary="All" class="text-danger mb-3"></div>
 
     <div class="row g-3">
         <div class="col-md-6">
