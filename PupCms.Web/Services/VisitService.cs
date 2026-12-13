@@ -1,4 +1,6 @@
 using System.Data;
+using System.Globalization;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using PupCms.Web.Data;
 using PupCms.Web.Models;
@@ -50,6 +52,87 @@ public sealed class VisitService : IVisitService
             PatientId = patientId,
             PatientName = patientName,
             Visits = visits
+        };
+    }
+
+    public async Task<PatientVisitDirectoryViewModel> GetPatientVisitDirectoryAsync(
+        string? searchTerm,
+        string? college,
+        int? yearLevel)
+    {
+        var patientsWithVisits = _db.Patients
+            .AsNoTracking()
+            .Where(patient => patient.Visits.Any());
+        var totalPatients = await patientsWithVisits.CountAsync();
+        var yearLevels = await patientsWithVisits
+            .Select(patient => patient.YearLevel)
+            .Distinct()
+            .OrderBy(level => level)
+            .ToListAsync();
+
+        IQueryable<Patient> filteredPatients = patientsWithVisits;
+        var terms = searchTerm?.Split(
+            ' ',
+            StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries) ?? [];
+        foreach (var term in terms)
+        {
+            filteredPatients = filteredPatients.Where(patient =>
+                patient.IdNumber.Contains(term)
+                || patient.FirstName.Contains(term)
+                || (patient.MiddleName != null && patient.MiddleName.Contains(term))
+                || patient.LastName.Contains(term));
+        }
+
+        if (!string.IsNullOrWhiteSpace(college))
+        {
+            filteredPatients = filteredPatients.Where(patient => patient.College == college);
+        }
+
+        if (yearLevel.HasValue)
+        {
+            filteredPatients = filteredPatients.Where(patient => patient.YearLevel == yearLevel.Value);
+        }
+
+        var patients = await filteredPatients
+            .Select(patient => new PatientVisitDirectoryRowViewModel
+            {
+                PatientId = patient.PatientId,
+                IdNumber = patient.IdNumber,
+                FullName = patient.FirstName
+                    + (patient.MiddleName == null || patient.MiddleName == ""
+                        ? " "
+                        : " " + patient.MiddleName + " ")
+                    + patient.LastName,
+                College = patient.College,
+                Program = patient.Program,
+                YearLevel = patient.YearLevel,
+                LastVisitDate = patient.Visits.Max(visit => visit.VisitDate)
+            })
+            .OrderByDescending(patient => patient.LastVisitDate)
+            .ThenBy(patient => patient.FullName)
+            .ToListAsync();
+
+        return new PatientVisitDirectoryViewModel
+        {
+            SearchTerm = searchTerm,
+            College = college,
+            YearLevel = yearLevel,
+            TotalPatients = totalPatients,
+            Colleges = CollegeProgramCatalog.Colleges
+                .Select(item => new SelectListItem
+                {
+                    Value = item.Code,
+                    Text = item.DisplayName
+                })
+                .ToList(),
+            YearLevels = yearLevels
+                .Select(level => new SelectListItem
+                {
+                    Value = level.ToString(CultureInfo.InvariantCulture),
+                    Text = level.ToString(CultureInfo.InvariantCulture)
+                })
+                .ToList(),
+            Patients = patients
         };
     }
 

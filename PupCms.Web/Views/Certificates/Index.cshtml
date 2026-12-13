@@ -1,0 +1,60 @@
+@model PupCms.Web.ViewModels.AdminCertificateListViewModel
+
+@{
+    ViewData["Title"] = "Medical Certificates";
+}
+
+<section aria-labelledby="medical-certificates-heading">
+    <h1 id="medical-certificates-heading">Medical Certificates</h1>
+
+    <form asp-action="Index" method="get" class="d-flex flex-column flex-sm-row gap-2 mb-3">
+        <div class="flex-grow-1">
+            <label asp-for="SearchTerm" class="visually-hidden">Search by reference number or student name</label>
+            <input asp-for="SearchTerm" class="form-control"
+                   placeholder="Search by reference number or student name" />
+        </div>
+        <button type="submit" class="btn btn-outline-primary">Search</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Clear</a>
+    </form>
+
+    @if (Model.Certificates.Count == 0)
+    {
+        <p>No medical certificates found.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <thead>
+                    <tr>
+                        <th>Reference Number</th>
+                        <th>Student Name</th>
+                        <th>Issued date</th>
+                        <th>Excused dates</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var certificate in Model.Certificates)
+                    {
+                        <tr>
+                            <td class="text-break">@certificate.ReferenceNo</td>
+                            <td>@certificate.StudentName</td>
+                            <td>@certificate.IssuedDate.ToString("MMM d, yyyy")</td>
+                            <td>
+                                @certificate.ExcusedFrom.ToString("MMM d, yyyy")
+                                &ndash;
+                                @certificate.ExcusedTo.ToString("MMM d, yyyy")
+                            </td>
+                            <td>
+                                <a asp-action="Print" asp-route-id="@certificate.CertificateId"
+                                   asp-route-searchTerm="@Model.SearchTerm"
+                                   class="btn btn-sm btn-outline-primary">View</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

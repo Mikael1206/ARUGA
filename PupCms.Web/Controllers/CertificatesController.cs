@@ -27,6 +27,18 @@ public sealed class CertificatesController : Controller
     }
 
     [HttpGet]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> Index(string? searchTerm)
+    {
+        var certificates = await _certificateService.GetAdminCertificatesAsync(searchTerm);
+        return View(new AdminCertificateListViewModel
+        {
+            SearchTerm = searchTerm,
+            Certificates = certificates
+        });
+    }
+
+    [HttpGet]
     public async Task<IActionResult> Issue(int visitId)
     {
         var model = await _certificateService.GetIssueFormAsync(visitId);
@@ -75,9 +87,13 @@ public sealed class CertificatesController : Controller
 
     [HttpGet]
     [Authorize(Roles = "Admin")]
-    public Task<IActionResult> Print(int id) => GetCertificateDetailsAsync(id);
+    public Task<IActionResult> Print(int id, string? searchTerm = null, string? returnUrl = null) =>
+        GetCertificateDetailsAsync(id, searchTerm, returnUrl);
 
-    private async Task<IActionResult> GetCertificateDetailsAsync(int id)
+    private async Task<IActionResult> GetCertificateDetailsAsync(
+        int id,
+        string? searchTerm = null,
+        string? returnUrl = null)
     {
         var model = await _certificateService.GetForPrintAsync(id);
         if (model is null)
@@ -86,6 +102,9 @@ public sealed class CertificatesController : Controller
         }
 
         await LogEntityAsync("Viewed", "MedicalCertificate", id.ToString());
+        ViewData["BackUrl"] = Url.IsLocalUrl(returnUrl)
+            ? returnUrl
+            : Url.Action(nameof(Index), new { searchTerm }) ?? "/Certificates";
         return View(nameof(Print), model);
     }
 
