@@ -6,7 +6,8 @@ public sealed record MedicineOperationResult(
     bool Succeeded,
     string? ErrorMessage = null,
     bool NotFound = false,
-    string? MedicineName = null);
+    string? MedicineName = null,
+    int? MedicineId = null);
 
 public sealed record MedicineDispensingError(int RowIndex, string Field, string Message);
 

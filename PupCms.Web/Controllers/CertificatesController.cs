@@ -10,10 +10,12 @@ namespace PupCms.Web.Controllers;
 public sealed class CertificatesController : Controller
 {
     private readonly ICertificateService _certificateService;
+    private readonly IAuditService _auditService;
 
-    public CertificatesController(ICertificateService certificateService)
+    public CertificatesController(ICertificateService certificateService, IAuditService auditService)
     {
         _certificateService = certificateService;
+        _auditService = auditService;
     }
 
     [HttpGet]
@@ -50,7 +52,8 @@ public sealed class CertificatesController : Controller
             return RedirectToAction("Index", "Patients");
         }
 
-        // TODO (S4-11 / Albano): Write the certificate-issued audit entry through IAuditService when available.
+        await LogEntityAsync("Issued", "MedicalCertificate", certificateId.Value.ToString());
+
         TempData["SuccessMessage"] = "Medical certificate issued successfully.";
         return RedirectToAction(nameof(Print), new { id = certificateId.Value });
     }
@@ -65,7 +68,7 @@ public sealed class CertificatesController : Controller
             return RedirectToAction("Index", "Patients");
         }
 
-        // TODO (S4-11 / Albano): Write the certificate-viewed audit entry through IAuditService when available.
+        await LogEntityAsync("Viewed", "MedicalCertificate", id.ToString());
         return View(model);
     }
 
@@ -79,6 +82,7 @@ public sealed class CertificatesController : Controller
             return RedirectToAction("Index", "Patients");
         }
 
+        await LogEntityAsync("Downloaded", "MedicalCertificate", id.ToString());
         return File(
             CertificatePdfGenerator.Generate(model),
             "application/pdf",
@@ -98,5 +102,14 @@ public sealed class CertificatesController : Controller
         visitContext.ExcusedTo = model.ExcusedTo;
         visitContext.Remarks = model.Remarks;
         return View(nameof(Issue), visitContext);
+    }
+
+    private async Task LogEntityAsync(string action, string entityName, string? entityId)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (!string.IsNullOrWhiteSpace(userId) && !string.IsNullOrWhiteSpace(entityId))
+        {
+            await _auditService.LogAsync(userId, action, entityName, entityId);
+        }
     }
 }

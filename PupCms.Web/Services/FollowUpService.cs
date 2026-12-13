@@ -198,7 +198,7 @@ public sealed class FollowUpService : IFollowUpService
             return new FollowUpOperationResult(false, InvalidClinicianMessage);
         }
 
-        _db.FollowUps.Add(new FollowUp
+        var followUpToCreate = new FollowUp
         {
             VisitId = visit.VisitId,
             PatientId = visit.PatientId,
@@ -209,10 +209,11 @@ public sealed class FollowUpService : IFollowUpService
             Status = FollowUpStatus.Scheduled,
             Outcome = FollowUpOutcome.NotSet,
             CreatedAt = DateTime.UtcNow
-        });
+        };
+        _db.FollowUps.Add(followUpToCreate);
 
         await _db.SaveChangesAsync();
-        return new FollowUpOperationResult(true);
+        return new FollowUpOperationResult(true, FollowUpId: followUpToCreate.FollowUpId);
     }
 
     public async Task<FollowUpOperationResult> UpdateStatusAsync(
@@ -298,7 +299,7 @@ public sealed class FollowUpService : IFollowUpService
         }
 
         await _db.SaveChangesAsync();
-        return new FollowUpOperationResult(true);
+        return new FollowUpOperationResult(true, FollowUpId: followUp.FollowUpId);
     }
 
     public async Task<FollowUpOperationResult> RescheduleAsync(int followUpId, DateTime scheduledDate)
@@ -320,7 +321,7 @@ public sealed class FollowUpService : IFollowUpService
         }
 
         followUp.Status = FollowUpStatus.Rescheduled;
-        _db.FollowUps.Add(new FollowUp
+        var rescheduledFollowUp = new FollowUp
         {
             VisitId = followUp.VisitId,
             PatientId = followUp.PatientId,
@@ -332,10 +333,11 @@ public sealed class FollowUpService : IFollowUpService
             Outcome = FollowUpOutcome.NotSet,
             PreviousFollowUpId = followUp.FollowUpId,
             CreatedAt = DateTime.UtcNow
-        });
+        };
+        _db.FollowUps.Add(rescheduledFollowUp);
 
         await _db.SaveChangesAsync();
-        return new FollowUpOperationResult(true);
+        return new FollowUpOperationResult(true, FollowUpId: rescheduledFollowUp.FollowUpId);
     }
 
     private async Task PopulateCliniciansAsync(FollowUpCreateViewModel model)
