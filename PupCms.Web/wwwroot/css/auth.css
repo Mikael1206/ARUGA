@@ -379,6 +379,18 @@
   transform: rotate(-15.46deg);
 }
 
+.auth-register-professor::before {
+  left: -107.6px;
+  top: -154.2px;
+  bottom: auto;
+}
+
+.auth-register-professor::after {
+  right: -113.4px;
+  top: auto;
+  bottom: -132px;
+}
+
 .auth-register-card {
   position: relative;
   z-index: 2;
@@ -392,8 +404,9 @@
 }
 
 .auth-register-card-professor {
-  min-height: 910px;
+  min-height: 0;
   margin: 22px auto;
+  padding-bottom: 23px;
 }
 
 .auth-register-card h1 {
