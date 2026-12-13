@@ -84,9 +84,15 @@ public sealed class AccountController : Controller
     }
 
     [HttpGet]
-    public IActionResult Register()
+    public IActionResult Register(string? role)
     {
-        return View(new RegisterViewModel());
+        var model = new RegisterViewModel();
+
+        model.Role = role == AppRoles.Professor
+            ? AppRoles.Professor
+            : AppRoles.Student;
+
+        return View(model);
     }
 
     [HttpPost]
@@ -110,7 +116,7 @@ public sealed class AccountController : Controller
         }
 
         TempData["RegistrationMessage"] = "Registration received. Your account is pending approval by clinic staff.";
-        return RedirectToAction(nameof(Login));
+        return RedirectToAction(nameof(RegistrationReceived));
     }
 
     [HttpPost]
@@ -129,6 +135,12 @@ public sealed class AccountController : Controller
 
     [HttpGet]
     public IActionResult Loading()
+    {
+        return View();
+    }
+
+    [HttpGet]
+    public IActionResult RegistrationReceived()
     {
         return View();
     }
