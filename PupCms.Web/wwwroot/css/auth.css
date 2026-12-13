@@ -26,8 +26,8 @@
   box-sizing: border-box;
 }
 
-.auth-page h1,
-.auth-page p {
+:where(.auth-page) h1,
+:where(.auth-page) p {
   margin: 0;
 }
 
@@ -507,19 +507,19 @@
   z-index: 0;
   width: 444px;
   height: 399px;
-  border-radius: 77px;
   background: var(--auth-navy);
 }
 
 .auth-registration::before {
-  left: -143px;
-  top: -96px;
+  left: -101px;
+  top: -121px;
   transform: rotate(-15.46deg);
 }
 
 .auth-registration::after {
-  right: -94px;
-  bottom: -130px;
+  right: -64.3px;
+  bottom: -111.5px;
+  border-radius: 77px;
   transform: rotate(-15.46deg);
 }
 
@@ -528,45 +528,47 @@
   z-index: 2;
   width: 615px;
   margin: 0 auto;
-  padding-top: 215px;
+  padding-top: 286px;
 }
 
 .auth-registration-tagline {
-  margin-bottom: 22px;
+  margin-bottom: 18px;
   text-align: center;
   color: var(--auth-navy);
   font-size: 20px;
   font-weight: 700;
+  line-height: 24px;
 }
 
 .auth-registration-card {
   min-height: 219px;
-  padding: 29px 49px 30px;
+  padding: 29px 35px 29px 49px;
   border-radius: 15px;
   background: var(--auth-card);
-  box-shadow: var(--auth-shadow);
 }
 
 .auth-registration-card h1 {
   font-size: 40px;
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 48px;
 }
 
 .auth-registration-message {
-  margin-top: 10px;
+  margin-top: 4px;
   color: var(--auth-muted);
   font-size: 16px;
   font-weight: 500;
+  line-height: 19px;
 }
 
 .auth-link-button {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 100%;
+  width: calc(100% - 7px);
   height: 47px;
-  margin-top: 30px;
+  margin-top: 24px;
+  margin-left: -3px;
   border: 1px solid #000;
   border-radius: var(--auth-radius-input);
   color: #000;
@@ -576,11 +578,14 @@
 }
 
 .auth-registration-footer {
-  margin-top: 30px;
+  width: 644px;
+  margin-top: 12px;
+  margin-left: -14.5px;
   text-align: center;
   color: var(--auth-muted);
   font-size: 16px;
   font-weight: 500;
+  line-height: 19px;
 }
 
 .auth-sr-only {
@@ -637,6 +642,11 @@
 
   .auth-registration-content {
     width: calc(100% - 32px);
+  }
+
+  .auth-registration-footer {
+    width: 100%;
+    margin-left: 0;
   }
 }
 
