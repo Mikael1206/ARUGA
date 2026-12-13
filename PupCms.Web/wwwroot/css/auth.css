@@ -57,10 +57,18 @@
 }
 
 .auth-header-logo {
-  width: 60px;
-  height: 52px;
-  object-fit: contain;
-  transform: rotate(20deg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 60.26px;
+  height: 53.51px;
+}
+
+.auth-header-logo img {
+  width: 50.03px;
+  height: 38.74px;
+  transform: rotate(19.99deg);
 }
 
 .auth-brand {
@@ -198,6 +206,11 @@
 .auth-login-field label {
   margin-bottom: 0;
   font-weight: 600;
+}
+
+.auth-register-field label {
+  margin-bottom: 2px;
+  font-weight: 500;
 }
 
 .auth-login-field input,
@@ -355,14 +368,14 @@
 }
 
 .auth-register::before {
-  left: -174px;
-  bottom: -128px;
+  left: -103.7px;
+  bottom: -55.4px;
   transform: rotate(32.63deg);
 }
 
 .auth-register::after {
-  right: -132px;
-  top: -61px;
+  right: -40.2px;
+  top: -86px;
   transform: rotate(-15.46deg);
 }
 
@@ -372,7 +385,7 @@
   width: 615px;
   min-height: 820px;
   margin: 55px auto;
-  padding: 48px 35px 30px;
+  padding: 48px 38px 41px 35px;
   border-radius: var(--auth-radius-card);
   background: var(--auth-card);
   box-shadow: var(--auth-shadow);
@@ -386,20 +399,21 @@
 .auth-register-card h1 {
   font-size: 30px;
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 36px;
 }
 
 .auth-register-subtitle {
-  margin-top: 2px;
+  margin-top: 0;
   color: var(--auth-muted);
   font-size: 16px;
   font-weight: 500;
+  line-height: 19px;
 }
 
 .auth-role-switch {
   display: flex;
   gap: 15px;
-  margin-top: 22px;
+  margin-top: 16px;
 }
 
 .auth-role-switch a {
@@ -427,7 +441,11 @@
 }
 
 .auth-register-field {
-  margin-bottom: 18px;
+  margin-bottom: 28px;
+}
+
+.auth-register-field--hinted {
+  margin-bottom: 10px;
 }
 
 .auth-register-field input {
@@ -436,24 +454,29 @@
 
 .auth-register-hint {
   display: block;
-  margin-top: 5px;
-  color: var(--auth-field-muted);
+  margin-top: 4px;
+  color: var(--auth-muted);
   font-size: 12px;
   font-weight: 500;
+  line-height: 14px;
 }
 
 .auth-register-button {
   height: 47px;
   margin-top: 8px;
   background: var(--auth-button);
+  color: #fffefe;
   font-size: 16px;
+  font-weight: 500;
 }
 
 .auth-register-login {
   display: block;
-  margin-top: 20px;
+  margin-top: 10px;
   text-align: center;
   font-size: 16px;
+  font-weight: 500;
+  line-height: 19px;
   text-decoration: none;
 }
 
@@ -559,6 +582,20 @@
   border: 0;
 }
 
+.auth-grain-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.auth-register::before,
+.auth-register::after,
+.auth-registration::before,
+.auth-registration::after {
+  filter: url(#auth-grain);
+}
+
 @media (max-width: 900px) {
   .auth-login {
     min-height: 100vh;
@@ -593,10 +630,6 @@
 @media (max-width: 375px) {
   .auth-header-inner {
     padding-left: 16px;
-  }
-
-  .auth-header-logo {
-    width: 52px;
   }
 
   .auth-brand {

@@ -88,9 +88,10 @@ public sealed class AccountController : Controller
     {
         var model = new RegisterViewModel();
 
-        model.Role = role == AppRoles.Professor
-            ? AppRoles.Professor
-            : AppRoles.Student;
+        if (role == AppRoles.Student || role == AppRoles.Professor)
+        {
+            model.Role = role;
+        }
 
         return View(model);
     }

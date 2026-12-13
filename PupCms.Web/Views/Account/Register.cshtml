@@ -4,17 +4,22 @@
     Layout = "~/Views/Shared/_LayoutAuth.cshtml";
     ViewData["Title"] = "Create account";
 
+    if (string.IsNullOrEmpty(Model.Role))
+    {
+        Model.Role = PupCms.Web.Models.AppRoles.Student;
+    }
+
     var isProfessor = Model.Role == PupCms.Web.Models.AppRoles.Professor;
 }
 
 <header class="auth-header">
     <div class="auth-header-inner">
-        <img class="auth-header-logo" src="~/images/auth/aruga.png" alt="ARUGA" />
+        <span class="auth-header-logo"><img src="~/images/auth/aruga.png" alt="ARUGA" /></span>
         <span class="auth-brand">ARUGA</span>
     </div>
 </header>
 
-<main class="auth-register">
+<main class="auth-register@(isProfessor ? " auth-register-professor" : "")">
     <section class="auth-register-card@(isProfessor ? " auth-register-card-professor" : "")" aria-label="Create an account">
         <h1>Create your account</h1>
         <p class="auth-register-subtitle">Your account will be checked by the clinic before you can log in.</p>
@@ -46,7 +51,7 @@
 
             @if (!isProfessor)
             {
-                <div class="auth-register-field">
+                <div class="auth-register-field auth-register-field--hinted">
                     <label asp-for="StudentIdNumber">Student number</label>
                     <input asp-for="StudentIdNumber" placeholder="YYYY-12345-MN-0" />
                     <span asp-validation-for="StudentIdNumber" class="auth-field-error"></span>
@@ -54,7 +59,7 @@
                 </div>
             }
 
-            <div class="auth-register-field">
+            <div class="auth-register-field auth-register-field--hinted">
                 <label asp-for="Password">Password</label>
                 <input asp-for="Password" autocomplete="new-password" />
                 <span asp-validation-for="Password" class="auth-field-error"></span>
