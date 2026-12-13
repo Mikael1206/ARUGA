@@ -169,6 +169,41 @@ public sealed class CertificateService : ICertificateService
     private static string DisplayValue(string? value) =>
         string.IsNullOrWhiteSpace(value) ? "None" : value.Trim();
 
+    public async Task<IReadOnlyList<AdminCertificateListItemViewModel>> GetAdminCertificatesAsync(
+        string? searchTerm)
+    {
+        IQueryable<AdminCertificateListItemViewModel> query = _db.MedicalCertificates
+            .AsNoTracking()
+            .Select(certificate => new AdminCertificateListItemViewModel
+            {
+                CertificateId = certificate.CertificateId,
+                ReferenceNo = certificate.ReferenceNo,
+                StudentName = certificate.Patient.FirstName
+                    + (certificate.Patient.MiddleName == null || certificate.Patient.MiddleName == ""
+                        ? " "
+                        : " " + certificate.Patient.MiddleName + " ")
+                    + certificate.Patient.LastName,
+                IssuedDate = certificate.IssuedDate,
+                ExcusedFrom = certificate.ExcusedFrom,
+                ExcusedTo = certificate.ExcusedTo
+            });
+
+        var terms = searchTerm?.Split(
+            ' ',
+            StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries) ?? [];
+        foreach (var term in terms)
+        {
+            query = query.Where(certificate =>
+                certificate.ReferenceNo.Contains(term)
+                || certificate.StudentName.Contains(term));
+        }
+
+        return await query
+            .OrderByDescending(certificate => certificate.IssuedDate)
+            .ThenByDescending(certificate => certificate.CertificateId)
+            .ToListAsync();
+    }
+
     public async Task<IReadOnlyList<StudentCertificateListItemViewModel>> GetStudentCertificatesAsync(string userId)
     {
         if (string.IsNullOrWhiteSpace(userId))
