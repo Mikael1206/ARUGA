@@ -8,10 +8,12 @@ namespace PupCms.Web.Services;
 public sealed class CertificateService : ICertificateService
 {
     private readonly ApplicationDbContext _db;
+    private readonly TimeProvider _timeProvider;
 
-    public CertificateService(ApplicationDbContext db)
+    public CertificateService(ApplicationDbContext db, TimeProvider timeProvider)
     {
         _db = db;
+        _timeProvider = timeProvider;
     }
 
     public Task<IssueCertificateViewModel?> GetIssueFormAsync(int visitId)
@@ -41,6 +43,14 @@ public sealed class CertificateService : ICertificateService
             || model.ExcusedTo is not DateTime excusedTo)
         {
             throw new ArgumentException("Both excused dates are required.", nameof(model));
+        }
+
+        var today = _timeProvider.GetLocalNow().Date;
+        if (excusedFrom.Date < today || excusedTo.Date < today)
+        {
+            throw new ArgumentException(
+                "Excused dates cannot be earlier than today.",
+                nameof(model));
         }
 
         if (excusedTo.Date < excusedFrom.Date)
@@ -102,17 +112,22 @@ public sealed class CertificateService : ICertificateService
 
     public Task<CertificatePrintViewModel?> GetForPrintAsync(int certificateId)
     {
-        return _db.MedicalCertificates
+        return GetCertificatePrintModelAsync(certificateId);
+    }
+
+    private async Task<CertificatePrintViewModel?> GetCertificatePrintModelAsync(int certificateId)
+    {
+        var certificate = await _db.MedicalCertificates
             .AsNoTracking()
             .Where(certificate => certificate.CertificateId == certificateId)
-            .Select(certificate => new CertificatePrintViewModel
+            .Select(certificate => new
             {
+                certificate.PatientId,
                 ReferenceNo = certificate.ReferenceNo,
-                PatientName = certificate.Patient.MiddleName == null
-                    || certificate.Patient.MiddleName == ""
-                    ? certificate.Patient.FirstName + " " + certificate.Patient.LastName
-                    : certificate.Patient.FirstName + " " + certificate.Patient.MiddleName + " "
-                        + certificate.Patient.LastName,
+                certificate.Patient.FirstName,
+                certificate.Patient.MiddleName,
+                certificate.Patient.LastName,
+                YearLevel = certificate.Patient.YearLevel,
                 IdNumber = certificate.Patient.IdNumber,
                 College = certificate.Patient.College,
                 Program = certificate.Patient.Program,
@@ -123,7 +138,36 @@ public sealed class CertificateService : ICertificateService
                 IssuingClinician = certificate.IssuedBy.FullName
             })
             .SingleOrDefaultAsync();
+
+        if (certificate is null)
+        {
+            return null;
+        }
+
+        var patientName = string.Join(
+            " ",
+            new[] { certificate.FirstName, certificate.MiddleName, certificate.LastName }
+                .Where(part => !string.IsNullOrWhiteSpace(part)));
+
+        return new CertificatePrintViewModel
+        {
+            PatientId = certificate.PatientId,
+            ReferenceNo = DisplayValue(certificate.ReferenceNo),
+            PatientName = DisplayValue(patientName),
+            YearLevel = certificate.YearLevel,
+            IdNumber = DisplayValue(certificate.IdNumber),
+            College = DisplayValue(certificate.College),
+            Program = DisplayValue(certificate.Program),
+            IssuedDate = certificate.IssuedDate,
+            ExcusedFrom = certificate.ExcusedFrom,
+            ExcusedTo = certificate.ExcusedTo,
+            Remarks = DisplayValue(certificate.Remarks),
+            IssuingClinician = DisplayValue(certificate.IssuingClinician)
+        };
     }
+
+    private static string DisplayValue(string? value) =>
+        string.IsNullOrWhiteSpace(value) ? "None" : value.Trim();
 
     public async Task<IReadOnlyList<StudentCertificateListItemViewModel>> GetStudentCertificatesAsync(string userId)
     {

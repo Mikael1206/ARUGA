@@ -455,6 +455,39 @@ a:hover {
   margin-bottom: 0.5rem;
 }
 
+.admin-certificate-print-area {
+  max-width: 850px;
+  margin: 0 auto;
+}
+
+.certificate-details-list {
+  margin: 0;
+}
+
+.certificate-detail-row {
+  display: grid;
+  grid-template-columns: minmax(0, 29%) minmax(0, 71%);
+  margin-bottom: 0.5rem;
+}
+
+.certificate-detail-row dt,
+.certificate-detail-row dd {
+  min-width: 0;
+  margin: 0;
+}
+
+.certificate-divider {
+  border-color: #d7e4e2;
+  opacity: 1;
+}
+
+@media (max-width: 575.98px) {
+  .certificate-detail-row {
+    grid-template-columns: 1fr;
+    margin-bottom: 0.75rem;
+  }
+}
+
 @page {
   size: A4;
   margin: 12mm;
@@ -502,5 +535,44 @@ a:hover {
     font-family: Arial, Helvetica, sans-serif !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
+  }
+
+  .admin-certificate-print-area {
+    max-width: 176mm !important;
+    min-height: 251mm !important;
+    margin: 11mm auto !important;
+  }
+
+  .admin-certificate-print-area .card-body {
+    padding: 30pt !important;
+  }
+
+  .admin-certificate-print-area h1 {
+    font-size: 20pt !important;
+    line-height: 1.2 !important;
+  }
+
+  .admin-certificate-print-area .certificate-subtitle {
+    font-size: 10pt !important;
+    line-height: 1.2 !important;
+  }
+
+  .admin-certificate-print-area .certificate-divider {
+    margin: 10pt 0 15pt !important;
+  }
+
+  .admin-certificate-print-area .certificate-detail-row {
+    grid-template-columns: minmax(0, 29%) minmax(0, 71%);
+    margin-bottom: 2pt;
+    min-height: 16pt;
+    line-height: 11pt;
+  }
+
+  .admin-certificate-print-area .certificate-detail-row dt {
+    font-size: 9pt !important;
+  }
+
+  .admin-certificate-print-area .certificate-detail-row dd {
+    font-size: 9pt !important;
   }
 }

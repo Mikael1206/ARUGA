@@ -220,7 +220,7 @@ public sealed class StudentPortalServiceTests
             FirstStudentCertificateId = firstStudentCertificateId;
             SecondStudentCertificateId = secondStudentCertificateId;
             FollowUpService = new FollowUpService(db);
-            CertificateService = new CertificateService(db);
+            CertificateService = new CertificateService(db, TimeProvider.System);
         }
 
         public int FirstStudentEarlierFollowUpId { get; }

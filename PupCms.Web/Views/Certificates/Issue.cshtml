@@ -1,7 +1,9 @@
 @model PupCms.Web.ViewModels.IssueCertificateViewModel
+@inject TimeProvider TimeProvider
 
 @{
     ViewData["Title"] = "Issue medical certificate";
+    var today = TimeProvider.GetLocalNow().ToString("yyyy-MM-dd");
 }
 
 <h1 class="h3 mb-3">Issue medical certificate</h1>
@@ -23,12 +25,12 @@
     <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
     <div class="mb-3">
         <label asp-for="ExcusedFrom" class="form-label">Excused from</label>
-        <input asp-for="ExcusedFrom" type="date" class="form-control" />
+        <input asp-for="ExcusedFrom" type="date" min="@today" class="form-control" />
         <span asp-validation-for="ExcusedFrom" class="text-danger"></span>
     </div>
     <div class="mb-3">
         <label asp-for="ExcusedTo" class="form-label">Excused to</label>
-        <input asp-for="ExcusedTo" type="date" class="form-control" />
+        <input asp-for="ExcusedTo" type="date" min="@today" class="form-control" />
         <span asp-validation-for="ExcusedTo" class="text-danger"></span>
     </div>
     <div class="mb-3">

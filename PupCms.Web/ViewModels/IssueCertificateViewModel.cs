@@ -23,6 +23,24 @@ public sealed class IssueCertificateViewModel : IValidatableObject
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
+        var timeProvider = validationContext.GetService(typeof(TimeProvider)) as TimeProvider
+            ?? TimeProvider.System;
+        var today = timeProvider.GetLocalNow().Date;
+
+        if (ExcusedFrom.HasValue && ExcusedFrom.Value.Date < today)
+        {
+            yield return new ValidationResult(
+                "Excused dates cannot be earlier than today.",
+                [nameof(ExcusedFrom)]);
+        }
+
+        if (ExcusedTo.HasValue && ExcusedTo.Value.Date < today)
+        {
+            yield return new ValidationResult(
+                "Excused dates cannot be earlier than today.",
+                [nameof(ExcusedTo)]);
+        }
+
         if (ExcusedFrom.HasValue
             && ExcusedTo.HasValue
             && ExcusedTo.Value.Date < ExcusedFrom.Value.Date)
