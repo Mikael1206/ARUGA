@@ -14,6 +14,10 @@ public sealed record VisitFieldError(string Field, string Message);
 
 public interface IVisitService
 {
+    Task<PatientVisitDirectoryViewModel> GetPatientVisitDirectoryAsync(
+        string? searchTerm,
+        string? college,
+        int? yearLevel);
     Task<VisitListViewModel?> GetVisitsByPatientAsync(int patientId);
     Task<VisitDetailsViewModel?> GetVisitByIdAsync(int id);
     Task<VisitEditViewModel?> GetVisitForEditAsync(int id);
