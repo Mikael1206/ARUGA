@@ -43,13 +43,13 @@ public sealed class AuditService : IAuditService
 
         if (from.HasValue)
         {
-            var fromDate = from.Value.Date;
+            var fromDate = DateTime.SpecifyKind(from.Value.Date, DateTimeKind.Local).ToUniversalTime();
             query = query.Where(audit => audit.Timestamp >= fromDate);
         }
 
         if (to.HasValue)
         {
-            var toExclusive = to.Value.Date.AddDays(1);
+            var toExclusive = DateTime.SpecifyKind(to.Value.Date.AddDays(1), DateTimeKind.Local).ToUniversalTime();
             query = query.Where(audit => audit.Timestamp < toExclusive);
         }
 

@@ -102,17 +102,37 @@ public sealed class AdminController : Controller
     }
 
     [HttpGet]
-    public async Task<IActionResult> AuditLog(string? userId, DateTime? from, DateTime? to)
+    public async Task<IActionResult> AuditLog(string? userId, string? from, string? to)
     {
+        var fromIsValid = DateRangeInputParser.TryParse(from, out var parsedFrom);
+        var toIsValid = DateRangeInputParser.TryParse(to, out var parsedTo);
+        if (!fromIsValid) ModelState.AddModelError(nameof(AuditLogListViewModel.From), "Enter the From date as MM/DD/YYYY.");
+        if (!toIsValid) ModelState.AddModelError(nameof(AuditLogListViewModel.To), "Enter the To date as MM/DD/YYYY.");
+
         var model = new AuditLogListViewModel
         {
             UserId = userId,
-            From = from,
-            To = to,
+            From = parsedFrom,
+            To = parsedTo,
             Users = await _auditService.GetUsersAsync(),
-            Items = await _auditService.GetAsync(userId, from, to)
         };
 
+        if (ModelState.IsValid)
+        {
+            foreach (var result in model.Validate(new System.ComponentModel.DataAnnotations.ValidationContext(model)))
+            {
+                foreach (var memberName in result.MemberNames)
+                {
+                    ModelState.AddModelError(memberName, result.ErrorMessage ?? "Invalid date range.");
+                }
+            }
+        }
+
+        model.From = model.From?.Date;
+        model.To = model.To?.Date;
+        model.Items = ModelState.IsValid
+            ? await _auditService.GetAsync(userId, model.From, model.To)
+            : [];
         return View(model);
     }
 

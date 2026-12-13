@@ -1,19 +1,35 @@
 using System.ComponentModel.DataAnnotations;
+using System.Globalization;
 
 namespace PupCms.Web.ViewModels;
 
 public sealed class ReportFilterViewModel : IValidatableObject
 {
-    [Required]
     [DataType(DataType.Date)]
+    [DisplayFormat(DataFormatString = "{0:MM/dd/yyyy}", ApplyFormatInEditMode = true)]
     public DateTime? From { get; set; }
 
-    [Required]
     [DataType(DataType.Date)]
+    [DisplayFormat(DataFormatString = "{0:MM/dd/yyyy}", ApplyFormatInEditMode = true)]
     public DateTime? To { get; set; }
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
+        var today = DateTime.Today;
+        if (From.HasValue && From.Value.Date > today)
+        {
+            yield return new ValidationResult(
+                "The From date cannot be in the future.",
+                [nameof(From)]);
+        }
+
+        if (To.HasValue && To.Value.Date > today)
+        {
+            yield return new ValidationResult(
+                "The To date cannot be in the future.",
+                [nameof(To)]);
+        }
+
         if (From.HasValue && To.HasValue && From.Value.Date > To.Value.Date)
         {
             yield return new ValidationResult(
@@ -22,20 +38,20 @@ public sealed class ReportFilterViewModel : IValidatableObject
         }
     }
 
-    public void ApplyDefaultRange()
+    public DateTime StartDate => DateTime.SpecifyKind((From ?? DateTime.MinValue).Date, DateTimeKind.Unspecified);
+    public DateTime EndDateExclusive => DateTime.SpecifyKind((To ?? DateTime.Today).Date.AddDays(1), DateTimeKind.Unspecified);
+    public string PeriodLabel
     {
-        if (!From.HasValue)
+        get
         {
-            From = DateTime.Today.AddDays(-29);
-        }
-        if (!To.HasValue)
-        {
-            To = DateTime.Today;
+            var from = From?.ToString("MMMM d, yyyy", CultureInfo.InvariantCulture);
+            var to = To?.ToString("MMMM d, yyyy", CultureInfo.InvariantCulture);
+            if (from is null && to is null) return $"All dates through {DateTime.Today.ToString("MMMM d, yyyy", CultureInfo.InvariantCulture)}";
+            if (from is null) return $"Through {to}";
+            if (to is null) return $"From {from}";
+            return $"{from} - {to}";
         }
     }
-
-    public DateTime StartDate => (From ?? DateTime.Today.AddDays(-29)).Date;
-    public DateTime EndDateExclusive => (To ?? DateTime.Today).Date.AddDays(1);
 }
 
 public sealed class FollowUpStatusCountViewModel
