@@ -114,10 +114,9 @@
 .auth-login-panel {
   position: absolute;
   left: 0;
-  top: 0;
+  top: -4px;
   width: 1022px;
-  height: 100%;
-  min-height: 1024px;
+  height: 1032px;
   object-fit: cover;
 }
 
@@ -136,8 +135,8 @@
 }
 
 .auth-login-brand img {
-  width: 395px;
-  height: 306px;
+  width: 395.46px;
+  height: 306.24px;
   object-fit: contain;
 }
 
@@ -148,8 +147,8 @@
   top: 634px;
   width: 399px;
   font-family: "Albert Sans", Arial, sans-serif;
-  font-size: 105px;
-  font-weight: 800;
+  font-size: 105.516px;
+  font-weight: 900;
   line-height: normal;
   color: #fff;
 }
@@ -161,16 +160,16 @@
   top: calc(50% - 289px);
   width: 506px;
   min-height: 629px;
-  padding: 29px 24px 24px;
+  padding: 29px 25px 24px 24px;
   border-radius: var(--auth-radius-card);
   background: var(--auth-card);
   box-shadow: var(--auth-shadow);
 }
 
 .auth-login-card h1 {
-  font-size: 38px;
+  font-size: 38.333px;
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 46px;
 }
 
 .auth-login-subtitle {
@@ -178,21 +177,26 @@
   color: var(--auth-muted);
   font-size: 16px;
   font-weight: 500;
+  line-height: 19px;
 }
 
 .auth-login-form {
-  margin-top: 70px;
+  margin-top: 55px;
 }
 
 .auth-login-field {
-  margin-bottom: 28px;
+  margin-bottom: 37px;
 }
 
 .auth-login-field label,
 .auth-register-field label {
   display: block;
-  margin-bottom: 4px;
   font-size: 16px;
+  line-height: 19px;
+}
+
+.auth-login-field label {
+  margin-bottom: 0;
   font-weight: 600;
 }
 
@@ -210,6 +214,12 @@
   outline: none;
 }
 
+.auth-login-field input::placeholder,
+.auth-register-field input::placeholder {
+  color: var(--auth-field-muted);
+  opacity: 1;
+}
+
 .auth-login-field input:focus,
 .auth-register-field input:focus,
 .auth-login-button:focus,
@@ -224,18 +234,16 @@
   border-color: var(--auth-error);
 }
 
-.auth-password-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
 .auth-show-password {
+  display: block;
+  margin-top: 1px;
   border: 0;
   padding: 0;
   background: transparent;
-  font-size: 14px;
+  font-family: inherit;
+  font-size: 16px;
   font-weight: 500;
+  line-height: 19px;
   color: var(--auth-ink);
   cursor: pointer;
 }
@@ -243,13 +251,13 @@
 .auth-login-options {
   display: flex;
   align-items: center;
-  margin: 1px 0 24px;
+  margin: 64px 0 13px;
 }
 
 .auth-login-options label {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   font-size: 16px;
   font-weight: 400;
 }
@@ -284,7 +292,7 @@
 
 .auth-login-register {
   display: block;
-  margin-top: 25px;
+  margin-top: 13px;
   text-align: center;
   font-size: 16px;
   font-weight: 400;
@@ -308,17 +316,25 @@
 }
 
 .auth-validation-summary {
-  margin: 8px 0;
+  margin: 0;
 }
 
 .auth-validation-summary ul {
-  margin: 4px 0 0;
+  margin: 4px 0 12px;
   padding-left: 18px;
+}
+
+.auth-validation-summary ul:empty {
+  display: none;
 }
 
 .auth-field-error {
   display: block;
   margin-top: 3px;
+}
+
+.auth-field-error:empty {
+  display: none;
 }
 
 .auth-register {

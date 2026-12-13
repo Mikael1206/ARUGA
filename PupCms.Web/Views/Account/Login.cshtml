@@ -39,12 +39,10 @@
             </div>
 
             <div class="auth-login-field">
-                <div class="auth-password-row">
-                    <label asp-for="Password">Password</label>
-                    <button type="button" class="auth-show-password" id="auth-show-password" aria-controls="Password" aria-pressed="false">Show Password</button>
-                </div>
+                <label asp-for="Password">Password</label>
                 <input asp-for="Password" autocomplete="current-password" />
                 <span asp-validation-for="Password" class="auth-field-error"></span>
+                <button type="button" class="auth-show-password" id="auth-show-password" aria-controls="Password" aria-pressed="false">Show Password</button>
             </div>
 
             <div class="auth-login-options">
