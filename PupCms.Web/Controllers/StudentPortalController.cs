@@ -96,7 +96,7 @@ public sealed class StudentPortalController : Controller
         var result = await _shareService.ShareAsync(model.CertificateId, model.ProfessorId, userId);
         TempData[result.Succeeded ? "SuccessMessage" : "ErrorMessage"] =
             result.Succeeded ? "Certificate shared successfully." : result.ErrorMessage;
-        return RedirectToAction(nameof(Certificates));
+        return RedirectToAction(nameof(Share), new { id = model.CertificateId });
     }
 
     [HttpPost]
@@ -118,6 +118,8 @@ public sealed class StudentPortalController : Controller
         var result = await _shareService.RevokeAsync(model.ShareId, userId);
         TempData[result.Succeeded ? "SuccessMessage" : "ErrorMessage"] =
             result.Succeeded ? "Certificate share revoked." : result.ErrorMessage;
-        return RedirectToAction(nameof(Certificates));
+        return result.CertificateId is int certificateId
+            ? RedirectToAction(nameof(Share), new { id = certificateId })
+            : RedirectToAction(nameof(Certificates));
     }
 }

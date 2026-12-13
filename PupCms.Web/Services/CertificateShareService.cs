@@ -8,6 +8,8 @@ namespace PupCms.Web.Services;
 
 public sealed class CertificateShareService : ICertificateShareService
 {
+    private static DateTime GetToday() => DateTime.Today;
+
     private readonly ApplicationDbContext _db;
     private readonly IAuditService _auditService;
 
@@ -25,7 +27,7 @@ public sealed class CertificateShareService : ICertificateShareService
             return Array.Empty<StudentCertificateListItemViewModel>();
         }
 
-        return await _db.MedicalCertificates
+        var certificates = await _db.MedicalCertificates
             .AsNoTracking()
             .Where(certificate => certificate.Patient.UserId == studentUserId)
             .OrderByDescending(certificate => certificate.IssuedDate)
@@ -36,16 +38,23 @@ public sealed class CertificateShareService : ICertificateShareService
                 IssuedDate = certificate.IssuedDate,
                 ExcusedFrom = certificate.ExcusedFrom,
                 ExcusedTo = certificate.ExcusedTo,
-                ActiveShareId = certificate.Shares
-                    .Where(share => share.RevokedAt == null)
-                    .Select(share => (int?)share.ShareId)
-                    .SingleOrDefault(),
-                ShareStatus = certificate.Shares
-                    .Where(share => share.RevokedAt == null)
-                    .Select(share => "Shared with " + share.Professor.FullName)
-                    .SingleOrDefault() ?? "Not shared"
+                ShareStatus = "Not shared"
             })
             .ToListAsync();
+
+        foreach (var certificate in certificates)
+        {
+            var professorNames = await _db.CertificateShares
+                .AsNoTracking()
+                .Where(share => share.CertificateId == certificate.CertificateId && share.RevokedAt == null)
+                .Select(share => share.Professor.FullName)
+                .ToListAsync();
+            certificate.ShareStatus = professorNames.Count == 0
+                ? "Not shared"
+                : "Shared with " + string.Join(", ", professorNames);
+        }
+
+        return certificates;
     }
 
     public async Task<IReadOnlyList<ApprovedProfessorViewModel>> GetApprovedProfessorsAsync()
@@ -89,12 +98,35 @@ public sealed class CertificateShareService : ICertificateShareService
             .AsNoTracking()
             .Where(candidate => candidate.CertificateId == certificateId
                 && candidate.Patient.UserId == studentUserId)
-            .Select(candidate => new { candidate.CertificateId, candidate.ReferenceNo })
+            .Select(candidate => new
+            {
+                candidate.CertificateId,
+                candidate.ReferenceNo,
+                candidate.ExcusedTo
+            })
             .SingleOrDefaultAsync();
         if (certificate is null)
         {
             return null;
         }
+
+        var activeShares = await _db.CertificateShares
+            .AsNoTracking()
+            .Where(share => share.CertificateId == certificateId && share.RevokedAt == null)
+            .OrderBy(share => share.Professor.FullName)
+            .Select(share => new SharedProfessorViewModel
+            {
+                ShareId = share.ShareId,
+                FullName = share.Professor.FullName,
+                SharedAt = share.SharedAt
+            })
+            .ToListAsync();
+
+        var activeProfessorIds = await _db.CertificateShares
+            .AsNoTracking()
+            .Where(share => share.CertificateId == certificateId && share.RevokedAt == null)
+            .Select(share => share.ProfessorId)
+            .ToListAsync();
 
         var professorRoleId = await _db.Roles
             .AsNoTracking()
@@ -112,8 +144,7 @@ public sealed class CertificateShareService : ICertificateShareService
         if (!string.IsNullOrWhiteSpace(normalizedSearch))
         {
             professorQuery = professorQuery.Where(user =>
-                user.FullName.Contains(normalizedSearch)
-                || (user.Email != null && user.Email.Contains(normalizedSearch)));
+                user.FullName.Contains(normalizedSearch));
         }
 
         return new ShareCertificateViewModel
@@ -121,7 +152,10 @@ public sealed class CertificateShareService : ICertificateShareService
             CertificateId = certificate.CertificateId,
             ReferenceNo = certificate.ReferenceNo,
             Search = search,
+            IsExpired = certificate.ExcusedTo.Date < GetToday(),
+            SharedProfessors = activeShares,
             Professors = await professorQuery
+                .Where(user => !activeProfessorIds.Contains(user.Id))
                 .OrderBy(user => user.FullName)
                 .Select(user => new ApprovedProfessorViewModel
                 {
@@ -139,7 +173,6 @@ public sealed class CertificateShareService : ICertificateShareService
         string studentUserId)
     {
         var certificate = await _db.MedicalCertificates
-            .Include(candidate => candidate.Shares)
             .SingleOrDefaultAsync(candidate => candidate.CertificateId == certificateId);
 
         if (certificate is null || certificate.PatientId == 0)
@@ -156,9 +189,9 @@ public sealed class CertificateShareService : ICertificateShareService
             return new(false, "You can only share certificates issued to your own patient record.");
         }
 
-        if (certificate.Shares.Any(share => share.RevokedAt == null))
+        if (certificate.ExcusedTo.Date < GetToday())
         {
-            return new(false, "This certificate is already shared with a professor.");
+            return new(false, "This certificate is past its excused date and can no longer be shared.");
         }
 
         var professorRoleId = await _db.Roles
@@ -181,6 +214,17 @@ public sealed class CertificateShareService : ICertificateShareService
             return new(false, "Choose an approved professor.");
         }
 
+        await using var transaction = await _db.Database.BeginTransactionAsync();
+        var duplicate = await _db.CertificateShares.AnyAsync(share =>
+            share.CertificateId == certificateId
+            && share.ProfessorId == professorId
+            && share.RevokedAt == null);
+        if (duplicate)
+        {
+            await transaction.RollbackAsync();
+            return new(false, "This certificate is already actively shared with that professor.");
+        }
+
         _db.CertificateShares.Add(new CertificateShare
         {
             CertificateId = certificateId,
@@ -189,6 +233,7 @@ public sealed class CertificateShareService : ICertificateShareService
         });
         await _db.SaveChangesAsync();
         await _auditService.LogAsync(studentUserId, "Shared", "MedicalCertificate", certificateId.ToString());
+        await transaction.CommitAsync();
         return new(true, null);
     }
 
@@ -209,7 +254,7 @@ public sealed class CertificateShareService : ICertificateShareService
         share.RevokedAt = DateTime.UtcNow;
         await _db.SaveChangesAsync();
         await _auditService.LogAsync(studentUserId, "Revoked", "MedicalCertificate", share.CertificateId.ToString());
-        return new(true, null);
+        return new(true, null, share.CertificateId);
     }
 
     public async Task<IReadOnlyList<ProfessorCertificateListItemViewModel>> GetProfessorCertificatesAsync(

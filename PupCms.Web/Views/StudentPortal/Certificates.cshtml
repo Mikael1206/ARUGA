@@ -53,19 +53,8 @@
                             <td class="text-nowrap">@certificate.ExcusedTo.ToString("MMM d, yyyy")</td>
                             <td>@certificate.ShareStatus</td>
                             <td class="text-nowrap">
-                                @if (certificate.ActiveShareId is null)
-                                {
-                                    <a asp-action="Share" asp-route-id="@certificate.CertificateId"
-                                       class="btn btn-primary btn-sm">Share</a>
-                                }
-                                else
-                                {
-                                    <form asp-action="Revoke" method="post">
-                                        @Html.AntiForgeryToken()
-                                        <input type="hidden" name="ShareId" value="@certificate.ActiveShareId" />
-                                        <button type="submit" class="btn btn-outline-danger btn-sm">Revoke share</button>
-                                    </form>
-                                }
+                                <a asp-action="Share" asp-route-id="@certificate.CertificateId"
+                                   class="btn btn-primary btn-sm">Manage shares</a>
                             </td>
                         </tr>
                     }

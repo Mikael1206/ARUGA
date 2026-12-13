@@ -104,7 +104,7 @@ public sealed class CertificateShareServiceTests
         var options = await service.GetShareOptionsAsync(
             fixture.Certificate1.CertificateId,
             fixture.Student1.Id,
-            "professor-2@pupcms.demo");
+            "Professor Beta");
         Assert.NotNull(options);
         var professor = Assert.Single(options.Professors);
         Assert.Equal(fixture.Professor2.Id, professor.ProfessorId);
@@ -114,6 +114,125 @@ public sealed class CertificateShareServiceTests
             fixture.Certificate2.CertificateId,
             fixture.Student1.Id,
             null));
+    }
+
+    [Fact]
+    public async Task CanShareTwoProfessorsDuplicateIsRefusedAndOneRevocationKeepsOtherActive()
+    {
+        await using var db = await CreateDbAsync();
+        var fixture = await SeedAsync(db);
+        var service = new CertificateShareService(db, new AuditService(db));
+
+        Assert.True((await service.ShareAsync(
+            fixture.Certificate1.CertificateId,
+            fixture.Professor1.Id,
+            fixture.Student1.Id)).Succeeded);
+        Assert.True((await service.ShareAsync(
+            fixture.Certificate1.CertificateId,
+            fixture.Professor2.Id,
+            fixture.Student1.Id)).Succeeded);
+
+        var duplicate = await service.ShareAsync(
+            fixture.Certificate1.CertificateId,
+            fixture.Professor1.Id,
+            fixture.Student1.Id);
+        Assert.False(duplicate.Succeeded);
+        Assert.Equal(2, await db.CertificateShares.CountAsync(
+            share => share.CertificateId == fixture.Certificate1.CertificateId
+                && share.RevokedAt == null));
+
+        var firstShare = await db.CertificateShares
+            .SingleAsync(share => share.CertificateId == fixture.Certificate1.CertificateId
+                && share.ProfessorId == fixture.Professor1.Id);
+        Assert.True((await service.RevokeAsync(firstShare.ShareId, fixture.Student1.Id)).Succeeded);
+
+        Assert.Single(await db.CertificateShares.Where(
+            share => share.CertificateId == fixture.Certificate1.CertificateId
+                && share.RevokedAt == null).ToListAsync());
+    }
+
+    [Fact]
+    public async Task RevokedProfessorCanBeSharedWithAgainAsNewRow()
+    {
+        await using var db = await CreateDbAsync();
+        var fixture = await SeedAsync(db);
+        var service = new CertificateShareService(db, new AuditService(db));
+
+        Assert.True((await service.ShareAsync(
+            fixture.Certificate1.CertificateId,
+            fixture.Professor1.Id,
+            fixture.Student1.Id)).Succeeded);
+        var original = await db.CertificateShares
+            .SingleAsync(share => share.CertificateId == fixture.Certificate1.CertificateId
+                && share.ProfessorId == fixture.Professor1.Id);
+
+        Assert.True((await service.RevokeAsync(original.ShareId, fixture.Student1.Id)).Succeeded);
+        Assert.True((await service.ShareAsync(
+            fixture.Certificate1.CertificateId,
+            fixture.Professor1.Id,
+            fixture.Student1.Id)).Succeeded);
+
+        Assert.Equal(2, await db.CertificateShares.CountAsync(
+            share => share.CertificateId == fixture.Certificate1.CertificateId
+                && share.ProfessorId == fixture.Professor1.Id));
+        Assert.Equal(1, await db.CertificateShares.CountAsync(
+            share => share.CertificateId == fixture.Certificate1.CertificateId
+                && share.ProfessorId == fixture.Professor1.Id
+                && share.RevokedAt == null));
+    }
+
+    [Fact]
+    public async Task ExpiredCertificateCannotBeSharedButTodayIsStillValid()
+    {
+        await using var db = await CreateDbAsync();
+        var fixture = await SeedAsync(db);
+        var service = new CertificateShareService(db, new AuditService(db));
+
+        fixture.Certificate1.ExcusedTo = DateTime.Today;
+        await db.SaveChangesAsync();
+        Assert.True((await service.ShareAsync(
+            fixture.Certificate1.CertificateId,
+            fixture.Professor1.Id,
+            fixture.Student1.Id)).Succeeded);
+
+        fixture.Certificate2.ExcusedTo = DateTime.Today.AddDays(-1);
+        await db.SaveChangesAsync();
+        var expired = await service.ShareAsync(
+            fixture.Certificate2.CertificateId,
+            fixture.Professor2.Id,
+            fixture.Student2.Id);
+        Assert.False(expired.Succeeded);
+        Assert.Empty(await db.CertificateShares.Where(
+            share => share.CertificateId == fixture.Certificate2.CertificateId).ToListAsync());
+    }
+
+    [Fact]
+    public async Task ShareOptionsExcludeActiveProfessorsAndFilterByName()
+    {
+        await using var db = await CreateDbAsync();
+        var fixture = await SeedAsync(db);
+        var service = new CertificateShareService(db, new AuditService(db));
+
+        await service.ShareAsync(
+            fixture.Certificate1.CertificateId,
+            fixture.Professor1.Id,
+            fixture.Student1.Id);
+
+        var options = await service.GetShareOptionsAsync(
+            fixture.Certificate1.CertificateId,
+            fixture.Student1.Id,
+            "Beta");
+        Assert.NotNull(options);
+        var beta = Assert.Single(options.Professors);
+        Assert.Equal(fixture.Professor2.Id, beta.ProfessorId);
+
+        var excluded = await service.GetShareOptionsAsync(
+            fixture.Certificate1.CertificateId,
+            fixture.Student1.Id,
+            "Alpha");
+        Assert.NotNull(excluded);
+        Assert.Empty(excluded.Professors);
+        Assert.Single(excluded.SharedProfessors);
     }
 
     [Fact]
