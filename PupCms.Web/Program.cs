@@ -43,6 +43,7 @@ builder.Services.AddScoped<IFollowUpService, FollowUpService>();
 builder.Services.AddScoped<IDashboardService, DashboardService>();
 builder.Services.AddHostedService<FollowUpStatusBackgroundService>();
 builder.Services.AddScoped<IMedicineService, MedicineService>();
+builder.Services.AddScoped<IReportService, ReportService>();
 
 var dbProvider = builder.Configuration["DatabaseProvider"];
 if (string.Equals(dbProvider, "Sqlite", StringComparison.OrdinalIgnoreCase)

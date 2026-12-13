@@ -405,3 +405,37 @@ a:hover {
     padding: 0;
   }
 }
+
+@media print {
+  .clinic-header,
+  .clinic-sidebar,
+  .footer,
+  .report-filter-form,
+  .report-actions,
+  .btn,
+  button {
+    display: none !important;
+  }
+
+  .report-print-header {
+    display: block !important;
+  }
+
+  .report-page {
+    width: 100%;
+  }
+
+  .report-page h1,
+  .report-page h2 {
+    color: #000;
+  }
+
+  .table {
+    border-collapse: collapse;
+  }
+
+  .table th,
+  .table td {
+    border: 1px solid #999 !important;
+  }
+}

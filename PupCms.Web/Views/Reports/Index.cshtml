@@ -1,0 +1,74 @@
+@model PupCms.Web.ViewModels.ReportFilterViewModel
+
+@{
+    ViewData["Title"] = "Reports";
+}
+
+<section class="report-page">
+    <header class="report-print-header d-none">
+        <h1>PUP CMS Reports</h1>
+        <p>Report period: @Model.StartDate.ToString("MMMM d, yyyy") - @((Model.To ?? Model.StartDate).ToString("MMMM d, yyyy"))</p>
+        <p>Printed: @DateTime.Now.ToString("MMMM d, yyyy h:mm tt")</p>
+    </header>
+
+    <h1>Reports</h1>
+
+    <form asp-action="Index" method="get" class="report-filter-form row g-3 mb-4">
+        <div class="col-sm-6 col-md-3">
+            <label asp-for="From" class="form-label">From</label>
+            <input asp-for="From" type="date" class="form-control" />
+            <span asp-validation-for="From" class="text-danger"></span>
+        </div>
+        <div class="col-sm-6 col-md-3">
+            <label asp-for="To" class="form-label">To</label>
+            <input asp-for="To" type="date" class="form-control" />
+            <span asp-validation-for="To" class="text-danger"></span>
+        </div>
+        <div class="col-12">
+            <button type="submit" class="btn btn-primary">Update date range</button>
+        </div>
+    </form>
+
+    <div class="row g-3">
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h5">Follow-up completion rate</h2>
+                    <a asp-action="CompletionRate" asp-route-from="@Model.From?.ToString("yyyy-MM-dd")"
+                       asp-route-to="@Model.To?.ToString("yyyy-MM-dd")"
+                       class="btn btn-outline-primary">View report</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h5">Missed follow-ups</h2>
+                    <a asp-action="MissedFollowUps" asp-route-from="@Model.From?.ToString("yyyy-MM-dd")"
+                       asp-route-to="@Model.To?.ToString("yyyy-MM-dd")"
+                       class="btn btn-outline-primary">View report</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h5">Visits per college</h2>
+                    <a asp-action="VisitsPerCollege" asp-route-from="@Model.From?.ToString("yyyy-MM-dd")"
+                       asp-route-to="@Model.To?.ToString("yyyy-MM-dd")"
+                       class="btn btn-outline-primary">View report</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h5">Top complaints</h2>
+                    <a asp-action="TopComplaints" asp-route-from="@Model.From?.ToString("yyyy-MM-dd")"
+                       asp-route-to="@Model.To?.ToString("yyyy-MM-dd")"
+                       class="btn btn-outline-primary">View report</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
