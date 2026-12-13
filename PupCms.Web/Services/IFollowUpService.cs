@@ -3,7 +3,10 @@ using PupCms.Web.Models.Enums;
 
 namespace PupCms.Web.Services;
 
-public sealed record FollowUpOperationResult(bool Succeeded, string? ErrorMessage = null);
+public sealed record FollowUpOperationResult(
+    bool Succeeded,
+    string? ErrorMessage = null,
+    int? FollowUpId = null);
 
 public interface IFollowUpService
 {

@@ -188,6 +188,7 @@ public sealed class CertificateShareService : ICertificateShareService
             SharedAt = DateTime.UtcNow
         });
         await _db.SaveChangesAsync();
+        await _auditService.LogAsync(studentUserId, "Shared", "MedicalCertificate", certificateId.ToString());
         return new(true, null);
     }
 
@@ -207,6 +208,7 @@ public sealed class CertificateShareService : ICertificateShareService
 
         share.RevokedAt = DateTime.UtcNow;
         await _db.SaveChangesAsync();
+        await _auditService.LogAsync(studentUserId, "Revoked", "MedicalCertificate", share.CertificateId.ToString());
         return new(true, null);
     }
 

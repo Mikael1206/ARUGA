@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -12,10 +13,12 @@ public sealed class PatientsController : Controller
 {
     private const string DuplicateIdNumberMessage = "This ID number is already registered.";
     private readonly IPatientService _patientService;
+    private readonly IAuditService _auditService;
 
-    public PatientsController(IPatientService patientService)
+    public PatientsController(IPatientService patientService, IAuditService auditService)
     {
         _patientService = patientService;
+        _auditService = auditService;
     }
 
     [HttpGet]
@@ -65,6 +68,8 @@ public sealed class PatientsController : Controller
         }
 
         TempData["SuccessMessage"] = "Patient added successfully.";
+        await LogEntityAsync("Created", "Patient", result.PatientId?.ToString());
+
         return result.PatientId is int patientId
             ? RedirectToAction(nameof(Details), new { id = patientId })
             : RedirectToAction(nameof(Index));
@@ -143,6 +148,8 @@ public sealed class PatientsController : Controller
         }
 
         TempData["SuccessMessage"] = "Patient updated successfully.";
+        await LogEntityAsync("Updated", "Patient", model.PatientId.ToString());
+
         return RedirectToAction(nameof(Index));
     }
 
@@ -204,6 +211,7 @@ public sealed class PatientsController : Controller
         }
 
         TempData["SuccessMessage"] = "Patient deleted successfully.";
+        await LogEntityAsync("Deleted", "Patient", model.PatientId.ToString());
         return RedirectToAction(nameof(Index));
     }
 
@@ -231,5 +239,14 @@ public sealed class PatientsController : Controller
     {
         return string.Join(' ', new[] { patient.FirstName, patient.MiddleName, patient.LastName }
             .Where(name => !string.IsNullOrWhiteSpace(name)));
+    }
+
+    private async Task LogEntityAsync(string action, string entityName, string? entityId)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (!string.IsNullOrWhiteSpace(userId) && !string.IsNullOrWhiteSpace(entityId))
+        {
+            await _auditService.LogAsync(userId, action, entityName, entityId);
+        }
     }
 }

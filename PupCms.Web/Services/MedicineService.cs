@@ -312,7 +312,7 @@ public sealed class MedicineService : IMedicineService
         _db.Medicines.Add(medicine);
         await _db.SaveChangesAsync();
 
-        return new MedicineOperationResult(true, MedicineName: medicine.Name);
+        return new MedicineOperationResult(true, MedicineName: medicine.Name, MedicineId: medicine.MedicineId);
     }
 
     public async Task<MedicineOperationResult> UpdateAsync(MedicineFormViewModel model)
@@ -331,7 +331,7 @@ public sealed class MedicineService : IMedicineService
 
         ApplyForm(medicine, model);
         await _db.SaveChangesAsync();
-        return new MedicineOperationResult(true, MedicineName: medicine.Name);
+        return new MedicineOperationResult(true, MedicineName: medicine.Name, MedicineId: medicine.MedicineId);
     }
 
     public async Task<MedicineOperationResult> DeleteAsync(int medicineId)
@@ -352,7 +352,7 @@ public sealed class MedicineService : IMedicineService
 
         _db.Medicines.Remove(medicine);
         await _db.SaveChangesAsync();
-        return new MedicineOperationResult(true, MedicineName: medicine.Name);
+        return new MedicineOperationResult(true, MedicineName: medicine.Name, MedicineId: medicine.MedicineId);
     }
 
     private static MedicineListItemViewModel ToListItem(Medicine medicine, DateTime today)

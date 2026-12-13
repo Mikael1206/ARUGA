@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using PupCms.Web.Models;
 using PupCms.Web.Services;
+using PupCms.Web.ViewModels;
 
 namespace PupCms.Web.Controllers;
 
@@ -9,10 +10,12 @@ namespace PupCms.Web.Controllers;
 public sealed class AdminController : Controller
 {
     private readonly IAccountService _accountService;
+    private readonly IAuditService _auditService;
 
-    public AdminController(IAccountService accountService)
+    public AdminController(IAccountService accountService, IAuditService auditService)
     {
         _accountService = accountService;
+        _auditService = auditService;
     }
 
     [HttpGet]
@@ -30,6 +33,16 @@ public sealed class AdminController : Controller
         TempData["AccountMessage"] = result.Succeeded
             ? "The account was approved."
             : string.Join(" ", result.Errors);
+
+        if (result.Succeeded)
+        {
+            var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+            if (!string.IsNullOrWhiteSpace(userId))
+            {
+                await _auditService.LogAsync(userId, "Approved", "ApplicationUser", id);
+            }
+        }
+
         return RedirectToAction(nameof(Accounts));
     }
 
@@ -41,6 +54,31 @@ public sealed class AdminController : Controller
         TempData["AccountMessage"] = result.Succeeded
             ? "The account was rejected."
             : string.Join(" ", result.Errors);
+
+        if (result.Succeeded)
+        {
+            var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+            if (!string.IsNullOrWhiteSpace(userId))
+            {
+                await _auditService.LogAsync(userId, "Rejected", "ApplicationUser", id);
+            }
+        }
+
         return RedirectToAction(nameof(Accounts));
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> AuditLog(string? userId, DateTime? from, DateTime? to)
+    {
+        var model = new AuditLogListViewModel
+        {
+            UserId = userId,
+            From = from,
+            To = to,
+            Users = await _auditService.GetUsersAsync(),
+            Items = await _auditService.GetAsync(userId, from, to)
+        };
+
+        return View(model);
     }
 }

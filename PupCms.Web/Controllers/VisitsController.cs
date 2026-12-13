@@ -14,11 +14,13 @@ public sealed class VisitsController : Controller
 {
     private readonly IVisitService _visitService;
     private readonly IMedicineService _medicineService;
+    private readonly IAuditService _auditService;
 
-    public VisitsController(IVisitService visitService, IMedicineService medicineService)
+    public VisitsController(IVisitService visitService, IMedicineService medicineService, IAuditService auditService)
     {
         _visitService = visitService;
         _medicineService = medicineService;
+        _auditService = auditService;
     }
 
     [HttpGet]
@@ -85,6 +87,7 @@ public sealed class VisitsController : Controller
         }
 
         TempData["SuccessMessage"] = GetSuccessMessage(result);
+        await LogEntityAsync("Created", "Visit", result.VisitId?.ToString());
         return result.VisitId is int visitId
             ? RedirectToAction(nameof(Details), new { id = visitId })
             : RedirectToAction(nameof(Index), new { patientId = result.PatientId });
@@ -143,6 +146,7 @@ public sealed class VisitsController : Controller
         }
 
         TempData["SuccessMessage"] = GetSuccessMessage(result);
+        await LogEntityAsync("Updated", "Visit", model.VisitId.ToString());
         return RedirectToAction(nameof(Index), new { patientId = result.PatientId });
     }
 
@@ -178,6 +182,7 @@ public sealed class VisitsController : Controller
         }
 
         TempData["SuccessMessage"] = "Visit deleted successfully.";
+        await LogEntityAsync("Deleted", "Visit", model.VisitId.ToString());
         return RedirectToAction(nameof(Index), new { patientId = result.PatientId });
     }
 
@@ -247,5 +252,14 @@ public sealed class VisitsController : Controller
         }
 
         return DispensingMessages.VisitSaved(result.PatientName);
+    }
+
+    private async Task LogEntityAsync(string action, string entityName, string? entityId)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (!string.IsNullOrWhiteSpace(userId) && !string.IsNullOrWhiteSpace(entityId))
+        {
+            await _auditService.LogAsync(userId, action, entityName, entityId);
+        }
     }
 }
