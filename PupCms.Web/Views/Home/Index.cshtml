@@ -4,64 +4,65 @@
     ViewData["Title"] = "Dashboard";
 }
 
-<section class="dashboard-page" aria-labelledby="dashboard-title">
-    <div class="dashboard-heading">
+<section class="app-page" aria-labelledby="dashboard-title">
+    <header class="app-page-head">
         <div>
-            <h1 id="dashboard-title">Dashboard</h1>
-            <p class="dashboard-date">Today is @Model.Today.ToString("dddd, MMMM d, yyyy")</p>
+            <h1 id="dashboard-title" class="app-page-title">Dashboard</h1>
+            <p class="app-page-date">Today is @Model.Today.ToString("dddd, MMMM d, yyyy")</p>
         </div>
-        <div class="d-flex flex-wrap gap-2">
-            <a asp-controller="Patients" asp-action="Create" class="btn btn-outline-clinic">Add patient</a>
-            <a asp-controller="Patients" asp-action="Index" class="btn btn-primary"
+        <div class="app-page-actions">
+            <a asp-controller="Patients" asp-action="Create" class="app-btn app-btn--outline">Add patient</a>
+            <a asp-controller="Patients" asp-action="Index" class="app-btn app-btn--solid"
                title="Choose a patient to start a visit">New visit</a>
         </div>
-    </div>
+    </header>
 
-    <div class="dashboard-metrics" aria-label="Clinic summary">
-        <a asp-controller="FollowUps" asp-action="Index" asp-route-filter="due-today"
-           class="dashboard-metric dashboard-metric-due">
-            <span class="dashboard-metric-label">Due today</span>
-            <strong>@Model.DueTodayCount</strong>
-            <span class="dashboard-metric-note">Follow-ups scheduled for today</span>
-        </a>
-        <a asp-controller="FollowUps" asp-action="Index" asp-route-filter="Missed"
-           class="dashboard-metric dashboard-metric-overdue">
-            <span class="dashboard-metric-label">Overdue</span>
-            <strong>@Model.OverdueCount</strong>
-            <span class="dashboard-metric-note">Missed follow-ups needing attention</span>
-        </a>
-        <a asp-controller="FollowUps" asp-action="Index" asp-route-filter="next-seven-days"
-           class="dashboard-metric dashboard-metric-upcoming">
-            <span class="dashboard-metric-label">Next 7 days</span>
-            <strong>@Model.NextSevenDaysCount</strong>
-            <span class="dashboard-metric-note">Upcoming follow-ups</span>
-        </a>
-        <a asp-controller="Medicines" asp-action="Index" asp-route-filter="low-stock"
-           class="dashboard-metric dashboard-metric-stock">
-            <span class="dashboard-metric-label">Low stock</span>
-            <strong>@Model.LowStockCount</strong>
-            <span class="dashboard-metric-note">At or below restock level</span>
-        </a>
-        <a asp-controller="Admin" asp-action="Accounts" class="dashboard-metric dashboard-metric-approvals">
-            <span class="dashboard-metric-label">Pending approvals</span>
-            <strong>@Model.PendingApprovalsCount</strong>
-            <span class="dashboard-metric-note">Accounts waiting for review</span>
-        </a>
-    </div>
-
-    <section class="dashboard-panel mb-3" aria-labelledby="upcoming-title">
-        <div class="dashboard-panel-heading">
-            <h2 id="upcoming-title">Follow-ups scheduled</h2>
-            <a asp-controller="FollowUps" asp-action="Index" asp-route-filter="next-seven-days">View next 7 days</a>
+    <section class="app-reminders" aria-labelledby="reminders-title">
+        <h2 id="reminders-title" class="visually-hidden">Reminders</h2>
+        <div class="app-tiles" aria-label="Clinic summary">
+            <a asp-controller="FollowUps" asp-action="Index" asp-route-filter="due-today"
+               class="app-tile app-tile--due">
+                <span class="app-tile-label">Due today</span>
+                <strong class="app-tile-value">@Model.DueTodayCount</strong>
+            </a>
+            <a asp-controller="FollowUps" asp-action="Index" asp-route-filter="Missed"
+               class="app-tile app-tile--overdue">
+                <span class="app-tile-label">Overdue</span>
+                <strong class="app-tile-value">@Model.OverdueCount</strong>
+                <span class="app-tile-note">Missed and not yet scheduled</span>
+            </a>
+            <a asp-controller="FollowUps" asp-action="Index" asp-route-filter="next-seven-days"
+               class="app-tile app-tile--upcoming">
+                <span class="app-tile-label">Next 7 days</span>
+                <strong class="app-tile-value">@Model.NextSevenDaysCount</strong>
+            </a>
+            <a asp-controller="Medicines" asp-action="Index" asp-route-filter="low-stock"
+               class="app-tile app-tile--stock">
+                <span class="app-tile-label">Low stock</span>
+                <strong class="app-tile-value">@Model.LowStockCount</strong>
+                <span class="app-tile-note">Medicines at or below their reorder level</span>
+            </a>
+            <a asp-controller="Admin" asp-action="Accounts"
+               class="app-tile app-tile--approvals">
+                <span class="app-tile-label">Pending approvals</span>
+                <strong class="app-tile-value">@Model.PendingApprovalsCount</strong>
+                <span class="app-tile-note">Waiting for your approval</span>
+            </a>
         </div>
+    </section>
+
+    <section class="app-panel" aria-labelledby="upcoming-title">
+        <header class="app-panel-head">
+            <h2 id="upcoming-title">Follow-ups scheduled</h2>
+        </header>
         @if (Model.UpcomingFollowUps.Count == 0)
         {
-            <p class="dashboard-empty">No follow-ups are scheduled for the next 7 days.</p>
+            <p class="app-empty">No follow-ups are scheduled for the next 7 days.</p>
         }
         else
         {
-            <div class="table-responsive">
-                <table class="table dashboard-table align-middle mb-0">
+            <div class="table-responsive app-table-wrap">
+                <table class="app-table">
                     <thead>
                         <tr>
                             <th scope="col">Patient</th>
@@ -80,39 +81,50 @@
                                 <td>@followUp.Reason</td>
                                 <td>@followUp.ScheduledDate.ToString("MMM d, yyyy h:mm tt")</td>
                                 <td>@followUp.AssignedClinicianName</td>
-                                <td><span class="badge dashboard-status">@followUp.Status</span></td>
+                                <td><span class="app-status app-status--@followUp.Status.ToLowerInvariant()">@followUp.Status</span></td>
                                 <td>
                                     <a asp-controller="Visits" asp-action="Details" asp-route-id="@followUp.VisitId"
-                                       class="btn btn-sm btn-outline-clinic">View visit</a>
+                                       class="app-table-link">View visit</a>
                                 </td>
                             </tr>
                         }
                     </tbody>
                 </table>
             </div>
+            <nav class="app-pager" aria-label="Follow-ups scheduled pagination">
+                <button type="button" class="app-pager-btn app-pager-btn--prev" disabled
+                        aria-label="Previous page">
+                    <img src="~/images/app/pager-prev.svg" alt="" width="20" height="20" aria-hidden="true" />
+                </button>
+                <img class="app-pager-dots" src="~/images/app/pager-dots.svg" alt="" aria-hidden="true" />
+                <button type="button" class="app-pager-btn" disabled aria-label="Next page">
+                    <img src="~/images/app/pager-next.svg" alt="" width="20" height="20" aria-hidden="true" />
+                </button>
+            </nav>
         }
     </section>
 
-    <div class="dashboard-lower-grid">
-        <section class="dashboard-panel" aria-labelledby="today-title">
-            <div class="dashboard-panel-heading">
+    <div class="app-panel-row">
+        <section class="app-panel app-panel--today" aria-labelledby="today-title">
+            <header class="app-panel-head">
                 <h2 id="today-title">Follow-ups due today</h2>
-                <a asp-controller="FollowUps" asp-action="Index" asp-route-filter="due-today">View all</a>
-            </div>
+            </header>
             @if (Model.DueTodayFollowUps.Count == 0)
             {
-                <p class="dashboard-empty">There are no follow-ups due today.</p>
+                <p class="app-empty">There are no follow-ups due today.</p>
             }
             else
             {
-                <div class="table-responsive">
-                    <table class="table dashboard-table align-middle mb-0">
+                <div class="table-responsive app-table-wrap">
+                    <table class="app-table">
                         <thead>
                             <tr>
                                 <th scope="col">Patient</th>
                                 <th scope="col">Reason</th>
                                 <th scope="col">Time</th>
+                                <th scope="col">Assigned clinician</th>
                                 <th scope="col">Status</th>
+                                <th scope="col"><span class="visually-hidden">Action</span></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -122,37 +134,57 @@
                                     <td>@followUp.PatientName</td>
                                     <td>@followUp.Reason</td>
                                     <td>@followUp.ScheduledDate.ToString("h:mm tt")</td>
-                                    <td><span class="badge dashboard-status">@followUp.Status</span></td>
+                                    <td>@followUp.AssignedClinicianName</td>
+                                    <td><span class="app-status app-status--@followUp.Status.ToLowerInvariant()">@followUp.Status</span></td>
+                                    <td>
+                                        <a asp-controller="Visits" asp-action="Details" asp-route-id="@followUp.VisitId"
+                                           class="app-table-link app-table-link--reschedule">Reschedule</a>
+                                    </td>
                                 </tr>
                             }
                         </tbody>
                     </table>
                 </div>
+                <nav class="app-pager" aria-label="Follow-ups due today pagination">
+                    <button type="button" class="app-pager-btn app-pager-btn--prev" disabled
+                            aria-label="Previous page">
+                        <img src="~/images/app/pager-prev.svg" alt="" width="20" height="20" aria-hidden="true" />
+                    </button>
+                    <img class="app-pager-dots" src="~/images/app/pager-dots.svg" alt="" aria-hidden="true" />
+                    <button type="button" class="app-pager-btn" disabled aria-label="Next page">
+                        <img src="~/images/app/pager-next.svg" alt="" width="20" height="20" aria-hidden="true" />
+                    </button>
+                </nav>
             }
         </section>
 
-        <section class="dashboard-panel dashboard-alert-panel" aria-labelledby="stock-alerts-title">
-            <div class="dashboard-panel-heading">
+        <section class="app-panel app-panel--alerts" aria-labelledby="stock-alerts-title">
+            <header class="app-panel-head">
                 <h2 id="stock-alerts-title">Medical alerts</h2>
-                <a asp-controller="Medicines" asp-action="Index" asp-route-filter="low-stock">View all</a>
-            </div>
+            </header>
             @if (Model.LowStockMedicines.Count == 0)
             {
-                <p class="dashboard-empty">No medicines are at or below their restock level.</p>
+                <p class="app-empty">No medicines are at or below their restock level.</p>
             }
             else
             {
-                <ul class="dashboard-alert-list">
+                <ul class="app-alert-list">
                     @foreach (var medicine in Model.LowStockMedicines)
                     {
-                        <li>
-                            <span class="fw-semibold">@medicine.Name</span>
-                            <span class="d-block text-muted">@medicine.StockQuantity @medicine.Unit in stock · restock at @medicine.ReorderLevel</span>
-                            <span class="badge dashboard-low-stock-badge">Low stock</span>
+                        <li class="app-alert-item">
+                            <span class="app-alert-text">@medicine.Name: @medicine.StockQuantity @medicine.Unit left. Reorder at @medicine.ReorderLevel.</span>
+                            <span class="app-badge--low-stock">Low stock</span>
                         </li>
                     }
                 </ul>
             }
+            <div class="app-panel-foot">
+                <a class="app-pill-link" asp-controller="Medicines" asp-action="Index"
+                   asp-route-filter="low-stock">
+                    View all
+                    <img src="~/images/app/chevron-next.svg" alt="" width="17" height="17" aria-hidden="true" />
+                </a>
+            </div>
         </section>
     </div>
 </section>
