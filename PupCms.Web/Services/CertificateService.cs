@@ -170,4 +170,58 @@ public sealed class CertificateService : ICertificateService
             })
             .SingleOrDefaultAsync();
     }
+
+    public async Task<StudentCertificateDetailsViewModel?> GetStudentCertificateDetailsAsync(
+        int certificateId,
+        string userId)
+    {
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            return null;
+        }
+
+        var model = await _db.MedicalCertificates
+            .AsNoTracking()
+            .Where(certificate => certificate.CertificateId == certificateId
+                && certificate.Patient.UserId == userId)
+            .Select(certificate => new
+            {
+                certificate.CertificateId,
+                certificate.ReferenceNo,
+                FirstName = certificate.Patient.FirstName,
+                MiddleName = certificate.Patient.MiddleName,
+                LastName = certificate.Patient.LastName,
+                certificate.Patient.YearLevel,
+                certificate.Remarks,
+                IssuingClinician = certificate.IssuedBy.FullName,
+                certificate.IssuedDate,
+                certificate.ExcusedFrom,
+                certificate.ExcusedTo
+            })
+            .SingleOrDefaultAsync();
+
+        if (model is null)
+        {
+            return null;
+        }
+
+        var patientName = string.IsNullOrWhiteSpace(model.MiddleName)
+            ? $"{model.FirstName} {model.LastName}"
+            : $"{model.FirstName} {model.MiddleName} {model.LastName}";
+
+        return new StudentCertificateDetailsViewModel
+        {
+            CertificateId = model.CertificateId,
+            ReferenceNo = model.ReferenceNo,
+            StudentName = patientName,
+            YearLevel = model.YearLevel,
+            Remarks = string.IsNullOrWhiteSpace(model.Remarks) ? "None" : model.Remarks.Trim(),
+            IssuingClinician = string.IsNullOrWhiteSpace(model.IssuingClinician)
+                ? "None"
+                : model.IssuingClinician,
+            IssuedDate = model.IssuedDate,
+            ExcusedFrom = model.ExcusedFrom,
+            ExcusedTo = model.ExcusedTo
+        };
+    }
 }

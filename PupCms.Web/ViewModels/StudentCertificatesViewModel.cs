@@ -15,4 +15,18 @@ public sealed class StudentCertificateListItemViewModel
     public DateTime ExcusedFrom { get; init; }
     public DateTime ExcusedTo { get; init; }
     public string ShareStatus { get; set; } = "Not shared";
+    public bool HasActiveShare { get; init; }
+}
+
+public sealed class StudentCertificateDetailsViewModel
+{
+    public int CertificateId { get; init; }
+    public string ReferenceNo { get; init; } = string.Empty;
+    public string StudentName { get; init; } = string.Empty;
+    public int YearLevel { get; init; }
+    public string Remarks { get; init; } = "None";
+    public string IssuingClinician { get; init; } = "None";
+    public DateTime IssuedDate { get; init; }
+    public DateTime ExcusedFrom { get; init; }
+    public DateTime ExcusedTo { get; init; }
 }

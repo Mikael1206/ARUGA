@@ -53,6 +53,8 @@
                             <td class="text-nowrap">@certificate.ExcusedTo.ToString("MMM d, yyyy")</td>
                             <td>@certificate.ShareStatus</td>
                             <td class="text-nowrap">
+                                <a asp-action="CertificateDetails" asp-route-id="@certificate.CertificateId"
+                                   class="btn btn-outline-primary btn-sm me-1">View details</a>
                                 <a asp-action="Share" asp-route-id="@certificate.CertificateId"
                                    class="btn btn-primary btn-sm">Manage shares</a>
                             </td>

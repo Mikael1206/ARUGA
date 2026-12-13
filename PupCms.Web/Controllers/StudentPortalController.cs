@@ -12,13 +12,16 @@ public sealed class StudentPortalController : Controller
 {
     private readonly IFollowUpService _followUpService;
     private readonly ICertificateShareService _shareService;
+    private readonly ICertificateService _certificateService;
 
     public StudentPortalController(
         IFollowUpService followUpService,
-        ICertificateShareService shareService)
+        ICertificateShareService shareService,
+        ICertificateService certificateService)
     {
         _followUpService = followUpService;
         _shareService = shareService;
+        _certificateService = certificateService;
     }
 
     [HttpGet]
@@ -62,6 +65,42 @@ public sealed class StudentPortalController : Controller
         {
             Certificates = await _shareService.GetStudentCertificatesAsync(userId)
         });
+    }
+
+    [HttpGet]
+    [Authorize(Roles = AppRoles.Student)]
+    public async Task<IActionResult> CertificateDetails(int id)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            return Challenge();
+        }
+
+        var model = await _certificateService.GetStudentCertificateDetailsAsync(id, userId);
+        return model is null ? NotFound() : View(model);
+    }
+
+    [HttpGet]
+    [Authorize(Roles = AppRoles.Student)]
+    public async Task<IActionResult> DownloadCertificatePdf(int id)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            return Challenge();
+        }
+
+        var model = await _certificateService.GetStudentCertificateDetailsAsync(id, userId);
+        if (model is null)
+        {
+            return NotFound();
+        }
+
+        return File(
+            CertificatePdfGenerator.Generate(model),
+            "application/pdf",
+            CertificatePdfGenerator.CreateFileName(model));
     }
 
     [HttpGet]
