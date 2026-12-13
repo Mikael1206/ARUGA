@@ -6,38 +6,54 @@
     <title>@ViewData["Title"] - ARUGA</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/app.css" asp-append-version="true" />
 </head>
-<body class="clinic-layout">
-    <header class="clinic-header d-print-none">
-        <nav class="navbar navbar-light bg-white">
-            <div class="container-fluid">
-                <div class="d-flex align-items-center gap-3">
-                    <button class="btn btn-outline-clinic d-lg-none" type="button"
+<body class="clinic-layout app-shell app-shell--expanded">
+    <header class="clinic-header app-header d-print-none">
+        <nav class="navbar app-navbar" aria-label="Application header">
+            <div class="app-header-inner">
+                <div class="app-header-start">
+                    <button class="app-mobile-menu" type="button"
                             data-bs-toggle="offcanvas" data-bs-target="#primaryNavigation"
                             aria-controls="primaryNavigation" aria-expanded="false">
                         Menu
                     </button>
-                    <span class="navbar-brand clinic-brand mb-0">ARUGA</span>
+                    <span class="app-brand">
+                        <span class="app-brand-mark">
+                            <img class="app-brand-logo" src="~/images/app/aruga-logo.png"
+                                 alt="" width="50" height="39" />
+                        </span>
+                        <span class="app-brand-name">ARUGA</span>
+                    </span>
                 </div>
-                @await Component.InvokeAsync("UserMenu")
             </div>
         </nav>
     </header>
 
-    <div class="container-fluid clinic-page flex-grow-1">
-        <div class="row flex-grow-1">
-            <aside class="offcanvas-lg offcanvas-start clinic-sidebar col-lg-3 col-xl-2 d-print-none"
+    <div class="container-fluid clinic-page app-body flex-grow-1">
+        <div class="row flex-grow-1 app-row">
+            <aside class="offcanvas-lg offcanvas-start clinic-sidebar app-sidebar d-print-none"
                    tabindex="-1" id="primaryNavigation" aria-labelledby="primaryNavigationTitle">
                 <div class="offcanvas-header d-lg-none">
                     <h2 class="offcanvas-title h5" id="primaryNavigationTitle">Menu</h2>
                     <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="offcanvas"
                             aria-label="Close menu">Close menu</button>
                 </div>
-                <div class="offcanvas-body clinic-sidebar-body">
+                <div class="offcanvas-body clinic-sidebar-body app-sidebar-body">
+                    <button type="button" class="app-sidebar-toggle"
+                            aria-label="Collapse sidebar" aria-expanded="true"
+                            aria-controls="primaryNavigation">
+                        <img class="app-sidebar-toggle-icon" src="~/images/app/toggle.svg"
+                             alt="" width="20" height="20" aria-hidden="true" />
+                    </button>
                     @await Component.InvokeAsync("NavMenu")
+                    <div class="app-sidebar-footer">
+                        @await Component.InvokeAsync("UserMenu")
+                        <p class="app-sidebar-note">Polytechnic University of the Philippines - Manila. Medical Services</p>
+                    </div>
                 </div>
             </aside>
-            <main id="main-content" class="col-12 col-lg-9 col-xl-10 clinic-main">
+            <main id="main-content" class="clinic-main app-main">
                 @RenderBody()
             </main>
         </div>
@@ -46,6 +62,7 @@
     <partial name="_Footer" />
 
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/app-shell.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

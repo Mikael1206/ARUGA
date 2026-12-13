@@ -1,16 +1,60 @@
 @model IEnumerable<PupCms.Web.ViewModels.NavigationMenuItemViewModel>
 
-<nav aria-label="Main navigation">
-    <ul class="nav flex-column clinic-nav">
+<nav aria-label="Main navigation" class="app-nav-wrapper">
+    <ul class="app-nav">
         @foreach (var item in Model)
         {
-            <li class="nav-item">
-                <a class="nav-link @(item.IsActive ? "active" : string.Empty)"
+            var icon = IconFor(item);
+            <li class="app-nav-item@(item.IsActive ? " app-nav-item--active" : string.Empty)">
+                <a class="app-nav-link@(item.IsActive ? " active" : string.Empty)"
                    asp-controller="@item.Controller" asp-action="@item.Action"
                    aria-current="@(item.IsActive ? "page" : null)">
-                    @item.Text
+                    <span class="app-nav-icon app-nav-icon--@icon" aria-hidden="true"></span>
+                    <span class="app-nav-label">@item.Text</span>
                 </a>
             </li>
         }
     </ul>
 </nav>
+
+@functions {
+    // Icon slugs map to wwwroot/images/app/nav-{slug}.svg, exported from Figma
+    // file 6ut9kA76iLcodmbunQxm7x (nodes 97:1338 / 220:721). NavigationService
+    // stays the single source of truth for items and their order; icons are
+    // mapped onto it, never the other way around.
+    private static string IconFor(PupCms.Web.ViewModels.NavigationMenuItemViewModel item)
+    {
+        var route = $"{item.Controller}/{item.Action}".ToLowerInvariant();
+        return route switch
+        {
+            "home/index" => "dashboard",
+            "admin/accounts" => "accounts",
+            "patients/index" => "patients",
+            "visits/index" => "visits",
+            "certificates/index" => "certificates",
+            "followups/index" => "follow-ups",
+            "medicines/index" => "medicines",
+            "reports/index" => "reports",
+            "admin/auditlog" => "audit-log",
+            _ => IconForLabel(item.Text)
+        };
+    }
+
+    // Roles without a Figma counterpart (Student, Professor) fall back to a
+    // label match against the icons that do exist in the design.
+    private static string IconForLabel(string text)
+    {
+        var label = text.ToLowerInvariant();
+        if (label.Contains("follow"))
+        {
+            return "follow-ups";
+        }
+
+        if (label.Contains("certificate"))
+        {
+            return "certificates";
+        }
+
+        return "reports";
+    }
+}
