@@ -37,4 +37,7 @@ public interface IAccountService
     Task<IReadOnlyList<PendingAccountViewModel>> GetPendingAccountsAsync();
     Task<AccountOperationResult> ApproveAsync(string id);
     Task<AccountOperationResult> RejectAsync(string id);
+    Task<IReadOnlyList<PendingAccountViewModel>> GetManagedAccountsAsync();
+    Task<AccountOperationResult> DeactivateAsync(string id);
+    Task<AccountOperationResult> ActivateAsync(string id);
 }
