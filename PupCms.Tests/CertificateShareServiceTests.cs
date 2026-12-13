@@ -133,11 +133,18 @@ public sealed class CertificateShareServiceTests
             fixture.Certificate1.CertificateId,
             fixture.Professor1.Id));
 
-        var audit = await db.AuditLogs.SingleAsync();
-        Assert.Equal("Viewed", audit.Action);
-        Assert.Equal("MedicalCertificate", audit.EntityName);
-        Assert.Equal(fixture.Certificate1.CertificateId.ToString(), audit.EntityId);
-        Assert.Equal(fixture.Professor1.Id, audit.UserId);
+        var audits = await db.AuditLogs.OrderBy(audit => audit.Timestamp).ToListAsync();
+        Assert.Equal(2, audits.Count);
+
+        var sharedAudit = audits.Single(audit => audit.Action == "Shared");
+        Assert.Equal("MedicalCertificate", sharedAudit.EntityName);
+        Assert.Equal(fixture.Certificate1.CertificateId.ToString(), sharedAudit.EntityId);
+        Assert.Equal(fixture.Student1.Id, sharedAudit.UserId);
+
+        var viewedAudit = audits.Single(audit => audit.Action == "Viewed");
+        Assert.Equal("MedicalCertificate", viewedAudit.EntityName);
+        Assert.Equal(fixture.Certificate1.CertificateId.ToString(), viewedAudit.EntityId);
+        Assert.Equal(fixture.Professor1.Id, viewedAudit.UserId);
     }
 
     private static async Task<ApplicationDbContext> CreateDbAsync()
