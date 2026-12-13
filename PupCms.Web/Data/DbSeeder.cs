@@ -277,6 +277,7 @@ public static class DbSeeder
                 EmailConfirmed = true,
                 FullName = fullName,
                 IsApproved = true,
+                LockoutEnabled = true,
                 CreatedAt = DateTime.UtcNow
             };
             var createResult = await userManager.CreateAsync(user, DemoPassword);

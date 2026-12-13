@@ -32,6 +32,15 @@ public sealed class AccountService : IAccountService
             return new LoginResult { Error = "Invalid email or password." };
         }
 
+        if (!user.IsApproved)
+        {
+            return new LoginResult
+            {
+                User = user,
+                Error = "Your account is pending approval or has been deactivated."
+            };
+        }
+
         var result = await _signInManager.CheckPasswordSignInAsync(user, password, lockoutOnFailure: true);
         if (result.IsLockedOut)
         {
@@ -45,15 +54,6 @@ public sealed class AccountService : IAccountService
         if (!result.Succeeded)
         {
             return new LoginResult { Error = "Invalid email or password." };
-        }
-
-        if (!user.IsApproved)
-        {
-            return new LoginResult
-            {
-                User = user,
-                Error = "Your account is pending approval by clinic staff."
-            };
         }
 
         return new LoginResult { User = user };
@@ -113,6 +113,7 @@ public sealed class AccountService : IAccountService
             EmailConfirmed = true,
             FullName = fullName,
             IsApproved = false,
+            LockoutEnabled = true,
             CreatedAt = DateTime.UtcNow
         };
 
@@ -146,7 +147,8 @@ public sealed class AccountService : IAccountService
     public async Task<IReadOnlyList<PendingAccountViewModel>> GetPendingAccountsAsync()
     {
         var users = await _db.Users
-            .Where(user => !user.IsApproved)
+            .Where(user => !user.IsApproved
+                && (!user.LockoutEnd.HasValue || user.LockoutEnd.Value <= DateTimeOffset.UtcNow))
             .OrderByDescending(user => user.CreatedAt)
             .ToListAsync();
 
@@ -183,10 +185,54 @@ public sealed class AccountService : IAccountService
         return pending;
     }
 
+    public async Task<IReadOnlyList<PendingAccountViewModel>> GetManagedAccountsAsync()
+    {
+        var users = await _db.Users
+            .OrderBy(user => user.FullName)
+            .ToListAsync();
+
+        var accounts = new List<PendingAccountViewModel>();
+        foreach (var user in users)
+        {
+            var roles = await _userManager.GetRolesAsync(user);
+            var role = roles.FirstOrDefault(candidate =>
+                candidate == AppRoles.Student || candidate == AppRoles.Professor);
+            if (role is null)
+            {
+                continue;
+            }
+
+            string? studentIdNumber = null;
+            if (role == AppRoles.Student)
+            {
+                var claims = await _userManager.GetClaimsAsync(user);
+                studentIdNumber = claims
+                    .FirstOrDefault(claim => claim.Type == IdNumberClaimType)?.Value;
+            }
+
+            accounts.Add(new PendingAccountViewModel
+            {
+                Id = user.Id,
+                FullName = user.FullName,
+                Email = user.Email ?? user.UserName ?? string.Empty,
+                Role = role,
+                StudentIdNumber = studentIdNumber,
+                CreatedAt = user.CreatedAt,
+                IsApproved = user.IsApproved,
+                IsDeactivated = !user.IsApproved
+                    && user.LockoutEnd.HasValue
+                    && user.LockoutEnd.Value > DateTimeOffset.UtcNow
+            });
+        }
+
+        return accounts;
+    }
+
     public async Task<AccountOperationResult> ApproveAsync(string id)
     {
         var user = await _userManager.FindByIdAsync(id);
-        if (user is null || user.IsApproved)
+        if (user is null || user.IsApproved
+            || (user.LockoutEnd.HasValue && user.LockoutEnd.Value > DateTimeOffset.UtcNow))
         {
             return AccountOperationResult.Failed("The account is no longer waiting for approval.");
         }
@@ -226,7 +272,8 @@ public sealed class AccountService : IAccountService
     public async Task<AccountOperationResult> RejectAsync(string id)
     {
         var user = await _userManager.FindByIdAsync(id);
-        if (user is null || user.IsApproved)
+        if (user is null || user.IsApproved
+            || (user.LockoutEnd.HasValue && user.LockoutEnd.Value > DateTimeOffset.UtcNow))
         {
             return AccountOperationResult.Failed("The account is no longer waiting for approval.");
         }
@@ -241,5 +288,51 @@ public sealed class AccountService : IAccountService
         return deleteResult.Succeeded
             ? AccountOperationResult.Success()
             : AccountOperationResult.Failed(deleteResult);
+    }
+
+    public async Task<AccountOperationResult> DeactivateAsync(string id)
+    {
+        var user = await _userManager.FindByIdAsync(id);
+        if (user is null)
+        {
+            return AccountOperationResult.Failed("The account could not be found.");
+        }
+
+        var roles = await _userManager.GetRolesAsync(user);
+        if (roles.All(role => role != AppRoles.Student && role != AppRoles.Professor))
+        {
+            return AccountOperationResult.Failed("Only Student or Professor accounts can be deactivated.");
+        }
+
+        user.IsApproved = false;
+        user.LockoutEnabled = true;
+        user.LockoutEnd = DateTimeOffset.MaxValue;
+        var result = await _userManager.UpdateAsync(user);
+        return result.Succeeded
+            ? AccountOperationResult.Success()
+            : AccountOperationResult.Failed(result);
+    }
+
+    public async Task<AccountOperationResult> ActivateAsync(string id)
+    {
+        var user = await _userManager.FindByIdAsync(id);
+        if (user is null)
+        {
+            return AccountOperationResult.Failed("The account could not be found.");
+        }
+
+        var roles = await _userManager.GetRolesAsync(user);
+        if (roles.All(role => role != AppRoles.Student && role != AppRoles.Professor))
+        {
+            return AccountOperationResult.Failed("Only Student or Professor accounts can be activated.");
+        }
+
+        user.IsApproved = true;
+        user.LockoutEnd = null;
+        user.AccessFailedCount = 0;
+        var result = await _userManager.UpdateAsync(user);
+        return result.Succeeded
+            ? AccountOperationResult.Success()
+            : AccountOperationResult.Failed(result);
     }
 }

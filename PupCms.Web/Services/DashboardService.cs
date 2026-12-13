@@ -39,14 +39,16 @@ public sealed class DashboardService : IDashboardService
         var lowStock = await _db.Medicines
             .AsNoTracking()
             .CountAsync(medicine => medicine.StockQuantity <= medicine.ReorderLevel, cancellationToken);
-        var pendingApprovals = await (
+        var pendingApprovalUsers = await (
             from user in _db.Users.AsNoTracking()
             join userRole in _db.UserRoles on user.Id equals userRole.UserId
             join role in _db.Roles on userRole.RoleId equals role.Id
             where !user.IsApproved
                 && (role.Name == AppRoles.Student || role.Name == AppRoles.Professor)
-            select user.Id
-        ).Distinct().CountAsync(cancellationToken);
+            select user
+        ).Distinct().ToListAsync(cancellationToken);
+        var pendingApprovals = pendingApprovalUsers.Count(user =>
+            !user.LockoutEnd.HasValue || user.LockoutEnd.Value <= DateTimeOffset.UtcNow);
 
         var dueTodayItems = await GetFollowUpItems(activeFollowUps
                 .Where(followUp => followUp.ScheduledDate >= today && followUp.ScheduledDate < tomorrow))
