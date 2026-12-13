@@ -1,0 +1,53 @@
+@model PupCms.Web.ViewModels.VisitsPerCollegeReportViewModel
+
+@{
+    ViewData["Title"] = "Visits per college";
+}
+
+<section class="report-page">
+    <header class="report-print-header d-none">
+        <p>Report period: @Model.Filter.StartDate.ToString("MMMM d, yyyy") - @((Model.Filter.To ?? Model.Filter.StartDate).ToString("MMMM d, yyyy"))</p>
+        <p>Printed: @DateTime.Now.ToString("MMMM d, yyyy h:mm tt")</p>
+    </header>
+
+    <h1>Visits per college</h1>
+
+    <form asp-action="VisitsPerCollege" method="get" class="report-filter-form row g-3 mb-3">
+        <div class="col-sm-6 col-md-3">
+            <label asp-for="Filter.From" class="form-label">From</label>
+            <input asp-for="Filter.From" type="date" class="form-control" name="from" />
+        </div>
+        <div class="col-sm-6 col-md-3">
+            <label asp-for="Filter.To" class="form-label">To</label>
+            <input asp-for="Filter.To" type="date" class="form-control" name="to" />
+        </div>
+        <div class="col-12"><button type="submit" class="btn btn-primary">Generate report</button></div>
+    </form>
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <div class="report-actions d-flex gap-2 mb-3">
+        <button type="button" class="btn btn-primary" onclick="window.print()">Print</button>
+        <a asp-action="Index" asp-route-from="@Model.Filter.From?.ToString("yyyy-MM-dd")"
+           asp-route-to="@Model.Filter.To?.ToString("yyyy-MM-dd")"
+           class="btn btn-outline-secondary">Back to reports</a>
+    </div>
+
+    @if (Model.Items.Count == 0)
+    {
+        <p>No data for this date range</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead><tr><th>College</th><th>Visit count</th></tr></thead>
+                <tbody>
+                    @foreach (var item in Model.Items)
+                    {
+                        <tr><td>@item.College</td><td>@item.VisitCount</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

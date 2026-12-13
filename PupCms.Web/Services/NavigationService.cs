@@ -11,7 +11,8 @@ public sealed class NavigationService : INavigationService
         new("Accounts", "Admin", "Accounts"),
         new("Patients", "Patients", "Index"),
         new("Follow-ups", "FollowUps", "Index"),
-        new("Medicines", "Medicines", "Index")
+        new("Medicines", "Medicines", "Index"),
+        new("Reports", "Reports", "Index")
     ];
 
     private static readonly NavigationMenuItem[] StudentMenuItems =
