@@ -117,6 +117,7 @@ public sealed class AccountController : Controller
         }
 
         TempData["RegistrationMessage"] = "Registration received. Your account is pending approval by clinic staff.";
+        TempData["FirstName"] = model.FullName.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries)[0];
         return RedirectToAction(nameof(RegistrationReceived));
     }
 

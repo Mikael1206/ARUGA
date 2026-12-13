@@ -1,6 +1,8 @@
+@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
 @{
     Layout = "~/Views/Shared/_LayoutAuth.cshtml";
     ViewData["Title"] = "Registration received";
+    var firstName = TempData["FirstName"] as string;
 }
 
 <header class="auth-header">
@@ -16,12 +18,12 @@
 
         <section class="auth-registration-card" aria-label="Registration received">
             <h1>Registration received</h1>
-            <p class="auth-registration-message">Thank you, [first name]. The clinic staff will review your account. You can log in after it is approved.</p>
+            <p class="auth-registration-message">Thank you@(string.IsNullOrEmpty(firstName) ? null : ", " + firstName). The clinic staff will review your account. You can log in after it is approved.</p>
             <a asp-controller="Account" asp-action="Login" class="auth-link-button">Back to log in</a>
         </section>
 
         <p class="auth-registration-footer">
-            Polytechnic University of the Philippines - Manila. Medical Services. [Clinic hours]<br />
+            Polytechnic University of the Philippines - Manila. Medical Services. @Configuration["Clinic:Hours"]<br />
             This system was built as a COMP 019 class project and uses sample data only.
         </p>
     </div>
