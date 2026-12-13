@@ -1,0 +1,91 @@
+/* App shell + Dashboard styles.
+   Design source: Figma file 6ut9kA76iLcodmbunQxm7x
+   - node 97:1338 "Dashboard design"        (desktop, collapsed icon rail)
+   - node 220:721 "A01 - Dashboard (w/ side panel)" (desktop, expanded sidebar)
+   get_variable_defs returned an empty object for both nodes, so every token
+   below is taken verbatim from the colours, sizes and type found in
+   get_design_context. Loaded after site.css. */
+
+@font-face {
+  font-family: "Albert Sans";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../fonts/albert-sans-latin.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Montserrat";
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url("../fonts/montserrat-800-latin.woff2") format("woff2");
+}
+
+:root {
+  /* Type */
+  --app-font-ui: "Albert Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --app-font-brand: "Montserrat", system-ui, sans-serif;
+  --app-font-size-title: 40px;
+  --app-font-size-subtitle: 20px;
+  --app-font-size-label: 16px;
+  --app-font-size-table-head: 15px;
+  --app-font-size-body: 14px;
+  --app-font-size-small: 12px;
+  --app-font-size-tile-number: 50px;
+
+  /* Surfaces */
+  --app-navy: #14233f;
+  --app-navy-header: #294667;
+  --app-canvas: #f2f2f2;
+  --app-surface: #ffffff;
+  --app-ink: #14233f;
+  --app-strip-blue: #c1e4fd;
+  --app-strip-blue-light: #d8efff;
+
+  /* Metric tiles */
+  --app-tile-due: #a5c6ff;
+  --app-tile-overdue: #a73636;
+  --app-tile-upcoming: #a3abeb;
+  --app-tile-stock: #d0b311;
+  --app-tile-approvals: #c3c978;
+
+  /* Status pills (palette of frame 97:1338) */
+  --app-status-completed-bg: #21906d80;
+  --app-status-completed-border: #21906d;
+  --app-status-missed-bg: #e85f2e80;
+  --app-status-missed-border: #e85f2e;
+  --app-status-canceled-bg: #a49e9e80;
+  --app-status-canceled-border: #a49e9e;
+  --app-status-scheduled: #392190;
+  --app-status-overdue: #a73636;
+  --app-status-on-color: #ffffff;
+
+  /* Low-stock badge */
+  --app-low-stock-bg: #d0b31180;
+  --app-low-stock-border: #d1b410;
+  --app-low-stock-ink: #000000;
+
+  /* Accents */
+  --app-reschedule-ink: #392190;
+  --app-pager-ink: #130449;
+
+  /* Shape */
+  --app-radius-panel: 20px;
+  --app-radius-tile: 15px;
+  --app-radius-button: 10px;
+  --app-radius-pill: 50px;
+  --app-radius-rail: 50px;
+  --app-shadow-panel: 0 4px 4px 0 #00000040;
+
+  /* Shell geometry */
+  --app-header-height: 74px;
+  --app-rail-width: 77px;
+  --app-sidebar-width: 293px;
+  --app-icon-size: 24px;
+  --app-toggle-size: 44px;
+  --app-nav-item-height: 47px;
+  --app-nav-item-offset: 13px;
+  --app-tile-height: 114px;
+  --app-tile-gap: 20px;
+}
