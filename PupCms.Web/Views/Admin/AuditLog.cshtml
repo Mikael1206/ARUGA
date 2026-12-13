@@ -1,0 +1,65 @@
+@model PupCms.Web.ViewModels.AuditLogListViewModel
+
+@{
+    ViewData["Title"] = "Audit log";
+}
+
+<h1 class="h3 mb-3">Audit log</h1>
+
+<form asp-action="AuditLog" method="get" class="row g-3 mb-4">
+    <div class="col-md-4">
+        <label asp-for="UserId" class="form-label">User</label>
+        <select asp-for="UserId" class="form-select">
+            <option value="">All users</option>
+            @foreach (var user in Model.Users)
+            {
+                <option value="@user.UserId">@user.UserName</option>
+            }
+        </select>
+    </div>
+    <div class="col-sm-6 col-md-3">
+        <label asp-for="From" class="form-label">From</label>
+        <input asp-for="From" type="date" class="form-control" />
+    </div>
+    <div class="col-sm-6 col-md-3">
+        <label asp-for="To" class="form-label">To</label>
+        <input asp-for="To" type="date" class="form-control" />
+    </div>
+    <div class="col-12">
+        <button type="submit" class="btn btn-primary">Apply filters</button>
+        <a asp-action="AuditLog" class="btn btn-outline-secondary">Clear</a>
+    </div>
+</form>
+
+@if (Model.Items.Count == 0)
+{
+    <p>No audit entries match the selected filters.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>Date and time</th>
+                    <th>User</th>
+                    <th>Action</th>
+                    <th>Record</th>
+                    <th>Record ID</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Items)
+                {
+                    <tr>
+                        <td>@item.Timestamp.ToLocalTime().ToString("MMM d, yyyy h:mm tt")</td>
+                        <td>@item.UserName</td>
+                        <td>@item.Action</td>
+                        <td>@item.EntityName</td>
+                        <td>@item.EntityId</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
