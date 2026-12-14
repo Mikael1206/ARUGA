@@ -1129,18 +1129,11 @@ body.app-shell {
 .pt-col-college { flex: 1.2 1 0; min-width: 100px; }
 .pt-col-program { flex: 1.4 1 0; min-width: 110px; }
 .pt-col-year { flex: 0.7 1 0; min-width: 50px; }
-.pt-col-last-visit { flex: 1.6 1 0; min-width: 120px; }
 .pt-col-actions { flex: 1.2 1 0; min-width: 133px; display: flex; gap: 14px; }
 
-.pt-th.pt-col-id,
-.pt-th.pt-col-name,
-.pt-th.pt-col-college,
-.pt-th.pt-col-program,
-.pt-th.pt-col-year,
-.pt-th.pt-col-last-visit,
-.pt-th.pt-col-actions {
-  flex: inherit;
-}
+/* .pt-th elements already carry the same pt-col-* class as their matching
+   .pt-col row cells, so they inherit identical flex ratios and stay
+   perfectly aligned with the data beneath them. No override needed. */
 
 .pt-action {
   color: #294667;
