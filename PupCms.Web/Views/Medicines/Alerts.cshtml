@@ -5,59 +5,67 @@
     ViewData["Title"] = MedicineMessages.AlertsPageTitle;
 }
 
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-    <h1 class="h3 mb-0">@MedicineMessages.AlertsPageTitle</h1>
-    <a asp-action="Index" class="btn btn-outline-secondary">Back to Medicines</a>
+<div class="md-alerts-page">
+    <div class="md-alerts-header">
+        <h1 class="md-page-title">Medicine alerts</h1>
+        <a asp-action="Index" class="md-btn md-btn--outline">Back to Medicines</a>
+    </div>
+
+    <div class="md-alert-card" aria-labelledby="low-stock-heading">
+        <div class="md-alert-card-head">
+            <h2 id="low-stock-heading">Low stock</h2>
+        </div>
+        @if (Model.LowStock.Count == 0)
+        {
+            <p class="md-alert-empty">@MedicineMessages.AllMedicinesWellStocked</p>
+        }
+        else
+        {
+            <ul class="md-alert-list">
+                @foreach (var medicine in Model.LowStock)
+                {
+                    <li class="md-alert-item">
+                        <div class="md-alert-item-left">
+                            <span class="md-alert-item-name">@medicine.Name</span>
+                            <span class="md-alert-item-detail">@medicine.StockQuantity @medicine.Unit left. Restock at @medicine.ReorderLevel.</span>
+                        </div>
+                        <div class="md-alert-item-right">
+                            <span class="md-status md-status--low-stock">Low stock</span>
+                            <a asp-action="Edit" asp-route-id="@medicine.MedicineId"
+                               class="md-btn md-btn--outline">Edit</a>
+                        </div>
+                    </li>
+                }
+            </ul>
+        }
+    </div>
+
+    <div class="md-alert-card" aria-labelledby="expiring-soon-heading">
+        <div class="md-alert-card-head">
+            <h2 id="expiring-soon-heading">Expiring soon</h2>
+        </div>
+        @if (Model.ExpiringSoon.Count == 0)
+        {
+            <p class="md-alert-empty">@MedicineMessages.NoMedicinesExpiringSoon</p>
+        }
+        else
+        {
+            <ul class="md-alert-list">
+                @foreach (var medicine in Model.ExpiringSoon)
+                {
+                    <li class="md-alert-item">
+                        <div class="md-alert-item-left">
+                            <span class="md-alert-item-name">@medicine.Name</span>
+                            <span class="md-alert-item-detail">Expires on @MedicineMessages.FormatDate(medicine.ExpiryDate).</span>
+                        </div>
+                        <div class="md-alert-item-right">
+                            <span class="md-status md-status--expiring-soon">Expiring soon</span>
+                            <a asp-action="Edit" asp-route-id="@medicine.MedicineId"
+                               class="md-btn md-btn--outline">Edit</a>
+                        </div>
+                    </li>
+                }
+            </ul>
+        }
+    </div>
 </div>
-
-<section class="mb-4" aria-labelledby="low-stock-heading">
-    <h2 class="h4" id="low-stock-heading">@MedicineMessages.LowStockHeading</h2>
-    @if (Model.LowStock.Count == 0)
-    {
-        <p class="text-body-secondary">@MedicineMessages.AllMedicinesWellStocked</p>
-    }
-    else
-    {
-        <ul class="list-group">
-            @foreach (var medicine in Model.LowStock)
-            {
-                <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2">
-                    <span>@MedicineMessages.LowStockAlert(
-                        medicine.Name,
-                        medicine.StockQuantity,
-                        medicine.Unit,
-                        medicine.ReorderLevel)</span>
-                    <span class="d-flex align-items-center gap-2">
-                        <span class="badge @medicine.StatusClass">@medicine.Status</span>
-                        <a asp-action="Edit" asp-route-id="@medicine.MedicineId"
-                           class="btn btn-sm btn-outline-secondary">Edit</a>
-                    </span>
-                </li>
-            }
-        </ul>
-    }
-</section>
-
-<section class="mb-4" aria-labelledby="expiring-soon-heading">
-    <h2 class="h4" id="expiring-soon-heading">@MedicineMessages.ExpiringSoonHeading</h2>
-    @if (Model.ExpiringSoon.Count == 0)
-    {
-        <p class="text-body-secondary">@MedicineMessages.NoMedicinesExpiringSoon</p>
-    }
-    else
-    {
-        <ul class="list-group">
-            @foreach (var medicine in Model.ExpiringSoon)
-            {
-                <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2">
-                    <span>@MedicineMessages.ExpiryAlert(medicine.Name, medicine.ExpiryDate)</span>
-                    <span class="d-flex align-items-center gap-2">
-                        <span class="badge @medicine.StatusClass">@medicine.Status</span>
-                        <a asp-action="Edit" asp-route-id="@medicine.MedicineId"
-                           class="btn btn-sm btn-outline-secondary">Edit</a>
-                    </span>
-                </li>
-            }
-        </ul>
-    }
-</section>
