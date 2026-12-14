@@ -1656,6 +1656,44 @@ body.app-shell {
   font-style: italic;
 }
 
+/* Generic section cards (Visits, Follow-ups, Certificates) */
+.pt-section-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.pt-section-card-head {
+  display: flex;
+  align-items: center;
+  height: 52px;
+  padding: 0 24px;
+  background: #c1e4fd;
+}
+
+.pt-section-card-head h2 {
+  margin: 0;
+  color: #14233f;
+  font-family: var(--app-font-ui);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 29px;
+}
+
+.pt-section-card-body {
+  padding: 20px 24px;
+}
+
+.pt-section-empty {
+  margin: 0;
+  color: #516078;
+  font-family: var(--app-font-ui);
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 23px;
+}
+
 /* Responsive: stack detail groups on small screens */
 @media (max-width: 991.98px) {
   .pt-details-body {

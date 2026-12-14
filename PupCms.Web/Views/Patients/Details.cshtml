@@ -101,4 +101,52 @@
             </div>
         </div>
     </section>
+
+    <section class="pt-section-card" aria-labelledby="visits-heading">
+        <header class="pt-section-card-head">
+            <h2 id="visits-heading">Visits</h2>
+        </header>
+        <div class="pt-section-card-body">
+            @if (Model.Visits.Any())
+            {
+                <p class="pt-section-empty">Visit records are shown in the Visit history page.</p>
+            }
+            else
+            {
+                <p class="pt-section-empty">No visits to display.</p>
+            }
+        </div>
+    </section>
+
+    <section class="pt-section-card" aria-labelledby="followups-heading">
+        <header class="pt-section-card-head">
+            <h2 id="followups-heading">Follow-ups</h2>
+        </header>
+        <div class="pt-section-card-body">
+            @if (Model.FollowUps.Any())
+            {
+                <p class="pt-section-empty">Follow-up records are shown in the Visit history page.</p>
+            }
+            else
+            {
+                <p class="pt-section-empty">No follow-ups to display.</p>
+            }
+        </div>
+    </section>
+
+    <section class="pt-section-card" aria-labelledby="certificates-heading">
+        <header class="pt-section-card-head">
+            <h2 id="certificates-heading">Certificates</h2>
+        </header>
+        <div class="pt-section-card-body">
+            @if (Model.MedicalCertificates.Any())
+            {
+                <p class="pt-section-empty">Certificate records are shown on the Medical Certificates page.</p>
+            }
+            else
+            {
+                <p class="pt-section-empty">No certificates to display.</p>
+            }
+        </div>
+    </section>
 </section>
