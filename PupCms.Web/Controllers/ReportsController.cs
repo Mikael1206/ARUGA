@@ -18,11 +18,23 @@ public sealed class ReportsController : Controller
     }
 
     [HttpGet]
-    public IActionResult Index(string? from, string? to)
+    public async Task<IActionResult> Index(string? from, string? to)
     {
         var filter = CreateFilter(from, to);
-        TryValidateFilter(filter);
-        return View(filter);
+        var valid = TryValidateFilter(filter);
+
+        var model = new ReportsOverviewViewModel { Filter = filter };
+        if (!valid)
+        {
+            return View(model);
+        }
+
+        model.CompletionRate = await _reportService.GetCompletionRateAsync(filter);
+        model.MissedFollowUps = await _reportService.GetMissedFollowUpsAsync(filter);
+        model.VisitsPerCollege = await _reportService.GetVisitsPerCollegeAsync(filter);
+        model.TopComplaints = await _reportService.GetTopComplaintsAsync(filter);
+
+        return View(model);
     }
 
     [HttpGet]
