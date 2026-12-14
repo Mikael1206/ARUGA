@@ -187,6 +187,19 @@ public sealed class AccountService : IAccountService
 
     public async Task<IReadOnlyList<PendingAccountViewModel>> GetManagedAccountsAsync()
     {
+        var patientIdByUserId = new Dictionary<string, string>();
+        var patientRows = await _db.Patients
+            .Where(patient => patient.UserId != null)
+            .Select(patient => new { patient.UserId, patient.IdNumber })
+            .ToListAsync();
+        foreach (var row in patientRows)
+        {
+            if (row.UserId is not null)
+            {
+                patientIdByUserId.TryAdd(row.UserId, row.IdNumber ?? string.Empty);
+            }
+        }
+
         var users = await _db.Users
             .OrderBy(user => user.FullName)
             .ToListAsync();
@@ -208,6 +221,11 @@ public sealed class AccountService : IAccountService
                 var claims = await _userManager.GetClaimsAsync(user);
                 studentIdNumber = claims
                     .FirstOrDefault(claim => claim.Type == IdNumberClaimType)?.Value;
+                if (string.IsNullOrWhiteSpace(studentIdNumber)
+                    && patientIdByUserId.TryGetValue(user.Id, out var fallback))
+                {
+                    studentIdNumber = string.IsNullOrWhiteSpace(fallback) ? null : fallback;
+                }
             }
 
             accounts.Add(new PendingAccountViewModel
