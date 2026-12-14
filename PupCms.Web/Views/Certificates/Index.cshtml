@@ -1,60 +1,121 @@
 @model PupCms.Web.ViewModels.AdminCertificateListViewModel
 
 @{
-    ViewData["Title"] = "Medical Certificates";
+    ViewData["Title"] = "Medical certificates";
+    var hasSearch = !string.IsNullOrWhiteSpace(Model.SearchTerm);
 }
 
-<section aria-labelledby="medical-certificates-heading">
-    <h1 id="medical-certificates-heading">Medical Certificates</h1>
+@functions {
+    static string FormatExcusedDates(DateTime from, DateTime to)
+    {
+        if (from.Date == to.Date)
+        {
+            return from.ToString("MMM d, yyyy");
+        }
+        if (from.Year == to.Year)
+        {
+            return from.ToString("MMM d") + " \u2013 " + to.ToString("MMM d, yyyy");
+        }
+        return from.ToString("MMM d, yyyy") + " \u2013 " + to.ToString("MMM d, yyyy");
+    }
+}
 
-    <form asp-action="Index" method="get" class="d-flex flex-column flex-sm-row gap-2 mb-3">
-        <div class="flex-grow-1">
-            <label asp-for="SearchTerm" class="visually-hidden">Search by reference number or student name</label>
-            <input asp-for="SearchTerm" class="form-control"
-                   placeholder="Search by reference number or student name" />
-        </div>
-        <button type="submit" class="btn btn-outline-primary">Search</button>
-        <a asp-action="Index" class="btn btn-outline-secondary">Clear</a>
+<section class="cx-page" aria-labelledby="certificates-title">
+    <header class="cx-page-head">
+        <h1 id="certificates-title" class="cx-page-title">Medical certificates</h1>
+    </header>
+
+    @if (TempData["SuccessMessage"] is string successMessage)
+    {
+        <div class="alert alert-success" role="alert">@successMessage</div>
+    }
+    @if (TempData["ErrorMessage"] is string errorMessage)
+    {
+        <div class="alert alert-danger" role="alert">@errorMessage</div>
+    }
+
+    <form asp-action="Index" method="get" class="cx-search-row">
+        <label for="cx-search-input" class="visually-hidden">Search by reference number or student name</label>
+        <input id="cx-search-input"
+               name="searchTerm"
+               value="@Model.SearchTerm"
+               class="cx-search-input"
+               placeholder="Search by reference number or student name"
+               autocomplete="off" />
+        <button type="submit" class="cx-btn cx-btn--search">Search</button>
+        <a asp-action="Index" class="cx-btn cx-btn--clear">Clear</a>
     </form>
 
-    @if (Model.Certificates.Count == 0)
-    {
-        <p>No medical certificates found.</p>
-    }
-    else
-    {
-        <div class="table-responsive">
-            <table class="table table-striped align-middle">
-                <thead>
-                    <tr>
-                        <th>Reference Number</th>
-                        <th>Student Name</th>
-                        <th>Issued date</th>
-                        <th>Excused dates</th>
-                        <th></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var certificate in Model.Certificates)
-                    {
+    <section class="cx-card" aria-labelledby="issued-certificates-heading">
+        <header class="cx-card-band">
+            <h2 id="issued-certificates-heading" class="cx-card-band-title">Issued certificates</h2>
+        </header>
+
+        @if (Model.Certificates.Count == 0)
+        {
+            <div class="cx-empty">
+                <p class="cx-empty-text">
+                    @(hasSearch
+                        ? "No certificates match your search."
+                        : "No certificates have been issued yet.")
+                </p>
+            </div>
+        }
+        else
+        {
+            <div class="cx-table-wrap">
+                <table class="cx-table">
+                    <colgroup>
+                        <col class="cx-col-ref" />
+                        <col class="cx-col-patient" />
+                        <col class="cx-col-visit" />
+                        <col class="cx-col-excused" />
+                        <col class="cx-col-issuer" />
+                        <col class="cx-col-shared" />
+                        <col class="cx-col-actions" />
+                    </colgroup>
+                    <thead>
                         <tr>
-                            <td class="text-break">@certificate.ReferenceNo</td>
-                            <td>@certificate.StudentName</td>
-                            <td>@certificate.IssuedDate.ToString("MMM d, yyyy")</td>
-                            <td>
-                                @certificate.ExcusedFrom.ToString("MMM d, yyyy")
-                                &ndash;
-                                @certificate.ExcusedTo.ToString("MMM d, yyyy")
-                            </td>
-                            <td>
-                                <a asp-action="Print" asp-route-id="@certificate.CertificateId"
-                                   asp-route-searchTerm="@Model.SearchTerm"
-                                   class="btn btn-sm btn-outline-primary">View</a>
-                            </td>
+                            <th class="cx-th">Ref. no.</th>
+                            <th class="cx-th">Patient</th>
+                            <th class="cx-th">Visit date</th>
+                            <th class="cx-th">Excused dates</th>
+                            <th class="cx-th">Issued by</th>
+                            <th class="cx-th">Shared with</th>
+                            <th class="cx-th cx-th--actions">Actions</th>
                         </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
-    }
+                    </thead>
+                    <tbody>
+                        @{ var rowEven = true; }
+                        @foreach (var certificate in Model.Certificates)
+                        {
+                            <tr class="@(rowEven ? "cx-tr--even" : "cx-tr--odd")">
+                                <td class="cx-td cx-td--break">@certificate.ReferenceNo</td>
+                                <td class="cx-td">@certificate.StudentName</td>
+                                <td class="cx-td">@certificate.VisitDate.ToString("MMM d, yyyy")</td>
+                                <td class="cx-td">@FormatExcusedDates(certificate.ExcusedFrom, certificate.ExcusedTo)</td>
+                                <td class="cx-td">@certificate.IssuedByName</td>
+                                <td class="cx-td">
+                                    <span class="cx-pill @(certificate.IsShared ? "cx-pill--shared" : "cx-pill--unshared")">
+                                        @certificate.ShareStatus
+                                    </span>
+                                </td>
+                                <td class="cx-td cx-td--actions">
+                                    <a asp-action="Print"
+                                       asp-route-id="@certificate.CertificateId"
+                                       asp-route-searchTerm="@Model.SearchTerm"
+                                       class="cx-btn cx-btn--view">View</a>
+                                    <a asp-action="Print"
+                                       asp-route-id="@certificate.CertificateId"
+                                       asp-route-searchTerm="@Model.SearchTerm"
+                                       class="cx-btn cx-btn--print">Print</a>
+                                </td>
+                            </tr>
+                            rowEven = !rowEven;
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
 </section>
