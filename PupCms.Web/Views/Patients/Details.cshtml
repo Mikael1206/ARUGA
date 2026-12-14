@@ -3,7 +3,6 @@
 @{
     ViewData["Title"] = "Patient details";
     var fullName = string.Join(" ", new[] { Model.FirstName, Model.MiddleName, Model.LastName }.Where(n => !string.IsNullOrWhiteSpace(n)));
-    var middleNameDisplay = string.IsNullOrWhiteSpace(Model.MiddleName) ? "Not provided" : Model.MiddleName;
 }
 
 <section class="app-page" aria-labelledby="patient-name">
@@ -46,7 +45,7 @@
                     </div>
                     <div class="pt-details-row">
                         <dt>Middle name</dt>
-                        <dd>@middleNameDisplay</dd>
+                        <dd>@Model.MiddleName</dd>
                     </div>
                     <div class="pt-details-row">
                         <dt>Last name</dt>
