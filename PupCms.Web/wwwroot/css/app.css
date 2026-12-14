@@ -1118,18 +1118,20 @@ body.app-shell {
   white-space: nowrap;
 }
 
-.pt-col-id { flex: 0 0 213px; }
-.pt-col-name { flex: 0 0 151px; }
-.pt-col-college { flex: 0 0 111px; }
-.pt-col-program { flex: 0 0 133px; }
-.pt-col-year { flex: 0 0 73px; }
-.pt-col-actions { flex: 0 0 200px; display: flex; gap: 14px; }
+.pt-col-id { flex: 0 0 247px; }
+.pt-col-name { flex: 0 0 197px; }
+.pt-col-college { flex: 0 0 137px; }
+.pt-col-program { flex: 0 0 159px; }
+.pt-col-year { flex: 0 0 85px; }
+.pt-col-last-visit { flex: 0 0 183px; }
+.pt-col-actions { flex: 0 0 133px; display: flex; gap: 14px; }
 
 .pt-th.pt-col-id,
 .pt-th.pt-col-name,
 .pt-th.pt-col-college,
 .pt-th.pt-col-program,
 .pt-th.pt-col-year,
+.pt-th.pt-col-last-visit,
 .pt-th.pt-col-actions {
   flex: inherit;
 }
