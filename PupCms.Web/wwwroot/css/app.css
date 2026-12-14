@@ -2051,6 +2051,7 @@ body.app-shell {
 
 .ad-table {
   width: 100%;
+  min-width: 960px;
   table-layout: fixed;
   border-collapse: collapse;
 }
@@ -2059,9 +2060,7 @@ body.app-shell {
 .ad-table td {
   padding: 12px 16px;
   vertical-align: middle;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  text-align: left;
 }
 
 .ad-table th {
@@ -2097,23 +2096,23 @@ body.app-shell {
   padding-right: 24px;
 }
 
-/* Column widths (proportional to Figma frame 372:2584) */
-.ad-col-name      { width: 17%; }
-.ad-col-email     { width: 21%; }
-.ad-col-role      { width: 9%; }
-.ad-col-student-id{ width: 9%; }
-.ad-col-registered{ width: 16%; }
-.ad-col-status    { width: 8%; }
-.ad-col-actions   { width: 20%; }
+/* Column widths (Accounts: 17+21+10+12+14+11+15 = 100) */
+.ad-col-name        { width: 17%; }
+.ad-col-email       { width: 21%; overflow-wrap: anywhere; }
+.ad-col-role        { width: 10%; }
+.ad-col-student-id  { width: 12%; }
+.ad-col-registered  { width: 14%; white-space: nowrap; }
+.ad-col-status      { width: 11%; white-space: nowrap; }
+.ad-col-actions     { width: 15%; }
 
-/* Actions cell: allow wrapping for multiple buttons */
+/* Actions cell: buttons side by side without clipping */
 .ad-table td:last-child {
-  white-space: normal;
+  white-space: nowrap;
 }
 
 .ad-actions {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 8px;
   align-items: center;
 }
@@ -2404,12 +2403,12 @@ body.app-shell {
   color: #1a2e47;
 }
 
-/* Audit table column widths */
-.ad-col-datetime  { width: 18%; }
-.ad-col-user      { width: 15%; }
-.ad-col-action    { width: 12%; }
-.ad-col-record    { width: 15%; }
-.ad-col-record-id { width: 40%; }
+/* Audit table column widths (20+17+17+19+27 = 100) */
+.ad-col-datetime    { width: 20%; white-space: nowrap; }
+.ad-col-user        { width: 17%; }
+.ad-col-action      { width: 17%; }
+.ad-col-record      { width: 19%; }
+.ad-col-record-id   { width: 27%; overflow-wrap: anywhere; }
 
 /* Audit empty state */
 .ad-audit-empty {
