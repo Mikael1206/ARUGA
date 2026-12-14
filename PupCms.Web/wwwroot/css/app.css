@@ -1320,6 +1320,11 @@ body.app-shell {
   gap: 24px;
 }
 
+/* Hide empty validation summary so it does not add gap space */
+.pt-form > .text-danger:empty {
+  display: none;
+}
+
 .pt-form-card {
   background: #ffffff;
   border: 1px solid #e2e8f0;
