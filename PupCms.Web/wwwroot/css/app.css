@@ -4827,6 +4827,499 @@ table.ad-audit-paged tbody tr.ad-row-alt td {
   line-height: 20px;
 }
 
+/* ============================================================
+   Follow-ups screens (nodes 403:1810, 403:2006)
+   ============================================================ */
+
+/* Page title */
+.fu-page-title {
+  margin: 0 0 16px;
+  color: var(--app-ink);
+  font-family: var(--app-font-ui);
+  font-size: var(--app-font-size-title);
+  font-weight: 700;
+  line-height: 52px;
+}
+
+/* TempData alerts (D3b) */
+.fu-alert {
+  border-radius: 10px;
+  font-family: var(--app-font-ui);
+  font-size: var(--app-font-size-body);
+}
+
+/* --- Search row ---------------------------------------------- */
+.fu-search-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.fu-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 50px;
+  flex: 1 1 18rem;
+  max-width: 420px;
+  padding: 0 14px;
+  background: var(--app-surface);
+  border: 1px solid #8899b0;
+  border-radius: 10px;
+}
+
+.fu-search-icon {
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.fu-search-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: var(--app-ink);
+  font-family: var(--app-font-ui);
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 24px;
+}
+
+.fu-search-input:focus {
+  outline: none;
+}
+
+.fu-search-input::placeholder {
+  color: #516078;
+}
+
+/* --- Filter chips ------------------------------------------- */
+.fu-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.fu-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  padding: 0 12px;
+  background: var(--app-surface);
+  border: 1px solid #8899b0;
+  border-radius: 8px;
+  color: #294667;
+  font-family: var(--app-font-ui);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 21px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.fu-chip:hover,
+.fu-chip:focus {
+  color: #294667;
+  background: #f0f4f8;
+  text-decoration: none;
+}
+
+.fu-chip--active {
+  background: #294667;
+  border-color: #294667;
+  color: var(--app-surface);
+}
+
+.fu-chip--active:hover,
+.fu-chip--active:focus {
+  background: #1e3452;
+  border-color: #1e3452;
+  color: var(--app-surface);
+}
+
+/* --- Card ---------------------------------------------------- */
+.fu-card {
+  background: var(--app-surface);
+  border: 1px solid #e2e8f0;
+  border-radius: var(--app-radius-panel);
+  overflow: hidden;
+  box-shadow: var(--app-shadow-panel);
+}
+
+/* Card band (Schedule page only) */
+.fu-card-band {
+  display: flex;
+  align-items: center;
+  height: 48px;
+  padding: 0 24px;
+  background: var(--app-strip-blue);
+}
+
+.fu-card-band-title {
+  margin: 0;
+  color: var(--app-ink);
+  font-family: var(--app-font-ui);
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 27px;
+}
+
+/* --- Table (List page) --------------------------------------- */
+.fu-table-wrap {
+  overflow-x: auto;
+}
+
+.fu-table {
+  table-layout: fixed;
+  width: 100%;
+  min-width: 960px;
+  border-collapse: collapse;
+  font-family: var(--app-font-ui);
+  font-size: var(--app-font-size-body);
+}
+
+.fu-table thead tr {
+  background: var(--app-strip-blue);
+}
+
+.fu-table th,
+.fu-table td {
+  padding: 14px 16px;
+  color: var(--app-ink);
+  border-bottom: 1px solid #e2e8f0;
+  vertical-align: middle;
+  text-align: left;
+}
+
+.fu-table th {
+  font-size: var(--app-font-size-table-head);
+  font-weight: 700;
+  line-height: 0.956;
+}
+
+.fu-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.fu-table td {
+  font-weight: 400;
+  line-height: 1.3;
+}
+
+/* Striping via Razor class (not :nth-child) */
+.fu-row--even {
+  background: #f6f9fc;
+}
+
+.fu-patient-name {
+  display: block;
+  font-weight: 700;
+  color: var(--app-ink);
+}
+
+.fu-patient-id {
+  display: block;
+  color: #516078;
+  font-size: var(--app-font-size-small);
+  font-weight: 400;
+}
+
+.fu-reason-cell {
+  overflow-wrap: anywhere;
+}
+
+/* --- Status pills (copy values from .vs-pill) ---------------- */
+.fu-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 21px;
+  padding: 0 12px;
+  border-radius: var(--app-radius-pill);
+  font-family: var(--app-font-ui);
+  font-size: var(--app-font-size-body);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.fu-pill--rescheduled {
+  background: #e2e8f0;
+  color: #475569;
+  border: 1px solid #64748b;
+}
+
+.fu-pill--missed {
+  background: #fef3c7;
+  color: #704609;
+  border: 1px solid #d97706;
+}
+
+.fu-pill--completed {
+  background: #d1fae5;
+  color: #065f46;
+  border: 1px solid #059669;
+}
+
+.fu-pill--cancelled {
+  background: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #dc2626;
+}
+
+/* Invented from same tokens (.vs-pill--scheduled / --ongoing / --unknown) */
+.fu-pill--scheduled {
+  background: #e0e7ff;
+  color: #392190;
+  border: 1px solid #392190;
+}
+
+.fu-pill--ongoing {
+  background: #dbeafe;
+  color: #1e40af;
+  border: 1px solid #1e40af;
+}
+
+.fu-pill--unknown {
+  background: #f3f4f6;
+  color: #6b7280;
+  border: 1px solid #9ca3af;
+}
+
+/* --- Empty state (D3b) --------------------------------------- */
+.fu-empty {
+  padding: 24px;
+}
+
+.fu-empty p {
+  margin: 0;
+  color: #516078;
+  font-family: var(--app-font-ui);
+  font-size: var(--app-font-size-body);
+  font-weight: 400;
+}
+
+/* --- Buttons ------------------------------------------------- */
+.fu-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 124px;
+  min-height: 51px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-family: var(--app-font-ui);
+  font-size: var(--app-font-size-subtitle);
+  font-weight: 500;
+  line-height: 0.956;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.fu-btn--navy {
+  color: var(--app-surface);
+  background: #294667;
+  border-color: #294667;
+}
+
+.fu-btn--navy:hover,
+.fu-btn--navy:focus {
+  color: var(--app-surface);
+  background: #1e3452;
+  border-color: #1e3452;
+}
+
+.fu-btn--outline {
+  color: #294667;
+  background: var(--app-surface);
+  border-color: #8899b0;
+}
+
+.fu-btn--outline:hover,
+.fu-btn--outline:focus {
+  color: #294667;
+  background: #f0f4f8;
+}
+
+.fu-btn--sm {
+  min-width: auto;
+  min-height: 36px;
+  padding: 0 12px;
+  font-size: var(--app-font-size-body);
+}
+
+/* --- Visit details grid (Schedule page) --------------------- */
+.fu-visit-details {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  padding: 18px 24px;
+}
+
+.fu-visit-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.fu-visit-label {
+  margin: 0;
+  color: #516078;
+  font-family: var(--app-font-ui);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 21px;
+}
+
+.fu-visit-value {
+  margin: 0;
+  color: var(--app-ink);
+  font-family: var(--app-font-ui);
+  font-size: 19px;
+  font-weight: 400;
+  line-height: 25px;
+}
+
+/* --- Form fields (Schedule page) ----------------------------- */
+.fu-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin-top: 16px;
+}
+
+.fu-form > .text-danger:empty {
+  display: none;
+}
+
+.fu-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+
+.fu-form-label {
+  color: var(--app-ink);
+  font-family: var(--app-font-ui);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 21px;
+}
+
+.fu-form-input,
+.fu-form-textarea,
+.fu-form-select {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0 14px;
+  background: var(--app-surface);
+  border: 1px solid #8899b0;
+  border-radius: 10px;
+  color: var(--app-ink);
+  font-family: var(--app-font-ui);
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 23px;
+}
+
+.fu-form-input {
+  height: 50px;
+}
+
+.fu-form-input:focus,
+.fu-form-textarea:focus,
+.fu-form-select:focus {
+  outline: none;
+  border-color: #294667;
+}
+
+.fu-form-input::placeholder {
+  color: #516078;
+}
+
+.fu-form-textarea {
+  padding-top: 12px;
+  padding-bottom: 12px;
+  resize: vertical;
+}
+
+.fu-form-select {
+  height: 50px;
+  appearance: none;
+  background-image: url('/images/app/chevron-down.svg');
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 26px 26px;
+  padding-right: 50px;
+}
+
+.fu-form-hint {
+  margin: 0;
+  color: #516078;
+  font-family: var(--app-font-ui);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 20px;
+}
+
+.fu-form-hint--danger {
+  color: #960b14;
+}
+
+/* Validation */
+.fu-validation {
+  font-family: var(--app-font-ui);
+  font-size: var(--app-font-size-small);
+}
+
+.fu-validation-summary {
+  font-family: var(--app-font-ui);
+  font-size: var(--app-font-size-body);
+}
+
+.fu-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+  padding-top: 8px;
+}
+
+/* Responsive */
+@media (max-width: 991.98px) {
+  .fu-visit-details {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .fu-form-actions {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+  }
+
+  .fu-form-actions .fu-btn {
+    width: 100%;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .fu-visit-details {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Print rules for certificate view */
 @media print {
   .cx-sheet {
