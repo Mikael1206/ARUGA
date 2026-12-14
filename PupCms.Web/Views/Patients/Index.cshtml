@@ -2,75 +2,107 @@
 
 @{
     ViewData["Title"] = "Patients";
+    var hasSearch = !string.IsNullOrWhiteSpace(Model.SearchTerm);
 }
 
-<h1>Patients</h1>
+<section class="app-page" aria-labelledby="patients-title">
+    <header class="app-page-head">
+        <h1 id="patients-title" class="app-page-title">Patients</h1>
+        <div class="app-page-actions">
+            <a asp-action="Create" class="app-btn app-btn--solid">
+                <img src="~/images/app/add.svg" alt="" width="22" height="22" />
+                Add patient
+            </a>
+        </div>
+    </header>
 
-@if (TempData["SuccessMessage"] is string successMessage)
-{
-    <div class="alert alert-success" role="alert">@successMessage</div>
-}
-@if (TempData["ErrorMessage"] is string errorMessage)
-{
-    <div class="alert alert-danger" role="alert">@errorMessage</div>
-}
+    @if (TempData["SuccessMessage"] is string successMessage)
+    {
+        <div class="alert alert-success" role="alert">@successMessage</div>
+    }
+    @if (TempData["ErrorMessage"] is string errorMessage)
+    {
+        <div class="alert alert-danger" role="alert">@errorMessage</div>
+    }
 
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
-    <form asp-action="Index" method="get" class="d-flex gap-2">
-        <div>
-            <label asp-for="SearchTerm" class="visually-hidden">Search by name or ID number</label>
-            <input asp-for="SearchTerm" class="form-control" placeholder="Search by name or ID number" />
+    <form asp-action="Index" method="get" class="pt-search-row">
+        <label asp-for="SearchTerm" class="visually-hidden">Search by name or ID number</label>
+        <div class="pt-search">
+            <img src="~/images/app/search.svg" alt="" width="22" height="22" class="pt-search-icon" />
+            <input asp-for="SearchTerm"
+                   class="pt-search-input"
+                   placeholder="Search by name or ID number"
+                   autocomplete="off" />
             <span asp-validation-for="SearchTerm" class="text-danger"></span>
         </div>
-        <button type="submit" class="btn btn-outline-primary">Search</button>
-        <a asp-action="Index" class="btn btn-outline-secondary">Clear</a>
+        <button type="submit" class="app-btn app-btn--outline">Search</button>
     </form>
-    <a asp-action="Create" class="btn btn-primary">Add patient</a>
-</div>
 
-@if (Model.Patients.Count == 0)
-{
-    <p>No patients found.</p>
-}
-else
-{
-    <div class="table-responsive">
-        <table class="table table-striped align-middle">
-            <thead>
-                <tr>
-                    <th>ID number</th>
-                    <th>Name</th>
-                    <th>Sex at birth</th>
-                    <th>Date of birth</th>
-                    <th>College</th>
-                    <th>Program</th>
-                    <th>Year level</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var patient in Model.Patients)
-                {
-                    <tr>
-                        <td>@patient.IdNumber</td>
-                        <td>@string.Join(" ", new[] { patient.FirstName, patient.MiddleName, patient.LastName }.Where(name => !string.IsNullOrWhiteSpace(name)))</td>
-                        <td>@patient.Sex</td>
-                        <td>@patient.DateOfBirth.ToString("d")</td>
-                        <td>@patient.College</td>
-                        <td>@patient.Program</td>
-                        <td>@patient.YearLevel</td>
-                        <td>
-                            <div class="d-flex flex-wrap gap-2">
-                                <a asp-action="Details" asp-route-id="@patient.PatientId" class="btn btn-sm btn-outline-primary">View</a>
-                                @* // TODO: replace with design file text *@
-                                <a asp-action="History" asp-route-id="@patient.PatientId" class="btn btn-sm btn-outline-info">History</a>
-                                <a asp-action="Edit" asp-route-id="@patient.PatientId" class="btn btn-sm btn-outline-secondary">Edit</a>
-                                <a asp-action="Delete" asp-route-id="@patient.PatientId" class="btn btn-sm btn-outline-danger">Delete</a>
+    <section class="pt-directory" aria-labelledby="directory-heading">
+        <header class="pt-directory-head">
+            <h2 id="directory-heading">All patients</h2>
+        </header>
+
+        @if (Model.Patients.Count == 0 && !hasSearch)
+        {
+            <div class="pt-empty">
+                <p class="pt-empty-title">No patients yet</p>
+                <p class="pt-empty-sub">Add the first patient to get started.</p>
+            </div>
+        }
+        else if (Model.Patients.Count == 0 && hasSearch)
+        {
+            <div class="pt-no-results">
+                <div class="pt-feedback" role="status">
+                    <img src="~/images/app/info.svg" alt="" width="22" height="22" class="pt-feedback-icon" />
+                    <div class="pt-feedback-body">
+                        <p class="pt-feedback-title">No patients found</p>
+                        <p class="pt-feedback-sub">Try a different name or ID number, or add a new patient.</p>
+                    </div>
+                    <a asp-action="Index" class="pt-clear-btn">Clear search</a>
+                </div>
+                <p class="pt-match-count">0 matching patients</p>
+            </div>
+        }
+        else
+        {
+            <div class="pt-table">
+                <div class="pt-thead">
+                    <div class="pt-th pt-col-id">ID number</div>
+                    <div class="pt-th pt-col-name">Name</div>
+                    <div class="pt-th pt-col-college">College</div>
+                    <div class="pt-th pt-col-program">Program</div>
+                    <div class="pt-th pt-col-year">Year</div>
+                    <div class="pt-th pt-col-actions">Actions</div>
+                </div>
+                <div class="pt-tbody">
+                    @foreach (var patient in Model.Patients)
+                    {
+                        <div class="pt-row">
+                            <div class="pt-col pt-col-id">@patient.IdNumber</div>
+                            <div class="pt-col pt-col-name">
+                                @string.Join(" ", new[] { patient.FirstName, patient.MiddleName, patient.LastName }.Where(name => !string.IsNullOrWhiteSpace(name)))
                             </div>
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
+                            <div class="pt-col pt-col-college">@patient.College</div>
+                            <div class="pt-col pt-col-program">@patient.Program</div>
+                            <div class="pt-col pt-col-year">@patient.YearLevel</div>
+                            <div class="pt-col pt-col-actions">
+                                <a asp-action="Details" asp-route-id="@patient.PatientId" class="pt-action">View</a>
+                                <a asp-action="History" asp-route-id="@patient.PatientId" class="pt-action">History</a>
+                                <a asp-action="Edit" asp-route-id="@patient.PatientId" class="pt-action">Edit</a>
+                                <a asp-action="Delete" asp-route-id="@patient.PatientId" class="pt-action pt-action--danger">Delete</a>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+            <div class="pt-footer">
+                Showing @Model.Patients.Count @(Model.Patients.Count == 1 ? "patient" : "patients")
+            </div>
+        }
+    </section>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
 }
