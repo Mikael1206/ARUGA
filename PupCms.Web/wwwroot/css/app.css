@@ -4582,3 +4582,264 @@ table.ad-audit-paged tbody tr.ad-row-alt td {
   line-height: 24px;
 }
 
+/* ============================================================
+   Certificates view/print page (node 372:4972)
+   ============================================================ */
+
+.cx-view-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.cx-view-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.cx-back-link {
+  color: #294667;
+  font-family: var(--app-font-ui);
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 24px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.cx-back-link:hover,
+.cx-back-link:focus {
+  color: #14233f;
+  text-decoration: underline;
+}
+
+.cx-toolbar-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.cx-btn--outline {
+  height: 42px;
+  padding: 0 16px;
+  background: #ffffff;
+  border: 1px solid #8899b0;
+  border-radius: 8px;
+  color: #294667;
+  font-family: var(--app-font-ui);
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 23px;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.cx-btn--outline:hover,
+.cx-btn--outline:focus {
+  background: #f5f7fa;
+  border-color: #8899b0;
+  color: #294667;
+}
+
+.cx-btn--primary {
+  height: 42px;
+  padding: 0 16px;
+  background: #294667;
+  border: 1px solid #294667;
+  border-radius: 8px;
+  color: #ffffff;
+  font-family: var(--app-font-ui);
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 23px;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.cx-btn--primary:hover,
+.cx-btn--primary:focus {
+  background: #14233f;
+  border-color: #14233f;
+  color: #ffffff;
+}
+
+/* Paper card */
+.cx-sheet {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+  box-shadow: 0 5px 8px rgba(20, 36, 64, 0.09);
+  max-width: 650px;
+  width: 100%;
+  margin-inline: auto;
+  padding: 43px 48px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 758px;
+}
+
+.cx-sheet-header {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.cx-sheet-university {
+  margin: 0;
+  color: #14233f;
+  font-family: var(--app-font-ui);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 24px;
+}
+
+.cx-sheet-department {
+  margin: 3px 0 0;
+  color: #294667;
+  font-family: var(--app-font-ui);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 21px;
+}
+
+.cx-sheet-rule {
+  border: 0;
+  border-top: 2px solid #294667;
+  margin: 16px 0 0;
+}
+
+.cx-sheet-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.cx-sheet-title {
+  margin: 0 0 6px;
+  text-align: center;
+  color: #14233f;
+  font-family: var(--app-font-ui);
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 44px;
+}
+
+.cx-sheet-ref {
+  margin: 0 0 20px;
+  text-align: center;
+  color: #516078;
+  font-family: var(--app-font-ui);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 21px;
+}
+
+.cx-sheet-paragraph {
+  margin: 0 0 18px;
+  color: #14233f;
+  font-family: var(--app-font-ui);
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 29px;
+  text-align: left;
+}
+
+.cx-sheet-paragraph strong {
+  font-weight: 700;
+}
+
+.cx-sheet-remarks {
+  margin: 0 0 18px;
+  color: #14233f;
+  font-family: var(--app-font-ui);
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 24px;
+}
+
+.cx-sheet-remarks strong {
+  font-weight: 700;
+}
+
+.cx-sheet-spacer {
+  flex: 1;
+}
+
+.cx-sheet-issued {
+  margin: 0 0 17px;
+  color: #294667;
+  font-family: var(--app-font-ui);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 22px;
+}
+
+.cx-sheet-signature {
+  margin: 0 0 17px;
+}
+
+.cx-sheet-signature-line {
+  width: 214px;
+  height: 1px;
+  background: #294667;
+  margin-bottom: 6px;
+}
+
+.cx-sheet-clinician {
+  margin: 0;
+  color: #14233f;
+  font-family: var(--app-font-ui);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 23px;
+}
+
+.cx-sheet-clinician-label {
+  margin: 0;
+  color: #516078;
+  font-family: var(--app-font-ui);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 20px;
+}
+
+.cx-sheet-footer {
+  margin-top: 17px;
+}
+
+.cx-sheet-footer p {
+  margin: 0;
+  color: #516078;
+  font-family: var(--app-font-ui);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+}
+
+/* Print rules for certificate view */
+@media print {
+  .cx-sheet {
+    box-shadow: none;
+    border: 0;
+    border-radius: 0;
+    margin: 0;
+    max-width: 100%;
+    min-height: auto;
+  }
+
+  body {
+    background: #ffffff;
+  }
+}
+
