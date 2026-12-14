@@ -201,6 +201,10 @@ body.app-shell {
 .app-row {
   flex-wrap: nowrap;
   margin: 0;
+  /* Flex items default to min-width:auto, which would size this row to its
+     content's min-content (the wide data tables) and push horizontal page
+     scroll on narrow viewports instead of letting .table-responsive scroll. */
+  min-width: 0;
 }
 
 .app-row > * {
@@ -245,7 +249,7 @@ body.app-shell {
     width: var(--app-rail-width);
   }
 
-  .app-sidebar-body {
+  .app-sidebar .app-sidebar-body {
     display: flex;
     flex: 1 1 auto;
     flex-direction: column;
@@ -400,6 +404,7 @@ body.app-shell {
 
 .app-nav-label {
   display: none;
+  white-space: nowrap;
 }
 
 .app-shell--expanded .app-nav-label {
@@ -695,6 +700,11 @@ body.app-shell {
 }
 
 .app-table-wrap {
+  /* Positioned so absolutely-positioned descendants (Bootstrap's
+     .visually-hidden header cells) use this scroll container as their
+     containing block and get clipped by it instead of widening the
+     document on narrow viewports. */
+  position: relative;
   padding: 0 17px;
 }
 
