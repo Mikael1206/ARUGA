@@ -99,6 +99,12 @@
    ============================================================ */
 
 body.app-shell {
+  /* The shell is a full-viewport flex column (header above, page frame
+     below) so the page frame can stretch to the bottom edge of the
+     screen instead of stopping at its content height. */
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
   color: var(--app-ink);
   background: var(--app-navy);
   font-family: var(--app-font-ui);
@@ -194,6 +200,14 @@ body.app-shell {
 /* --- Page frame -------------------------------------------- */
 
 .app-body {
+  /* Page frame: flex row holding sidebar + main, stretched below the
+     header. The explicit min-height guarantees it spans the viewport
+     even when page content is shorter than the screen, so the canvas
+     never leaves a dark band at the bottom. */
+  display: flex;
+  flex-direction: row;
+  flex: 1 1 auto;
+  min-height: calc(100vh - var(--app-header-height));
   padding: 0;
   background: var(--app-navy);
 }
@@ -224,7 +238,10 @@ body.app-shell {
 
 @media (min-width: 992px) {
   .app-main {
-    border-radius: 50px 0 0 50px;
+    /* Rounded only at the top-left where the canvas meets the header and
+       sidebar; the bottom-left stays square and sits flush with the
+       bottom edge of the viewport. */
+    border-radius: 50px 0 0 0;
   }
 }
 
@@ -240,6 +257,10 @@ body.app-shell {
     display: flex;
     flex: 0 0 auto;
     flex-direction: column;
+    /* Full-height column: together with the footer's margin-top:auto this
+       pins the user/institution block flush to the bottom of the
+       viewport (matches the Figma frame). */
+    min-height: 100%;
     width: var(--app-sidebar-width);
     padding: 13px 0 19px;
     transition: width 150ms ease;
