@@ -183,19 +183,39 @@ public sealed class CertificateService : ICertificateService
                         ? " "
                         : " " + certificate.Patient.MiddleName + " ")
                     + certificate.Patient.LastName,
+                VisitDate = certificate.Visit.VisitDate,
                 IssuedDate = certificate.IssuedDate,
                 ExcusedFrom = certificate.ExcusedFrom,
-                ExcusedTo = certificate.ExcusedTo
+                ExcusedTo = certificate.ExcusedTo,
+                IssuedByName = certificate.IssuedBy.FullName,
+                IsShared = certificate.Shares.Any(share => share.RevokedAt == null),
+                ShareStatus = certificate.Shares.Any(share => share.RevokedAt == null)
+                    ? "Shared with " + certificate.Shares
+                        .Where(share => share.RevokedAt == null)
+                        .OrderBy(share => share.SharedAt)
+                        .Select(share => share.Professor.FullName)
+                        .FirstOrDefault()
+                    : "Not shared"
             });
 
-        var terms = searchTerm?.Split(
-            ' ',
-            StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries) ?? [];
-        foreach (var term in terms)
+        var normalizedSearch = searchTerm?.Trim();
+        if (!string.IsNullOrWhiteSpace(normalizedSearch))
         {
+            if (normalizedSearch.Length > 100)
+            {
+                normalizedSearch = normalizedSearch[..100];
+            }
+
+            var escapedSearch = normalizedSearch
+                .Replace("\\", "\\\\")
+                .Replace("%", "\\%")
+                .Replace("_", "\\_")
+                .Replace("[", "\\[");
+            var likePattern = "%" + escapedSearch + "%";
+
             query = query.Where(certificate =>
-                certificate.ReferenceNo.Contains(term)
-                || certificate.StudentName.Contains(term));
+                EF.Functions.Like(certificate.ReferenceNo, likePattern, "\\")
+                || EF.Functions.Like(certificate.StudentName, likePattern, "\\"));
         }
 
         return await query

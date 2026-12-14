@@ -52,7 +52,7 @@ public sealed class CertificatesControllerTests
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
         Assert.DoesNotContain(itemProperties, name => name.Contains("Assessment", StringComparison.OrdinalIgnoreCase));
         Assert.DoesNotContain(itemProperties, name => name.Contains("Diagnosis", StringComparison.OrdinalIgnoreCase));
-        Assert.DoesNotContain(itemProperties, name => name.Contains("Visit", StringComparison.OrdinalIgnoreCase));
+        Assert.DoesNotContain(itemProperties, name => name.Contains("VisitId", StringComparison.OrdinalIgnoreCase));
     }
 
     [Fact]
