@@ -144,16 +144,6 @@ a:hover {
   color: var(--clinic-muted);
 }
 
-.clinic-footer {
-  padding: 1.25rem 1.5rem;
-  color: var(--clinic-muted);
-  background: var(--clinic-surface);
-  border-top: 1px solid var(--clinic-border);
-  font-size: 0.9rem;
-  line-height: 1.6;
-  text-align: center;
-}
-
 .public-layout {
   display: flex;
   flex-direction: column;
@@ -321,7 +311,6 @@ a:hover {
 
   .clinic-header,
   .clinic-sidebar,
-  .clinic-footer,
   .student-certificate-actions {
     display: none !important;
   }
