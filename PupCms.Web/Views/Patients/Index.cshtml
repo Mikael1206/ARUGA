@@ -73,13 +73,11 @@
                     <div class="pt-th pt-col-college">College</div>
                     <div class="pt-th pt-col-program">Program</div>
                     <div class="pt-th pt-col-year">Year</div>
-                    <div class="pt-th pt-col-last-visit">Last visit</div>
                     <div class="pt-th pt-col-actions">Actions</div>
                 </div>
                 <div class="pt-tbody">
                     @foreach (var patient in Model.Patients)
                     {
-                        var lastVisit = patient.Visits?.OrderByDescending(v => v.VisitDate).FirstOrDefault()?.VisitDate;
                         <div class="pt-row">
                             <div class="pt-col pt-col-id">@patient.IdNumber</div>
                             <div class="pt-col pt-col-name">
@@ -88,10 +86,11 @@
                             <div class="pt-col pt-col-college">@patient.College</div>
                             <div class="pt-col pt-col-program">@patient.Program</div>
                             <div class="pt-col pt-col-year">@patient.YearLevel</div>
-                            <div class="pt-col pt-col-last-visit">@(lastVisit.HasValue ? lastVisit.Value.ToString("MMM d, yyyy") : "—")</div>
                             <div class="pt-col pt-col-actions">
                                 <a asp-action="Details" asp-route-id="@patient.PatientId" class="pt-action">View</a>
+                                <a asp-action="History" asp-route-id="@patient.PatientId" class="pt-action">History</a>
                                 <a asp-action="Edit" asp-route-id="@patient.PatientId" class="pt-action">Edit</a>
+                                <a asp-action="Delete" asp-route-id="@patient.PatientId" class="pt-action pt-action--danger">Delete</a>
                             </div>
                         </div>
                     }
