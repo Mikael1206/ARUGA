@@ -1342,7 +1342,7 @@ body.app-shell {
 
 .pt-form-card-body {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px;
   padding: 24px;
 }
@@ -1351,6 +1351,7 @@ body.app-shell {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  min-width: 0;
 }
 
 .pt-label {
@@ -1364,6 +1365,9 @@ body.app-shell {
 .pt-input,
 .pt-select {
   height: 50px;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
   padding: 0 14px;
   background: #ffffff;
   border: 1px solid #8899b0;
@@ -1373,6 +1377,9 @@ body.app-shell {
   font-size: 17px;
   font-weight: 400;
   line-height: 23px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .pt-input:focus,
