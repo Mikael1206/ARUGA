@@ -1,29 +1,30 @@
 @model PupCms.Web.ViewModels.MedicineFormViewModel
-@using PupCms.Web.Messages
 
-<div class="mb-3">
-    <label asp-for="Name" class="form-label"></label>
-    <input asp-for="Name" class="form-control" />
-    <span asp-validation-for="Name" class="text-danger"></span>
-</div>
-<div class="mb-3">
-    <label asp-for="Unit" class="form-label"></label>
-    <input asp-for="Unit" class="form-control" placeholder="tablet, bottle, sachet" />
-    <span asp-validation-for="Unit" class="text-danger"></span>
-</div>
-<div class="mb-3">
-    <label asp-for="StockQuantity" class="form-label"></label>
-    <input asp-for="StockQuantity" class="form-control" type="number" min="0" max="100000" step="1" />
-    <span asp-validation-for="StockQuantity" class="text-danger"></span>
-</div>
-<div class="mb-3">
-    <label asp-for="ReorderLevel" class="form-label"></label>
-    <input asp-for="ReorderLevel" class="form-control" type="number" min="0" max="100000" step="1" />
-    <div class="form-text">You will be warned when stock reaches this number.</div>
-    <span asp-validation-for="ReorderLevel" class="text-danger"></span>
-</div>
-<div class="mb-3">
-    <label asp-for="ExpiryDate" class="form-label"></label>
-    <input asp-for="ExpiryDate" class="form-control" type="date" />
-    <span asp-validation-for="ExpiryDate" class="text-danger"></span>
+<div class="md-form-card-body">
+    <div class="md-field">
+        <label asp-for="Name" class="md-label"></label>
+        <input asp-for="Name" class="md-input" />
+        <span asp-validation-for="Name" class="md-validation"></span>
+    </div>
+    <div class="md-field">
+        <label asp-for="Unit" class="md-label"></label>
+        <input asp-for="Unit" class="md-input" placeholder="tablet, bottle, sachet" />
+        <span asp-validation-for="Unit" class="md-validation"></span>
+    </div>
+    <div class="md-field">
+        <label asp-for="StockQuantity" class="md-label"></label>
+        <input asp-for="StockQuantity" class="md-input" type="number" min="0" max="100000" step="1" />
+        <span asp-validation-for="StockQuantity" class="md-validation"></span>
+    </div>
+    <div class="md-field">
+        <label asp-for="ReorderLevel" class="md-label"></label>
+        <input asp-for="ReorderLevel" class="md-input" type="number" min="0" max="100000" step="1" />
+        <div class="md-hint">You will be warned when stock reaches this number.</div>
+        <span asp-validation-for="ReorderLevel" class="md-validation"></span>
+    </div>
+    <div class="md-field">
+        <label asp-for="ExpiryDate" class="md-label"></label>
+        <input asp-for="ExpiryDate" class="md-input" type="date" />
+        <span asp-validation-for="ExpiryDate" class="md-validation"></span>
+    </div>
 </div>
