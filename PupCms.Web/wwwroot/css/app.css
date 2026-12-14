@@ -1312,7 +1312,6 @@ body.app-shell {
   display: flex;
   flex-direction: column;
   gap: 24px;
-  max-width: 1263px;
 }
 
 .pt-form {
