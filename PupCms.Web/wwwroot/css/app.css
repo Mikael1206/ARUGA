@@ -1308,11 +1308,17 @@ body.app-shell {
 
 
 /* Form cards (Add/Edit patient) */
+.pt-page-body {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 1263px;
+}
+
 .pt-form {
   display: flex;
   flex-direction: column;
   gap: 24px;
-  max-width: 1079px;
 }
 
 .pt-form-card {
@@ -1411,9 +1417,18 @@ body.app-shell {
 
 .pt-form-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 16px;
-  justify-content: flex-end;
+  justify-content: space-between;
+  align-items: center;
   padding-top: 8px;
+}
+
+.pt-form-actions-start {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
 }
 
 .pt-form-actions .app-btn {
@@ -1433,7 +1448,13 @@ body.app-shell {
     flex-direction: column-reverse;
   }
 
-  .pt-form-actions .app-btn {
+  .pt-form-actions .app-btn,
+  .pt-form-actions .pt-delete-btn {
+    width: 100%;
+  }
+
+  .pt-form-actions-start {
+    flex-direction: column-reverse;
     width: 100%;
   }
 }
@@ -1496,14 +1517,8 @@ body.app-shell {
 .pt-followups-table .pt-col-status { flex: 0 0 150px; }
 .pt-followups-table .pt-col-visit { flex: 0 0 120px; }
 
-/* Delete button section */
-.pt-delete-section {
-  margin-top: 32px;
-  display: flex;
-  justify-content: flex-end;
-}
-
-.pt-delete-btn {
+/* Delete button (inside form-actions row) */
+.pt-form-actions .pt-delete-btn {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1519,10 +1534,11 @@ body.app-shell {
   line-height: 23px;
   text-decoration: none;
   transition: background 0.15s ease;
+  white-space: nowrap;
 }
 
-.pt-delete-btn:hover,
-.pt-delete-btn:focus {
+.pt-form-actions .pt-delete-btn:hover,
+.pt-form-actions .pt-delete-btn:focus {
   background: #7a0911;
   color: #ffffff;
 }
