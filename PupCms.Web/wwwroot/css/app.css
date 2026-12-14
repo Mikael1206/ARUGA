@@ -1346,10 +1346,27 @@ body.app-shell {
 }
 
 .pt-form-card-body {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  display: flex;
+  flex-direction: column;
   gap: 20px;
   padding: 24px;
+}
+
+.pt-field-row {
+  display: grid;
+  gap: 20px;
+}
+
+.pt-field-row--2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.pt-field-row--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.pt-field-row--4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
 .pt-field {
@@ -1439,8 +1456,9 @@ body.app-shell {
 
 /* Responsive: single column on small screens */
 @media (max-width: 991.98px) {
-  .pt-form-card-body {
-    grid-template-columns: 1fr;
+  .pt-field-row--3,
+  .pt-field-row--4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .pt-form-actions {
@@ -1455,6 +1473,14 @@ body.app-shell {
   .pt-form-actions-start {
     flex-direction: column-reverse;
     width: 100%;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .pt-field-row--2,
+  .pt-field-row--3,
+  .pt-field-row--4 {
+    grid-template-columns: 1fr;
   }
 }
 
