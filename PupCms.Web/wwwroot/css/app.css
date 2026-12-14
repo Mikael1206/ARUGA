@@ -2201,15 +2201,15 @@ body.app-shell {
 .ad-btn--deactivate,
 .ad-btn--activate {
   background: #ffffff;
-  border-color: #294667;
-  color: #294667;
+  border-color: #075cd8;
+  color: #075cd8;
 }
 
 .ad-btn--deactivate:hover,
 .ad-btn--deactivate:focus,
 .ad-btn--activate:hover,
 .ad-btn--activate:focus {
-  background: #294667;
+  background: #075cd8;
   color: #ffffff;
 }
 
