@@ -4,53 +4,59 @@
     ViewData["Title"] = "Edit patient";
 }
 
-<h1 class="h3 mb-3">Edit patient</h1>
+<section class="app-page">
+    <header class="app-page-head">
+        <h1 class="app-page-title">Edit patient</h1>
+    </header>
 
-<form asp-action="Edit" method="post">
-    @Html.AntiForgeryToken()
-    <div asp-validation-summary="All" class="text-danger"></div>
-    <input asp-for="PatientId" type="hidden" />
-    <span asp-validation-for="PatientId" class="text-danger"></span>
-    <partial name="_PatientFields" model="Model" />
-    <button type="submit" class="btn btn-primary">Save changes</button>
-    <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
-</form>
+    <form asp-action="Edit" method="post" class="pt-form">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="All" class="text-danger"></div>
+        <input asp-for="PatientId" type="hidden" />
+        <span asp-validation-for="PatientId" class="text-danger"></span>
+        <partial name="_PatientFields" model="Model" />
+        <div class="pt-form-actions">
+            <button type="submit" class="app-btn app-btn--solid">Save changes</button>
+            <a asp-action="Index" class="app-btn app-btn--outline">Cancel</a>
+        </div>
+    </form>
 
-<section class="mt-4" aria-labelledby="patient-follow-ups-heading">
-    <h2 id="patient-follow-ups-heading" class="h5 mb-3">Follow-up history</h2>
-    @if (Model.FollowUps.Count == 0)
-    {
-        <p class="text-muted">This patient has no follow-ups.</p>
-    }
-    else
-    {
-        <div class="table-responsive">
-            <table class="table table-striped align-middle">
-                <thead>
-                    <tr>
-                        <th scope="col">Scheduled for</th>
-                        <th scope="col">Reason</th>
-                        <th scope="col">Status</th>
-                        <th scope="col">Visit</th>
-                    </tr>
-                </thead>
-                <tbody>
+    <section class="pt-followups" aria-labelledby="patient-follow-ups-heading">
+        <h2 id="patient-follow-ups-heading" class="pt-followups-title">Follow-up history</h2>
+        @if (Model.FollowUps.Count == 0)
+        {
+            <p class="pt-followups-empty">This patient has no follow-ups.</p>
+        }
+        else
+        {
+            <div class="pt-followups-table">
+                <div class="pt-thead">
+                    <div class="pt-th pt-col-scheduled">Scheduled for</div>
+                    <div class="pt-th pt-col-reason">Reason</div>
+                    <div class="pt-th pt-col-status">Status</div>
+                    <div class="pt-th pt-col-visit">Visit</div>
+                </div>
+                <div class="pt-tbody">
                     @foreach (var followUp in Model.FollowUps)
                     {
-                        <tr>
-                            <td>@followUp.ScheduledDate.ToString("MMM d, yyyy h:mm tt")</td>
-                            <td>@followUp.Reason</td>
-                            <td>@followUp.Status</td>
-                            <td>
+                        <div class="pt-row">
+                            <div class="pt-col pt-col-scheduled">@followUp.ScheduledDate.ToString("MMM d, yyyy h:mm tt")</div>
+                            <div class="pt-col pt-col-reason">@followUp.Reason</div>
+                            <div class="pt-col pt-col-status">@followUp.Status</div>
+                            <div class="pt-col pt-col-visit">
                                 <a asp-controller="Visits" asp-action="Details" asp-route-id="@followUp.VisitId"
-                                   class="btn btn-sm btn-outline-primary">View visit</a>
-                            </td>
-                        </tr>
+                                   class="pt-action">View visit</a>
+                            </div>
+                        </div>
                     }
-                </tbody>
-            </table>
-        </div>
-    }
+                </div>
+            </div>
+        }
+    </section>
+
+    <div class="pt-delete-section">
+        <a asp-action="Delete" asp-route-id="@Model.PatientId" class="pt-delete-btn">Delete patient</a>
+    </div>
 </section>
 
 @section Scripts {

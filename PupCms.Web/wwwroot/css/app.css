@@ -1427,3 +1427,111 @@ body.app-shell {
     width: 100%;
   }
 }
+
+/* Follow-up history section (Edit patient) */
+.pt-followups {
+  margin-top: 32px;
+}
+
+.pt-followups-title {
+  margin: 0 0 16px;
+  color: #14233f;
+  font-family: var(--app-font-ui);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 29px;
+}
+
+.pt-followups-empty {
+  margin: 0;
+  color: #516078;
+  font-family: var(--app-font-ui);
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 23px;
+}
+
+.pt-followups-table {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.pt-followups-table .pt-thead,
+.pt-followups-table .pt-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 0 20px;
+}
+
+.pt-followups-table .pt-thead {
+  height: 48px;
+  background: #f6f9fc;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.pt-followups-table .pt-row {
+  min-height: 52px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.pt-followups-table .pt-row:last-child {
+  border-bottom: 0;
+}
+
+.pt-followups-table .pt-col-scheduled { flex: 0 0 200px; }
+.pt-followups-table .pt-col-reason { flex: 1; }
+.pt-followups-table .pt-col-status { flex: 0 0 150px; }
+.pt-followups-table .pt-col-visit { flex: 0 0 120px; }
+
+/* Delete button section */
+.pt-delete-section {
+  margin-top: 32px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.pt-delete-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 51px;
+  padding: 0 24px;
+  background: #960b14ad;
+  border: 1px solid #980a0a;
+  border-radius: 10px;
+  color: #ffffff;
+  font-family: var(--app-font-ui);
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 23px;
+  text-decoration: none;
+  transition: background 0.15s ease;
+}
+
+.pt-delete-btn:hover,
+.pt-delete-btn:focus {
+  background: #7a0911;
+  color: #ffffff;
+}
+
+/* Responsive: stack follow-ups table on small screens */
+@media (max-width: 991.98px) {
+  .pt-followups-table .pt-thead {
+    display: none;
+  }
+
+  .pt-followups-table .pt-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 16px 20px;
+  }
+
+  .pt-followups-table .pt-col {
+    flex: none;
+    width: 100%;
+  }
+}
