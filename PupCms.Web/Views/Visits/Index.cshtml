@@ -4,150 +4,50 @@
     ViewData["Title"] = "Visits";
 }
 
-<style>
-    body:has(.visits-directory) {
-        background: #f4f6f9;
-    }
+<section class="vs-page" aria-labelledby="visits-title">
+    <h1 class="vs-page-title" id="visits-title">Visits</h1>
 
-    .visits-directory {
-        display: grid;
-        gap: 1.25rem;
-    }
-
-    .visits-directory h1 {
-        margin: 0;
-        color: #172b4d;
-    }
-
-    .visits-directory-filters {
-        display: grid;
-        grid-template-columns: minmax(14rem, 2fr) minmax(12rem, 1fr) minmax(9rem, 0.75fr);
-        gap: 0.75rem;
-    }
-
-    .visits-directory-search {
-        position: relative;
-    }
-
-    .visits-directory-search svg {
-        position: absolute;
-        top: 50%;
-        left: 0.85rem;
-        width: 1.1rem;
-        height: 1.1rem;
-        color: #667085;
-        transform: translateY(-50%);
-        pointer-events: none;
-    }
-
-    .visits-directory-search .form-control {
-        padding-left: 2.5rem;
-    }
-
-    .visits-directory-card {
-        overflow: hidden;
-        background: #fff;
-        border: 1px solid #e1e6ed;
-        border-radius: 0.85rem;
-        box-shadow: 0 0.25rem 0.75rem rgba(23, 43, 77, 0.05);
-    }
-
-    .visits-directory-card-header {
-        padding: 1rem 1.25rem;
-        color: #172b4d;
-        background: #eaf2ff;
-        border-bottom: 1px solid #e1e6ed;
-        font-weight: 700;
-    }
-
-    .visits-directory-table {
-        min-width: 800px;
-        margin: 0;
-        color: #172b4d;
-    }
-
-    .visits-directory-table th {
-        color: #526174;
-        font-size: 0.82rem;
-        font-weight: 600;
-        white-space: nowrap;
-    }
-
-    .visits-directory-table > :not(caption) > * > * {
-        padding: 0.85rem 1rem;
-        border-bottom-color: #e6eaf0;
-    }
-
-    .visits-directory-table tbody tr:last-child > * {
-        border-bottom: 0;
-    }
-
-    .visits-directory-link {
-        font-weight: 600;
-        text-decoration: underline;
-        text-underline-offset: 0.15em;
-        white-space: nowrap;
-    }
-
-    .visits-directory-footer {
-        padding: 0.9rem 1.25rem;
-        color: #667085;
-        border-top: 1px solid #e6eaf0;
-        font-size: 0.9rem;
-    }
-
-    .visits-directory-empty {
-        margin: 0;
-        padding: 1.5rem 1.25rem;
-        color: #667085;
-        text-align: center;
-    }
-
-    @@media (max-width: 767.98px) {
-        .visits-directory-filters {
-            grid-template-columns: 1fr;
-        }
-    }
-</style>
-
-<section class="visits-directory">
-    <h1>Visits</h1>
-
-    <form asp-action="Index" method="get" class="visits-directory-filters">
-        <div class="visits-directory-search">
+    <form asp-action="Index" method="get" class="vs-directory-filters">
+        <div class="vs-directory-search">
             <label asp-for="SearchTerm" class="visually-hidden">Search by name or ID number</label>
-            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.8" />
-                <path d="m16 16 4.2 4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
-            </svg>
-            <input asp-for="SearchTerm" class="form-control" placeholder="Search by name or ID number" />
+            <img src="~/images/app/search.svg" alt="" width="22" height="22" class="vs-directory-search-icon" />
+            <input asp-for="SearchTerm" class="vs-directory-search-input" placeholder="Search by name or ID number" />
         </div>
         <div>
             <label asp-for="College" class="visually-hidden">College</label>
-            <select asp-for="College" asp-items="Model.Colleges" class="form-select"
+            <select asp-for="College" asp-items="Model.Colleges" class="vs-filter-select"
                     onchange="this.form.requestSubmit()">
-                <option value="">All colleges</option>
+                <option value="">College</option>
             </select>
         </div>
         <div>
             <label asp-for="YearLevel" class="visually-hidden">Year level</label>
-            <select asp-for="YearLevel" asp-items="Model.YearLevels" class="form-select"
+            <select asp-for="YearLevel" asp-items="Model.YearLevels" class="vs-filter-select"
                     onchange="this.form.requestSubmit()">
-                <option value="">All year levels</option>
+                <option value="">Year level</option>
             </select>
         </div>
     </form>
 
-    <section class="visits-directory-card" aria-labelledby="visit-directory-title">
-        <div class="visits-directory-card-header" id="visit-directory-title">Patient visit directory</div>
+    <section class="vs-card" aria-labelledby="visit-directory-title">
+        <div class="vs-card-head" id="visit-directory-title">Patient visit directory</div>
         @if (Model.Patients.Count == 0)
         {
-            <p class="visits-directory-empty">No patients with visits match your search and filters.</p>
+            <p class="vs-empty">No patients with visits match your search and filters.</p>
         }
         else
         {
-            <div class="table-responsive">
-                <table class="table align-middle visits-directory-table">
+            <div class="vs-table-wrap">
+                <table class="vs-table vs-directory-table">
+                    <colgroup>
+                        <col style="width: 14%" />
+                        <col style="width: 20%" />
+                        <col style="width: 14%" />
+                        <col style="width: 14%" />
+                        <col style="width: 8%" />
+                        <col style="width: 14%" />
+                        <col style="width: 16%" />
+                    </colgroup>
                     <thead>
                         <tr>
                             <th scope="col">ID number</th>
@@ -170,8 +70,8 @@
                                 <td>@patient.YearLevel</td>
                                 <td>@patient.LastVisitDateText</td>
                                 <td>
-                                    <a class="visits-directory-link" asp-controller="Patients"
-                                       asp-action="History" asp-route-id="@patient.PatientId">View visits</a>
+                                    <a class="vs-directory-link" asp-controller="Visits"
+                                       asp-action="Patient" asp-route-patientId="@patient.PatientId">View visits</a>
                                 </td>
                             </tr>
                         }
@@ -179,7 +79,7 @@
                 </table>
             </div>
         }
-        <div class="visits-directory-footer">
+        <div class="vs-directory-footer">
             Showing @Model.Patients.Count of @Model.TotalPatients patients
         </div>
     </section>

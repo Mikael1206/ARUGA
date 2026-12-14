@@ -1,0 +1,122 @@
+@model PupCms.Web.ViewModels.VisitFormViewModel
+@using PupCms.Web.Messages
+
+<section class="vs-card" aria-labelledby="dispensed-medicines-heading">
+    <div class="vs-card-head" id="dispensed-medicines-heading">Medicines given (optional)</div>
+    <div class="vs-card-body">
+        <div id="dispensed-medicine-rows" class="vs-medicine-rows">
+            @for (var index = 0; index < Model.DispensedMedicines.Count; index++)
+            {
+                <div class="vs-medicine-row" data-dispensed-medicine-row>
+                    <div class="vs-medicine-field vs-medicine-select">
+                        <label asp-for="DispensedMedicines[index].MedicineId"
+                               class="vs-field-label" data-label-for="MedicineId">Medicine</label>
+                        <select asp-for="DispensedMedicines[index].MedicineId"
+                                asp-items="Model.MedicineOptions"
+                                class="vs-field-select" data-field="MedicineId">
+                            <option value="">@DispensingMessages.ChooseMedicine</option>
+                        </select>
+                        <span asp-validation-for="DispensedMedicines[index].MedicineId"
+                              class="text-danger" data-validation-for="MedicineId"></span>
+                    </div>
+                    <div class="vs-medicine-field vs-medicine-quantity">
+                        <label asp-for="DispensedMedicines[index].Quantity"
+                               class="vs-field-label" data-label-for="Quantity">Quantity</label>
+                        <input asp-for="DispensedMedicines[index].Quantity"
+                               class="vs-field-input" type="number" min="1" step="1" data-field="Quantity" />
+                        <span asp-validation-for="DispensedMedicines[index].Quantity"
+                              class="text-danger" data-validation-for="Quantity"></span>
+                    </div>
+                    <div class="vs-medicine-field vs-medicine-remove">
+                        <button type="button" class="vs-btn vs-btn--red-outline" data-remove-dispensed-medicine>
+                            Remove
+                        </button>
+                    </div>
+                </div>
+            }
+        </div>
+        <button type="button" id="add-dispensed-medicine" class="vs-btn vs-btn--outline vs-medicine-add">
+            Add another medicine
+        </button>
+    </div>
+</section>
+
+<template id="dispensed-medicine-template">
+    <div class="vs-medicine-row" data-dispensed-medicine-row>
+        <div class="vs-medicine-field vs-medicine-select">
+            <label for="dispensed-medicine-__index__-MedicineId"
+                   class="vs-field-label" data-label-for="MedicineId">Medicine</label>
+            <select id="dispensed-medicine-__index__-MedicineId"
+                    name="DispensedMedicines[__index__].MedicineId"
+                    class="vs-field-select" data-field="MedicineId">
+                <option value="">@DispensingMessages.ChooseMedicine</option>
+                @foreach (var medicine in Model.MedicineOptions)
+                {
+                    <option value="@medicine.Value">@medicine.Text</option>
+                }
+            </select>
+            <span class="text-danger" data-validation-for="MedicineId"
+                  data-valmsg-for="DispensedMedicines[__index__].MedicineId"></span>
+        </div>
+        <div class="vs-medicine-field vs-medicine-quantity">
+            <label for="dispensed-medicine-__index__-Quantity"
+                   class="vs-field-label" data-label-for="Quantity">Quantity</label>
+            <input id="dispensed-medicine-__index__-Quantity"
+                   name="DispensedMedicines[__index__].Quantity"
+                   class="vs-field-input" type="number" min="1" step="1" data-field="Quantity" />
+            <span class="text-danger" data-validation-for="Quantity"
+                  data-valmsg-for="DispensedMedicines[__index__].Quantity"></span>
+        </div>
+        <div class="vs-medicine-field vs-medicine-remove">
+            <button type="button" class="vs-btn vs-btn--red-outline" data-remove-dispensed-medicine>
+                Remove
+            </button>
+        </div>
+    </div>
+</template>
+
+<script>
+    (() => {
+        const rows = document.getElementById("dispensed-medicine-rows");
+        const template = document.getElementById("dispensed-medicine-template");
+        const addButton = document.getElementById("add-dispensed-medicine");
+
+        const reindexRows = () => {
+            rows.querySelectorAll("[data-dispensed-medicine-row]").forEach((row, index) => {
+                row.querySelectorAll("[data-field]").forEach(field => {
+                    const property = field.dataset.field;
+                    const fieldName = `DispensedMedicines[${index}].${property}`;
+                    field.name = fieldName;
+                    field.id = `dispensed-medicine-${index}-${property}`;
+                    const label = row.querySelector(`[data-label-for="${property}"]`);
+                    if (label) {
+                        label.htmlFor = field.id;
+                    }
+
+                    const validation = row.querySelector(`[data-validation-for="${property}"]`);
+                    if (validation) {
+                        validation.dataset.valmsgFor = fieldName;
+                    }
+                });
+            });
+        };
+
+        addButton.addEventListener("click", () => {
+            const fragment = template.content.cloneNode(true);
+            rows.appendChild(fragment);
+            reindexRows();
+        });
+
+        rows.addEventListener("click", event => {
+            const removeButton = event.target.closest("[data-remove-dispensed-medicine]");
+            if (!removeButton) {
+                return;
+            }
+
+            removeButton.closest("[data-dispensed-medicine-row]").remove();
+            reindexRows();
+        });
+
+        reindexRows();
+    })();
+</script>

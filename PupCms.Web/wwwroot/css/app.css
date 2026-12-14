@@ -3232,3 +3232,617 @@ table.ad-audit-paged tbody tr.ad-row-alt td {
     width: 100%;
   }
 }
+
+/* ============================================================
+   Visits pages (nodes 327:1512, 372:3428, 372:3737, 372:3998, 372:4280)
+   ============================================================ */
+
+.vs-page {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.vs-page-title {
+  margin: 0;
+  color: var(--app-ink);
+  font-family: var(--app-font-ui);
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 0.956;
+}
+
+.vs-page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.vs-page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+.vs-back-link {
+  color: var(--app-ink);
+  font-family: var(--app-font-ui);
+  font-size: 16px;
+  font-weight: 400;
+  text-decoration: none;
+}
+
+.vs-back-link:hover,
+.vs-back-link:focus {
+  color: var(--app-navy);
+  text-decoration: underline;
+}
+
+/* Alerts */
+.vs-alert {
+  padding: 12px 16px;
+  border-radius: 10px;
+  font-family: var(--app-font-ui);
+  font-size: 14px;
+  margin: 0;
+}
+
+.vs-alert--success {
+  background: #d1fae5;
+  color: #065f46;
+  border: 1px solid #a7f3d0;
+}
+
+.vs-alert--error {
+  background: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+}
+
+/* Cards */
+.vs-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: var(--app-radius-panel);
+  overflow: hidden;
+}
+
+.vs-card-head {
+  display: flex;
+  align-items: center;
+  height: 52px;
+  padding: 0 24px;
+  background: var(--app-strip-blue);
+  color: var(--app-ink);
+  font-family: var(--app-font-ui);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 29px;
+}
+
+.vs-card-head--with-action {
+  justify-content: space-between;
+}
+
+.vs-card-body {
+  padding: 24px;
+}
+
+/* Buttons */
+.vs-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 50px;
+  padding: 0 24px;
+  border-radius: 10px;
+  font-family: var(--app-font-ui);
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 24px;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+
+.vs-btn--sm {
+  height: 40px;
+  padding: 0 16px;
+  font-size: 16px;
+}
+
+.vs-btn--navy {
+  background: #294667;
+  border-color: #294667;
+  color: #ffffff;
+}
+
+.vs-btn--navy:hover,
+.vs-btn--navy:focus {
+  background: #1a2e47;
+  color: #ffffff;
+}
+
+.vs-btn--outline {
+  background: #ffffff;
+  border-color: #8899b0;
+  color: #294667;
+}
+
+.vs-btn--outline:hover,
+.vs-btn--outline:focus {
+  background: #f8f9fa;
+  color: #1a2e47;
+}
+
+.vs-btn--blue-outline {
+  background: #ffffff;
+  border-color: #075cd8;
+  color: #075cd8;
+}
+
+.vs-btn--blue-outline:hover,
+.vs-btn--blue-outline:focus {
+  background: #f0f7ff;
+  color: #054bb5;
+}
+
+.vs-btn--red-outline {
+  background: #ffffff;
+  border-color: #9f2330;
+  color: #9f2330;
+}
+
+.vs-btn--red-outline:hover,
+.vs-btn--red-outline:focus {
+  background: #fdf2f3;
+  color: #9f2330;
+}
+
+/* Directory filters */
+.vs-directory-filters {
+  display: grid;
+  grid-template-columns: minmax(14rem, 2fr) minmax(12rem, 1fr) minmax(9rem, 0.75fr);
+  gap: 14px;
+}
+
+.vs-directory-search {
+  position: relative;
+}
+
+.vs-directory-search-icon {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  width: 22px;
+  height: 22px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.vs-directory-search-input {
+  width: 100%;
+  height: 50px;
+  padding: 0 14px 0 46px;
+  border: 1px solid #8899b0;
+  border-radius: 10px;
+  font-family: var(--app-font-ui);
+  font-size: 18px;
+  color: var(--app-ink);
+  background: #ffffff;
+}
+
+.vs-directory-search-input::placeholder {
+  color: #516078;
+}
+
+.vs-directory-search-input:focus {
+  outline: none;
+  border-color: #294667;
+}
+
+.vs-filter-select {
+  width: 100%;
+  height: 50px;
+  padding: 0 14px;
+  border: 1px solid #8899b0;
+  border-radius: 10px;
+  font-family: var(--app-font-ui);
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--app-ink);
+  background: #ffffff;
+  cursor: pointer;
+}
+
+.vs-filter-select:focus {
+  outline: none;
+  border-color: #294667;
+}
+
+.vs-directory-link {
+  font-weight: 600;
+  color: var(--app-ink);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  white-space: nowrap;
+}
+
+.vs-directory-link:hover,
+.vs-directory-link:focus {
+  color: var(--app-navy);
+}
+
+.vs-directory-footer {
+  padding: 16px 24px;
+  color: #516078;
+  border-top: 1px solid #e2e8f0;
+  font-size: 14px;
+}
+
+/* Tables */
+.vs-table-wrap {
+  overflow-x: auto;
+}
+
+.vs-table {
+  width: 100%;
+  min-width: 960px;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+.vs-table thead tr {
+  background: #f5f8fc;
+}
+
+.vs-table th {
+  height: 46px;
+  padding: 0 24px;
+  color: #516078;
+  font-family: var(--app-font-ui);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 23px;
+  text-align: left;
+  vertical-align: middle;
+  border-bottom: 1px solid #e2e8f0;
+  white-space: nowrap;
+}
+
+.vs-table th:first-child {
+  padding-left: 24px;
+}
+
+.vs-table th:last-child {
+  padding-right: 24px;
+}
+
+.vs-table td {
+  padding: 16px 24px;
+  color: var(--app-ink);
+  font-family: var(--app-font-ui);
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 23px;
+  vertical-align: middle;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.vs-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.vs-table td:first-child {
+  padding-left: 24px;
+}
+
+.vs-table td:last-child {
+  padding-right: 24px;
+}
+
+.vs-actions-cell {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 10px;
+  align-items: center;
+}
+
+/* Empty state */
+.vs-empty {
+  margin: 0;
+  padding: 24px;
+  color: #516078;
+  text-align: center;
+}
+
+/* Visit summary grid */
+.vs-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.vs-summary-item dt {
+  color: #516078;
+  font-family: var(--app-font-ui);
+  font-size: 14px;
+  font-weight: 500;
+  margin: 0 0 4px;
+}
+
+.vs-summary-item dd {
+  color: var(--app-ink);
+  font-family: var(--app-font-ui);
+  font-size: 17px;
+  font-weight: 400;
+  margin: 0;
+  line-height: 1.4;
+}
+
+.vs-summary-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid #e2e8f0;
+}
+
+/* Follow-ups footer */
+.vs-followups-footer {
+  padding: 16px 24px;
+  border-top: 1px solid #e2e8f0;
+}
+
+/* Status pills */
+.vs-pill {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 50px;
+  font-family: var(--app-font-ui);
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.vs-pill--scheduled {
+  background: #e0e7ff;
+  color: #392190;
+  border: 1px solid #392190;
+}
+
+.vs-pill--ongoing {
+  background: #dbeafe;
+  color: #1e40af;
+  border: 1px solid #1e40af;
+}
+
+.vs-pill--completed {
+  background: #d1fae5;
+  color: #065f46;
+  border: 1px solid #059669;
+}
+
+.vs-pill--missed {
+  background: #fef3c7;
+  color: #704609;
+  border: 1px solid #d97706;
+}
+
+.vs-pill--rescheduled {
+  background: #e2e8f0;
+  color: #475569;
+  border: 1px solid #64748b;
+}
+
+.vs-pill--cancelled {
+  background: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #dc2626;
+}
+
+.vs-pill--unknown {
+  background: #f3f4f6;
+  color: #6b7280;
+  border: 1px solid #9ca3af;
+}
+
+.vs-outcome-text {
+  display: block;
+  margin-top: 4px;
+  font-size: 14px;
+  color: var(--app-ink);
+}
+
+.vs-outcome-notes {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  color: #516078;
+  font-style: italic;
+}
+
+/* Details forms */
+.vs-details {
+  display: inline-block;
+}
+
+.vs-details summary {
+  list-style: none;
+}
+
+.vs-details summary::-webkit-details-marker {
+  display: none;
+}
+
+.vs-details-form {
+  margin-top: 12px;
+  padding: 12px;
+  background: #f8f9fa;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+}
+
+/* Form fields */
+.vs-form {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.vs-form-row {
+  margin-bottom: 20px;
+}
+
+.vs-form-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.vs-field-label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--app-ink);
+  font-family: var(--app-font-ui);
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.vs-field-input,
+.vs-field-textarea,
+.vs-field-select {
+  width: 100%;
+  min-width: 0;
+  padding: 10px 14px;
+  border: 1px solid #8899b0;
+  border-radius: 10px;
+  font-family: var(--app-font-ui);
+  font-size: 17px;
+  color: var(--app-ink);
+  background: #ffffff;
+}
+
+.vs-field-input:focus,
+.vs-field-textarea:focus,
+.vs-field-select:focus {
+  outline: none;
+  border-color: #294667;
+}
+
+.vs-field-textarea {
+  resize: vertical;
+  min-height: 100px;
+}
+
+.vs-patient-line {
+  margin: 0 0 20px;
+  font-size: 17px;
+  color: var(--app-ink);
+}
+
+.vs-patient-line strong {
+  font-weight: 700;
+}
+
+.vs-validation-summary {
+  padding: 12px 16px;
+  background: #fee2e2;
+  border: 1px solid #fecaca;
+  border-radius: 10px;
+  color: #991b1b;
+  font-size: 14px;
+}
+
+/* Form actions */
+.vs-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 15px;
+  margin-top: 8px;
+}
+
+/* Medicine rows */
+.vs-medicine-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.vs-medicine-row {
+  display: grid;
+  grid-template-columns: 1fr 0.4fr auto;
+  gap: 16px;
+  align-items: end;
+}
+
+.vs-medicine-field {
+  display: flex;
+  flex-direction: column;
+}
+
+.vs-medicine-remove {
+  justify-content: flex-end;
+}
+
+.vs-medicine-add {
+  margin-top: 16px;
+}
+
+/* Responsive */
+@media (max-width: 991.98px) {
+  .vs-directory-filters {
+    grid-template-columns: 1fr;
+  }
+
+  .vs-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .vs-form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 575.98px) {
+  .vs-page-head {
+    flex-direction: column;
+  }
+
+  .vs-page-actions {
+    width: 100%;
+  }
+
+  .vs-page-actions .vs-btn {
+    flex: 1;
+  }
+
+  .vs-summary-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .vs-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .vs-medicine-row {
+    grid-template-columns: 1fr;
+  }
+
+  .vs-form-actions {
+    flex-direction: column;
+  }
+
+  .vs-form-actions .vs-btn {
+    width: 100%;
+  }
+
+  .vs-actions-cell {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+

@@ -31,6 +31,19 @@ public sealed class VisitsController : Controller
     }
 
     [HttpGet]
+    public async Task<IActionResult> Patient(int patientId)
+    {
+        var model = await _visitService.GetVisitsByPatientAsync(patientId);
+        if (model is null)
+        {
+            TempData["ErrorMessage"] = "The requested patient could not be found.";
+            return RedirectToAction("Index", "Patients");
+        }
+
+        return View(model);
+    }
+
+    [HttpGet]
     public async Task<IActionResult> Create(int patientId)
     {
         var patientName = await _visitService.GetPatientNameAsync(patientId);
@@ -84,7 +97,7 @@ public sealed class VisitsController : Controller
         await LogEntityAsync("Created", "Visit", result.VisitId?.ToString());
         return result.VisitId is int visitId
             ? RedirectToAction(nameof(Details), new { id = visitId })
-            : RedirectToAction("History", "Patients", new { id = result.PatientId });
+            : RedirectToAction(nameof(Patient), new { patientId = result.PatientId });
     }
 
     [HttpGet]
@@ -141,7 +154,7 @@ public sealed class VisitsController : Controller
 
         TempData["SuccessMessage"] = GetSuccessMessage(result);
         await LogEntityAsync("Updated", "Visit", model.VisitId.ToString());
-        return RedirectToAction("History", "Patients", new { id = result.PatientId });
+        return RedirectToAction(nameof(Patient), new { patientId = result.PatientId });
     }
 
     [HttpGet]
@@ -171,13 +184,13 @@ public sealed class VisitsController : Controller
         {
             TempData["ErrorMessage"] = result.ErrorMessage ?? "The visit could not be deleted.";
             return result.PatientId is int patientId
-                ? RedirectToAction("History", "Patients", new { id = patientId })
+                ? RedirectToAction(nameof(Patient), new { patientId })
                 : RedirectToAction("Index", "Patients");
         }
 
         TempData["SuccessMessage"] = "Visit deleted successfully.";
         await LogEntityAsync("Deleted", "Visit", model.VisitId.ToString());
-        return RedirectToAction("History", "Patients", new { id = result.PatientId });
+        return RedirectToAction(nameof(Patient), new { patientId = result.PatientId });
     }
 
     private async Task<IActionResult> ReturnCreateViewAsync(VisitCreateViewModel model)

@@ -4,18 +4,31 @@
     ViewData["Title"] = "Add visit";
 }
 
-<h1 class="h3 mb-3">Add visit</h1>
+<section class="vs-page">
+    <h1 class="vs-page-title">Add visit</h1>
 
-<form asp-action="Create" method="post">
-    @Html.AntiForgeryToken()
-    <div asp-validation-summary="All" class="text-danger"></div>
-    <p><strong>Patient:</strong> @Model.PatientName</p>
-    <input asp-for="PatientId" type="hidden" />
-    <span asp-validation-for="PatientId" class="text-danger"></span>
-    <partial name="_VisitFields" model="Model" />
-    <button type="submit" class="btn btn-primary">Save visit</button>
-    <a asp-action="Index" asp-route-patientId="@Model.PatientId" class="btn btn-outline-secondary">Cancel</a>
-</form>
+    <form asp-action="Create" method="post" class="vs-form">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="All" class="vs-validation-summary text-danger"></div>
+
+        <section class="vs-card" aria-labelledby="visit-details-heading">
+            <div class="vs-card-head" id="visit-details-heading">Visit details</div>
+            <div class="vs-card-body">
+                <p class="vs-patient-line"><strong>Patient:</strong> @Model.PatientName</p>
+                <input asp-for="PatientId" type="hidden" />
+                <span asp-validation-for="PatientId" class="text-danger"></span>
+                <partial name="_VisitFields" model="Model" />
+            </div>
+        </section>
+
+        <partial name="_VisitMedicines" model="Model" />
+
+        <div class="vs-form-actions">
+            <button type="submit" class="vs-btn vs-btn--navy">Save visit</button>
+            <a asp-action="Patient" asp-route-patientId="@Model.PatientId" class="vs-btn vs-btn--outline">Cancel</a>
+        </div>
+    </form>
+</section>
 
 @section Scripts {
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
