@@ -588,15 +588,17 @@ body.app-shell {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 171px;
+  width: auto;
+  min-width: 124px;
   min-height: 51px;
-  padding: 0 12px;
+  padding: 0 16px;
   border: 1px solid transparent;
   border-radius: var(--app-radius-button);
   font-size: var(--app-font-size-subtitle);
   font-weight: 500;
   line-height: 0.956;
   text-decoration: none;
+  white-space: nowrap;
 }
 
 .app-btn--solid {
