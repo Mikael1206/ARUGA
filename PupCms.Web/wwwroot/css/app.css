@@ -1645,3 +1645,184 @@ body.app-shell {
     flex: none;
   }
 }
+
+/* History screen cards and tables */
+.pt-history-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 20px;
+  overflow: hidden;
+  margin-bottom: 24px;
+}
+
+.pt-history-card-head {
+  display: flex;
+  align-items: center;
+  height: 52px;
+  padding: 0 24px;
+  background: #c1e4fd;
+}
+
+.pt-history-card-head h2 {
+  margin: 0;
+  color: #14233f;
+  font-family: var(--app-font-ui);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 29px;
+}
+
+.pt-history-patient-info {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  padding: 24px;
+}
+
+.pt-history-info-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pt-history-info-item dt {
+  color: #516078;
+  font-family: var(--app-font-ui);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 21px;
+}
+
+.pt-history-info-item dd {
+  margin: 0;
+  color: #14233f;
+  font-family: var(--app-font-ui);
+  font-size: 19px;
+  font-weight: 400;
+  line-height: 25px;
+}
+
+.pt-history-empty {
+  padding: 40px 24px;
+  color: #516078;
+  font-family: var(--app-font-ui);
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 23px;
+  text-align: center;
+}
+
+.pt-history-table {
+  display: flex;
+  flex-direction: column;
+}
+
+.pt-history-table .pt-thead,
+.pt-history-table .pt-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 0 24px;
+}
+
+.pt-history-table .pt-thead {
+  height: 48px;
+  background: #f6f9fc;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.pt-history-table .pt-row {
+  min-height: 52px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.pt-history-table .pt-row:last-child {
+  border-bottom: 0;
+}
+
+/* History table column widths */
+.pt-col-visit-date { flex: 0 0 140px; }
+.pt-col-complaint { flex: 1; }
+.pt-col-temp { flex: 0 0 100px; }
+.pt-col-bp { flex: 0 0 110px; }
+.pt-col-pulse { flex: 0 0 90px; }
+.pt-col-assessment { flex: 1; }
+.pt-col-action { flex: 1; }
+
+.pt-col-scheduled { flex: 0 0 160px; }
+.pt-col-visit { flex: 0 0 160px; }
+.pt-col-reason { flex: 1; }
+.pt-col-status { flex: 0 0 130px; }
+.pt-col-outcome { flex: 1; }
+.pt-col-previous { flex: 0 0 180px; }
+
+.pt-col-ref { flex: 0 0 160px; }
+.pt-col-issued { flex: 0 0 130px; }
+.pt-col-from { flex: 0 0 130px; }
+.pt-col-to { flex: 0 0 130px; }
+.pt-col-cert { flex: 0 0 150px; }
+
+/* Status badges */
+.pt-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-family: var(--app-font-ui);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 20px;
+}
+
+.pt-badge--rescheduled {
+  background: #fbe8ab;
+  color: #674509;
+}
+
+.pt-badge--missed {
+  background: #fbe3e6;
+  color: #9b2740;
+}
+
+.pt-badge--scheduled {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.pt-badge--completed {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.pt-badge--cancelled {
+  background: #e5e7eb;
+  color: #374151;
+}
+
+.pt-badge--unknown {
+  background: #f3f4f6;
+  color: #6b7280;
+}
+
+/* Responsive: stack history patient info and tables on small screens */
+@media (max-width: 991.98px) {
+  .pt-history-patient-info {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .pt-history-table .pt-thead {
+    display: none;
+  }
+
+  .pt-history-table .pt-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 16px 24px;
+  }
+
+  .pt-history-table .pt-col {
+    flex: none;
+    width: 100%;
+  }
+}
