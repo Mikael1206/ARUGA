@@ -4,56 +4,88 @@
     ViewData["Title"] = "Follow-up completion rate";
 }
 
-<section class="report-page">
+<section class="report-page rp-page">
     <header class="report-print-header d-none">
+        <h1>Follow-up completion rate</h1>
         <p>Report period: @Model.Filter.PeriodLabel</p>
         <p>Printed: @DateTime.Now.ToString("MMMM d, yyyy h:mm tt")</p>
     </header>
 
-    <h1>Follow-up completion rate</h1>
+    <h1 class="rp-title">Follow-up completion rate</h1>
 
-    <form asp-action="CompletionRate" method="get" class="report-filter-form row g-3 mb-3">
-        <div class="col-sm-6 col-md-3">
-            <label asp-for="Filter.From" class="form-label">From</label>
-            <input asp-for="Filter.From" asp-format="{0:MM/dd/yyyy}" type="text" placeholder="MM/DD/YYYY" inputmode="numeric" autocomplete="off" class="form-control" name="from" />
-            <span asp-validation-for="Filter.From" class="text-danger"></span>
-        </div>
-        <div class="col-sm-6 col-md-3">
-            <label asp-for="Filter.To" class="form-label">To</label>
-            <input asp-for="Filter.To" asp-format="{0:MM/dd/yyyy}" type="text" placeholder="MM/DD/YYYY" inputmode="numeric" autocomplete="off" class="form-control" name="to" />
-            <span asp-validation-for="Filter.To" class="text-danger"></span>
-        </div>
-        <div class="col-12">
-            <button type="submit" class="btn btn-primary">Generate report</button>
+    <form asp-action="CompletionRate" method="get" class="report-filter-form">
+        <div class="rp-filter-row">
+            <div class="rp-filter-group">
+                <label asp-for="Filter.From" class="rp-filter-label">From</label>
+                <div class="rp-filter-date-wrap">
+                    <input asp-for="Filter.From" asp-format="{0:MM/dd/yyyy}" type="text" placeholder="MM/DD/YYYY" inputmode="numeric" autocomplete="off" class="rp-filter-date" name="from" />
+                    <img src="~/images/app/calendar.svg" alt="" class="rp-filter-date-icon" />
+                </div>
+                <span asp-validation-for="Filter.From" class="text-danger"></span>
+            </div>
+            <div class="rp-filter-group">
+                <label asp-for="Filter.To" class="rp-filter-label">To</label>
+                <div class="rp-filter-date-wrap">
+                    <input asp-for="Filter.To" asp-format="{0:MM/dd/yyyy}" type="text" placeholder="MM/DD/YYYY" inputmode="numeric" autocomplete="off" class="rp-filter-date" name="to" />
+                    <img src="~/images/app/calendar.svg" alt="" class="rp-filter-date-icon" />
+                </div>
+                <span asp-validation-for="Filter.To" class="text-danger"></span>
+            </div>
+            <button type="submit" class="rp-btn rp-btn-primary">Generate report</button>
         </div>
     </form>
     <div asp-validation-summary="All" class="text-danger"></div>
 
-    <div class="report-actions d-flex gap-2 mb-3">
-        <button type="button" class="btn btn-primary" onclick="window.print()">Print</button>
-        <a asp-action="Index" asp-route-from="@Model.Filter.From?.ToString("yyyy-MM-dd")"
-           asp-route-to="@Model.Filter.To?.ToString("yyyy-MM-dd")"
-           class="btn btn-outline-secondary">Back to reports</a>
-    </div>
-
     @if (Model.EligibleCount == 0)
     {
-        <p>No data for this date range</p>
+        <div class="rp-detail-card">
+            <p class="rp-empty">No data for this date range</p>
+        </div>
     }
     else
     {
-        <p><strong>Completion rate:</strong> @Model.CompletionPercentage.ToString("0.00")% (@Model.CompletedCount / @Model.EligibleCount)</p>
-        <div class="table-responsive">
-            <table class="table table-striped">
-                <thead><tr><th>Status</th><th>Count</th></tr></thead>
-                <tbody>
-                    @foreach (var item in Model.StatusCounts)
-                    {
-                        <tr><td>@item.Status</td><td>@item.Count</td></tr>
-                    }
-                </tbody>
-                <tfoot><tr><th>Eligible total (excluding Cancelled)</th><th>@Model.EligibleCount</th></tr></tfoot>
-            </table>
+        <div class="rp-summary">
+            <span class="rp-summary-label">Completion rate:</span>
+            <span class="rp-summary-value">@Model.CompletionPercentage.ToString("0.00")% (@Model.CompletedCount / @Model.EligibleCount)</span>
+        </div>
+
+        <div class="rp-detail-card">
+            <div class="rp-table-wrap">
+                <table class="rp-table">
+                    <colgroup>
+                        <col class="rp-col-status" />
+                        <col class="rp-col-count" />
+                    </colgroup>
+                    <thead>
+                        <tr>
+                            <th class="rp-th">Status</th>
+                            <th class="rp-th">Count</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.StatusCounts)
+                        {
+                            <tr>
+                                <td class="rp-td">@item.Status</td>
+                                <td class="rp-td">@item.Count</td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td class="rp-td rp-td-bold">Eligible total (excluding Cancelled)</td>
+                            <td class="rp-td rp-td-bold">@Model.EligibleCount</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
         </div>
     }
+
+    <div class="report-actions rp-actions">
+        <button type="button" class="rp-btn rp-btn-primary" onclick="window.print()">Print</button>
+        <a asp-action="Index" asp-route-from="@Model.Filter.From?.ToString("yyyy-MM-dd")"
+           asp-route-to="@Model.Filter.To?.ToString("yyyy-MM-dd")"
+           class="rp-btn rp-btn-outline">Back to reports</a>
+    </div>
 </section>
