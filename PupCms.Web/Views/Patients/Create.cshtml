@@ -9,15 +9,19 @@
         <h1 class="app-page-title">Add Patient</h1>
     </header>
 
-    <form asp-action="Create" method="post" class="pt-form">
-        @Html.AntiForgeryToken()
-        <div asp-validation-summary="All" class="text-danger"></div>
-        <partial name="_PatientFields" model="Model" />
-        <div class="pt-form-actions">
-            <button type="submit" class="app-btn app-btn--solid">Save patient</button>
-            <a asp-action="Index" class="app-btn app-btn--outline">Cancel</a>
-        </div>
-    </form>
+    <div class="pt-page-body">
+        <form asp-action="Create" method="post" class="pt-form">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="All" class="text-danger"></div>
+            <partial name="_PatientFields" model="Model" />
+            <div class="pt-form-actions">
+                <div class="pt-form-actions-start">
+                    <button type="submit" class="app-btn app-btn--solid">Save patient</button>
+                    <a asp-action="Index" class="app-btn app-btn--outline">Cancel</a>
+                </div>
+            </div>
+        </form>
+    </div>
 </section>
 
 @section Scripts {

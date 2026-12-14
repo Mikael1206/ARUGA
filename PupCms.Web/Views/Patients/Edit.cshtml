@@ -9,53 +9,54 @@
         <h1 class="app-page-title">Edit patient</h1>
     </header>
 
-    <form asp-action="Edit" method="post" class="pt-form">
-        @Html.AntiForgeryToken()
-        <div asp-validation-summary="All" class="text-danger"></div>
-        <input asp-for="PatientId" type="hidden" />
-        <span asp-validation-for="PatientId" class="text-danger"></span>
-        <partial name="_PatientFields" model="Model" />
-        <div class="pt-form-actions">
-            <button type="submit" class="app-btn app-btn--solid">Save changes</button>
-            <a asp-action="Index" class="app-btn app-btn--outline">Cancel</a>
-        </div>
-    </form>
-
-    <section class="pt-followups" aria-labelledby="patient-follow-ups-heading">
-        <h2 id="patient-follow-ups-heading" class="pt-followups-title">Follow-up history</h2>
-        @if (Model.FollowUps.Count == 0)
-        {
-            <p class="pt-followups-empty">This patient has no follow-ups.</p>
-        }
-        else
-        {
-            <div class="pt-followups-table">
-                <div class="pt-thead">
-                    <div class="pt-th pt-col-scheduled">Scheduled for</div>
-                    <div class="pt-th pt-col-reason">Reason</div>
-                    <div class="pt-th pt-col-status">Status</div>
-                    <div class="pt-th pt-col-visit">Visit</div>
+    <div class="pt-page-body">
+        <form asp-action="Edit" method="post" class="pt-form">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="All" class="text-danger"></div>
+            <input asp-for="PatientId" type="hidden" />
+            <span asp-validation-for="PatientId" class="text-danger"></span>
+            <partial name="_PatientFields" model="Model" />
+            <div class="pt-form-actions">
+                <div class="pt-form-actions-start">
+                    <button type="submit" class="app-btn app-btn--solid">Save changes</button>
+                    <a asp-action="Index" class="app-btn app-btn--outline">Cancel</a>
                 </div>
-                <div class="pt-tbody">
-                    @foreach (var followUp in Model.FollowUps)
-                    {
-                        <div class="pt-row">
-                            <div class="pt-col pt-col-scheduled">@followUp.ScheduledDate.ToString("MMM d, yyyy h:mm tt")</div>
-                            <div class="pt-col pt-col-reason">@followUp.Reason</div>
-                            <div class="pt-col pt-col-status">@followUp.Status</div>
-                            <div class="pt-col pt-col-visit">
-                                <a asp-controller="Visits" asp-action="Details" asp-route-id="@followUp.VisitId"
-                                   class="pt-action">View visit</a>
-                            </div>
-                        </div>
-                    }
-                </div>
+                <a asp-action="Delete" asp-route-id="@Model.PatientId" class="pt-delete-btn">Delete patient</a>
             </div>
-        }
-    </section>
+        </form>
 
-    <div class="pt-delete-section">
-        <a asp-action="Delete" asp-route-id="@Model.PatientId" class="pt-delete-btn">Delete patient</a>
+        <section class="pt-followups" aria-labelledby="patient-follow-ups-heading">
+            <h2 id="patient-follow-ups-heading" class="pt-followups-title">Follow-up history</h2>
+            @if (Model.FollowUps.Count == 0)
+            {
+                <p class="pt-followups-empty">This patient has no follow-ups.</p>
+            }
+            else
+            {
+                <div class="pt-followups-table">
+                    <div class="pt-thead">
+                        <div class="pt-th pt-col-scheduled">Scheduled for</div>
+                        <div class="pt-th pt-col-reason">Reason</div>
+                        <div class="pt-th pt-col-status">Status</div>
+                        <div class="pt-th pt-col-visit">Visit</div>
+                    </div>
+                    <div class="pt-tbody">
+                        @foreach (var followUp in Model.FollowUps)
+                        {
+                            <div class="pt-row">
+                                <div class="pt-col pt-col-scheduled">@followUp.ScheduledDate.ToString("MMM d, yyyy h:mm tt")</div>
+                                <div class="pt-col pt-col-reason">@followUp.Reason</div>
+                                <div class="pt-col pt-col-status">@followUp.Status</div>
+                                <div class="pt-col pt-col-visit">
+                                    <a asp-controller="Visits" asp-action="Details" asp-route-id="@followUp.VisitId"
+                                       class="pt-action">View visit</a>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+        </section>
     </div>
 </section>
 
