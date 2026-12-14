@@ -56,8 +56,8 @@
         }
         else
         {
-            <div class="ad-table-wrap">
-                <table class="ad-table">
+            <div class="ad-table-wrap" data-page-size="7">
+                <table class="ad-table ad-audit-paged">
                     <colgroup>
                         <col class="ad-col-datetime" />
                         <col class="ad-col-user" />
@@ -75,9 +75,10 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach (var item in Model.Items)
+                        @for (var i = 0; i < Model.Items.Count; i++)
                         {
-                            <tr>
+                            var item = Model.Items[i];
+                            <tr@(i % 2 == 1 ? " class=\"ad-row-alt\"" : "")>
                                 <td>@item.Timestamp.ToLocalTime().ToString("MMM d, yyyy h:mm tt")</td>
                                 <td>@item.UserName</td>
                                 <td>@item.Action</td>
@@ -88,10 +89,19 @@
                     </tbody>
                 </table>
             </div>
+            <nav class="ad-pager" aria-label="Audit log pages">
+                <span class="ad-pager-summary">Showing @Model.Items.Count @(Model.Items.Count == 1 ? "event" : "events")</span>
+                <span class="ad-pager-controls">
+                    <button type="button" class="ad-btn-clear ad-pager-btn ad-pager-prev" disabled>Previous</button>
+                    <span class="ad-pager-info" aria-live="polite">Page 1 of 1</span>
+                    <button type="button" class="ad-btn-clear ad-pager-btn ad-pager-next">Next</button>
+                </span>
+            </nav>
         }
     </section>
 </section>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/audit-pager.js"></script>
 }
