@@ -4,65 +4,94 @@
     ViewData["Title"] = "Audit log";
 }
 
-<h1 class="h3 mb-3">Audit log</h1>
+<section class="ad-page" aria-labelledby="audit-title">
+    <h1 id="audit-title" class="ad-page-title">Audit log</h1>
 
-<form asp-action="AuditLog" method="get" class="row g-3 mb-4">
-    <div class="col-md-4">
-        <label asp-for="UserId" class="form-label">User</label>
-        <select asp-for="UserId" class="form-select">
-            <option value="">All users</option>
-            @foreach (var user in Model.Users)
-            {
-                <option value="@user.UserId">@user.UserName</option>
-            }
-        </select>
-    </div>
-    <div class="col-sm-6 col-md-3">
-        <label asp-for="From" class="form-label">From</label>
-        <input asp-for="From" asp-format="{0:MM/dd/yyyy}" type="text" placeholder="MM/DD/YYYY" inputmode="numeric" autocomplete="off" class="form-control" />
-        <span asp-validation-for="From" class="text-danger"></span>
-    </div>
-    <div class="col-sm-6 col-md-3">
-        <label asp-for="To" class="form-label">To</label>
-        <input asp-for="To" asp-format="{0:MM/dd/yyyy}" type="text" placeholder="MM/DD/YYYY" inputmode="numeric" autocomplete="off" class="form-control" />
-        <span asp-validation-for="To" class="text-danger"></span>
-    </div>
-    <div asp-validation-summary="All" class="col-12 text-danger"></div>
-    <div class="col-12">
-        <button type="submit" class="btn btn-primary">Apply filters</button>
-        <a asp-action="AuditLog" class="btn btn-outline-secondary">Clear</a>
-    </div>
-</form>
+    <form asp-action="AuditLog" method="get" class="ad-filter-form">
+        <div class="ad-filter-row">
+            <div class="ad-filter-group ad-filter-group--user">
+                <label asp-for="UserId" class="ad-filter-label">User</label>
+                <select asp-for="UserId" class="ad-filter-select">
+                    <option value="">All users</option>
+                    @foreach (var user in Model.Users)
+                    {
+                        <option value="@user.UserId">@user.UserName</option>
+                    }
+                </select>
+            </div>
+            <div class="ad-filter-group ad-filter-group--date">
+                <label asp-for="From" class="ad-filter-label">From</label>
+                <div class="ad-filter-date-wrapper">
+                    <input asp-for="From" asp-format="{0:MM/dd/yyyy}" type="text" placeholder="MM/DD/YYYY" inputmode="numeric" autocomplete="off" class="ad-filter-date" />
+                    <img src="~/images/app/calendar.svg" alt="" width="22" height="22" class="ad-filter-date-icon" />
+                </div>
+                <span asp-validation-for="From" class="text-danger"></span>
+            </div>
+            <div class="ad-filter-group ad-filter-group--date">
+                <label asp-for="To" class="ad-filter-label">To</label>
+                <div class="ad-filter-date-wrapper">
+                    <input asp-for="To" asp-format="{0:MM/dd/yyyy}" type="text" placeholder="MM/DD/YYYY" inputmode="numeric" autocomplete="off" class="ad-filter-date" />
+                    <img src="~/images/app/calendar.svg" alt="" width="22" height="22" class="ad-filter-date-icon" />
+                </div>
+                <span asp-validation-for="To" class="text-danger"></span>
+            </div>
+        </div>
+        <div asp-validation-summary="All" class="text-danger"></div>
+        <div class="ad-filter-actions">
+            <button type="submit" class="ad-btn-apply">Apply filters</button>
+            <a asp-action="AuditLog" class="ad-btn-clear">Clear</a>
+        </div>
+    </form>
 
-@if (Model.Items.Count == 0)
-{
-    <p>No audit entries match the selected filters.</p>
-}
-else
-{
-    <div class="table-responsive">
-        <table class="table table-striped align-middle">
-            <thead>
-                <tr>
-                    <th>Date and time</th>
-                    <th>User</th>
-                    <th>Action</th>
-                    <th>Record</th>
-                    <th>Record ID</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var item in Model.Items)
-                {
-                    <tr>
-                        <td>@item.Timestamp.ToLocalTime().ToString("MMM d, yyyy h:mm tt")</td>
-                        <td>@item.UserName</td>
-                        <td>@item.Action</td>
-                        <td>@item.EntityName</td>
-                        <td>@item.EntityId</td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
+    <section class="ad-card" aria-labelledby="audit-heading">
+        <header class="ad-card-head">
+            <h2 id="audit-heading">Audit events</h2>
+        </header>
+
+        @if (Model.Items.Count == 0)
+        {
+            <div class="ad-audit-empty">
+                <p class="ad-audit-empty-text">No audit entries match the selected filters.</p>
+            </div>
+        }
+        else
+        {
+            <div class="ad-table-wrap">
+                <table class="ad-table">
+                    <colgroup>
+                        <col class="ad-col-datetime" />
+                        <col class="ad-col-user" />
+                        <col class="ad-col-action" />
+                        <col class="ad-col-record" />
+                        <col class="ad-col-record-id" />
+                    </colgroup>
+                    <thead>
+                        <tr>
+                            <th>Date and time</th>
+                            <th>User</th>
+                            <th>Action</th>
+                            <th>Record</th>
+                            <th>Record ID</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.Items)
+                        {
+                            <tr>
+                                <td>@item.Timestamp.ToLocalTime().ToString("MMM d, yyyy h:mm tt")</td>
+                                <td>@item.UserName</td>
+                                <td>@item.Action</td>
+                                <td>@item.EntityName</td>
+                                <td>@item.EntityId</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
 }
