@@ -98,13 +98,21 @@
    App shell: header + sidebar (nodes 97:1338 / 220:721)
    ============================================================ */
 
+/* Percentage heights resolve against the layout viewport, which excludes
+   the classic scrollbar gutter — unlike 100vh, they can never exceed the
+   visible area, so the shell never forces a scrollbar onto a page whose
+   content already fits. */
+html {
+  height: 100%;
+}
+
 body.app-shell {
   /* The shell is a full-viewport flex column (header above, page frame
      below) so the page frame can stretch to the bottom edge of the
      screen instead of stopping at its content height. */
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
+  min-height: 100%;
   color: var(--app-ink);
   background: var(--app-navy);
   font-family: var(--app-font-ui);
@@ -201,13 +209,14 @@ body.app-shell {
 
 .app-body {
   /* Page frame: flex row holding sidebar + main, stretched below the
-     header. The explicit min-height guarantees it spans the viewport
-     even when page content is shorter than the screen, so the canvas
-     never leaves a dark band at the bottom. */
+     header. flex-grow fills whatever height the shell has left over,
+     and the min-height (sized from the exact layout viewport, not vh)
+     guarantees the frame spans the screen even when page content is
+     shorter, so the canvas never leaves a dark band at the bottom. */
   display: flex;
   flex-direction: row;
   flex: 1 1 auto;
-  min-height: calc(100vh - var(--app-header-height));
+  min-height: calc(100% - var(--app-header-height));
   padding: 0;
   background: var(--app-navy);
 }
@@ -238,10 +247,9 @@ body.app-shell {
 
 @media (min-width: 992px) {
   .app-main {
-    /* Rounded only at the top-left where the canvas meets the header and
-       sidebar; the bottom-left stays square and sits flush with the
-       bottom edge of the viewport. */
-    border-radius: 50px 0 0 0;
+    /* Fully rounded on the left edge (top-left meets the header and
+       sidebar, bottom-left curves over the viewport bottom edge). */
+    border-radius: 50px 0 0 50px;
   }
 }
 
