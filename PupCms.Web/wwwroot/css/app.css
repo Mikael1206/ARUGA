@@ -1535,3 +1535,113 @@ body.app-shell {
     width: 100%;
   }
 }
+
+/* Details card (View patient) */
+.pt-details-subtitle {
+  margin: 8px 0 0;
+  color: #516078;
+  font-family: var(--app-font-ui);
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 23px;
+}
+
+.pt-details-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.pt-details-card-head {
+  display: flex;
+  align-items: center;
+  height: 52px;
+  padding: 0 24px;
+  background: #c1e4fd;
+}
+
+.pt-details-card-head h2 {
+  margin: 0;
+  color: #14233f;
+  font-family: var(--app-font-ui);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 29px;
+}
+
+.pt-details-body {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 32px;
+  padding: 32px 24px;
+}
+
+.pt-details-group {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.pt-details-group-title {
+  margin: 0;
+  color: #14233f;
+  font-family: var(--app-font-ui);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 25px;
+}
+
+.pt-details-list {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pt-details-row {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+}
+
+.pt-details-row dt {
+  flex: 0 0 140px;
+  color: #516078;
+  font-family: var(--app-font-ui);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 21px;
+}
+
+.pt-details-row dd {
+  margin: 0;
+  color: #14233f;
+  font-family: var(--app-font-ui);
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 23px;
+}
+
+.pt-details-row dd:empty::after {
+  content: "Not provided";
+  color: #8899b0;
+  font-style: italic;
+}
+
+/* Responsive: stack detail groups on small screens */
+@media (max-width: 991.98px) {
+  .pt-details-body {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .pt-details-row {
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .pt-details-row dt {
+    flex: none;
+  }
+}
