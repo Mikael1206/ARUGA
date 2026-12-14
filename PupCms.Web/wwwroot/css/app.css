@@ -1303,3 +1303,127 @@ body.app-shell {
   }
 }
 
+
+/* Form cards (Add/Edit patient) */
+.pt-form {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 1079px;
+}
+
+.pt-form-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: var(--app-shadow-panel, 0 2px 8px rgba(20, 35, 63, 0.06));
+}
+
+.pt-form-card-head {
+  display: flex;
+  align-items: center;
+  height: 52px;
+  padding: 0 24px;
+  background: #c1e4fd;
+}
+
+.pt-form-card-head h2 {
+  margin: 0;
+  color: #14233f;
+  font-family: var(--app-font-ui);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 29px;
+}
+
+.pt-form-card-body {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+  padding: 24px;
+}
+
+.pt-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pt-label {
+  color: #14233f;
+  font-family: var(--app-font-ui);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 23px;
+}
+
+.pt-input,
+.pt-select {
+  height: 50px;
+  padding: 0 14px;
+  background: #ffffff;
+  border: 1px solid #8899b0;
+  border-radius: 10px;
+  color: #14233f;
+  font-family: var(--app-font-ui);
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 23px;
+}
+
+.pt-input:focus,
+.pt-select:focus {
+  outline: none;
+  border-color: #294667;
+}
+
+.pt-input::placeholder {
+  color: #516078;
+}
+
+.pt-select {
+  appearance: none;
+  background-image: url('/images/app/chevron-down.svg');
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 26px 26px;
+  padding-right: 50px;
+}
+
+.pt-hint {
+  color: #516078;
+  font-family: var(--app-font-ui);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 20px;
+}
+
+.pt-form-actions {
+  display: flex;
+  gap: 16px;
+  justify-content: flex-end;
+  padding-top: 8px;
+}
+
+.pt-form-actions .app-btn {
+  min-width: 124px;
+  height: 51px;
+  font-size: 17px;
+  font-weight: 500;
+}
+
+/* Responsive: single column on small screens */
+@media (max-width: 991.98px) {
+  .pt-form-card-body {
+    grid-template-columns: 1fr;
+  }
+
+  .pt-form-actions {
+    flex-direction: column-reverse;
+  }
+
+  .pt-form-actions .app-btn {
+    width: 100%;
+  }
+}

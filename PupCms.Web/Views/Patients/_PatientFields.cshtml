@@ -1,59 +1,100 @@
 @model PupCms.Web.ViewModels.PatientFormViewModel
 
-<div class="mb-3">
-    <label asp-for="IdNumber" class="form-label"></label>
-    <input asp-for="IdNumber" class="form-control" placeholder="2024-12345-MN-0" />
-    <div class="form-text">Use the format YYYY-12345-MN-0. The year cannot be in the future.</div>
-    <span asp-validation-for="IdNumber" class="text-danger"></span>
-</div>
-<div class="mb-3">
-    <label asp-for="FirstName" class="form-label"></label>
-    <input asp-for="FirstName" class="form-control" />
-    <span asp-validation-for="FirstName" class="text-danger"></span>
-</div>
-<div class="mb-3">
-    <label asp-for="MiddleName" class="form-label"></label>
-    <input asp-for="MiddleName" class="form-control" />
-    <span asp-validation-for="MiddleName" class="text-danger"></span>
-</div>
-<div class="mb-3">
-    <label asp-for="LastName" class="form-label"></label>
-    <input asp-for="LastName" class="form-control" />
-    <span asp-validation-for="LastName" class="text-danger"></span>
-</div>
-<div class="mb-3">
-    <label asp-for="Sex" class="form-label"></label>
-    <select asp-for="Sex" class="form-select">
-        <option value="">Select sex at birth</option>
-        <option value="Female">Female</option>
-        <option value="Male">Male</option>
-    </select>
-    <span asp-validation-for="Sex" class="text-danger"></span>
-</div>
-<div class="mb-3">
-    <label asp-for="DateOfBirth" class="form-label"></label>
-    <input asp-for="DateOfBirth" class="form-control" />
-    <span asp-validation-for="DateOfBirth" class="text-danger"></span>
-</div>
-<div class="mb-3">
-    <label asp-for="College" class="form-label"></label>
-    <select asp-for="College" asp-items="ViewBag.Colleges" class="form-select" id="College">
-        <option value="">Select a college</option>
-    </select>
-    <span asp-validation-for="College" class="text-danger"></span>
-</div>
-<div class="mb-3">
-    <label asp-for="Program" class="form-label"></label>
-    <select asp-for="Program" asp-items="ViewBag.Programs" class="form-select" id="Program">
-        <option value="">Select a program</option>
-    </select>
-    <span asp-validation-for="Program" class="text-danger"></span>
-</div>
-<div class="mb-3">
-    <label asp-for="YearLevel" class="form-label"></label>
-    <input asp-for="YearLevel" class="form-control" />
-    <span asp-validation-for="YearLevel" class="text-danger"></span>
-</div>
+@* Card 1: Personal Details *@
+<section class="pt-form-card">
+    <header class="pt-form-card-head">
+        <h2>Personal Details</h2>
+    </header>
+    <div class="pt-form-card-body">
+        <div class="pt-field">
+            <label asp-for="LastName" class="pt-label"></label>
+            <input asp-for="LastName" class="pt-input" />
+            <span asp-validation-for="LastName" class="text-danger"></span>
+        </div>
+        <div class="pt-field">
+            <label asp-for="FirstName" class="pt-label"></label>
+            <input asp-for="FirstName" class="pt-input" />
+            <span asp-validation-for="FirstName" class="text-danger"></span>
+        </div>
+        <div class="pt-field">
+            <label asp-for="MiddleName" class="pt-label"></label>
+            <input asp-for="MiddleName" class="pt-input" />
+            <span asp-validation-for="MiddleName" class="text-danger"></span>
+        </div>
+        <div class="pt-field">
+            <label asp-for="Sex" class="pt-label"></label>
+            <select asp-for="Sex" class="pt-select">
+                <option value="">Select sex at birth</option>
+                <option value="Female">Female</option>
+                <option value="Male">Male</option>
+            </select>
+            <span asp-validation-for="Sex" class="text-danger"></span>
+        </div>
+        <div class="pt-field">
+            <label asp-for="DateOfBirth" class="pt-label"></label>
+            <input asp-for="DateOfBirth" class="pt-input" />
+            <span asp-validation-for="DateOfBirth" class="text-danger"></span>
+        </div>
+    </div>
+</section>
+
+@* Card 2: School details *@
+<section class="pt-form-card">
+    <header class="pt-form-card-head">
+        <h2>School details</h2>
+    </header>
+    <div class="pt-form-card-body">
+        <div class="pt-field">
+            <label asp-for="IdNumber" class="pt-label"></label>
+            <input asp-for="IdNumber" class="pt-input" placeholder="2024-12345-MN-0" />
+            <div class="pt-hint">Use the format YYYY-12345-MN-0. The year cannot be in the future.</div>
+            <span asp-validation-for="IdNumber" class="text-danger"></span>
+        </div>
+        <div class="pt-field">
+            <label asp-for="College" class="pt-label"></label>
+            <select asp-for="College" asp-items="ViewBag.Colleges" class="pt-select" id="College">
+                <option value="">Select a college</option>
+            </select>
+            <span asp-validation-for="College" class="text-danger"></span>
+        </div>
+        <div class="pt-field">
+            <label asp-for="Program" class="pt-label"></label>
+            <select asp-for="Program" asp-items="ViewBag.Programs" class="pt-select" id="Program">
+                <option value="">Select a program</option>
+            </select>
+            <span asp-validation-for="Program" class="text-danger"></span>
+        </div>
+        <div class="pt-field">
+            <label asp-for="YearLevel" class="pt-label"></label>
+            <input asp-for="YearLevel" class="pt-input" />
+            <span asp-validation-for="YearLevel" class="text-danger"></span>
+        </div>
+    </div>
+</section>
+
+@* Card 3: Contact *@
+<section class="pt-form-card">
+    <header class="pt-form-card-head">
+        <h2>Contact</h2>
+    </header>
+    <div class="pt-form-card-body">
+        <div class="pt-field">
+            <label asp-for="ContactNo" class="pt-label"></label>
+            <input asp-for="ContactNo" class="pt-input" />
+            <span asp-validation-for="ContactNo" class="text-danger"></span>
+        </div>
+        <div class="pt-field">
+            <label asp-for="EmergencyContactName" class="pt-label"></label>
+            <input asp-for="EmergencyContactName" class="pt-input" />
+            <span asp-validation-for="EmergencyContactName" class="text-danger"></span>
+        </div>
+        <div class="pt-field">
+            <label asp-for="EmergencyContactNo" class="pt-label"></label>
+            <input asp-for="EmergencyContactNo" class="pt-input" />
+            <span asp-validation-for="EmergencyContactNo" class="text-danger"></span>
+        </div>
+    </div>
+</section>
 
 <script>
     (() => {
@@ -74,18 +115,3 @@
         });
     })();
 </script>
-<div class="mb-3">
-    <label asp-for="ContactNo" class="form-label"></label>
-    <input asp-for="ContactNo" class="form-control" />
-    <span asp-validation-for="ContactNo" class="text-danger"></span>
-</div>
-<div class="mb-3">
-    <label asp-for="EmergencyContactName" class="form-label"></label>
-    <input asp-for="EmergencyContactName" class="form-control" />
-    <span asp-validation-for="EmergencyContactName" class="text-danger"></span>
-</div>
-<div class="mb-3">
-    <label asp-for="EmergencyContactNo" class="form-label"></label>
-    <input asp-for="EmergencyContactNo" class="form-control" />
-    <span asp-validation-for="EmergencyContactNo" class="text-danger"></span>
-</div>
