@@ -22,16 +22,14 @@
             <div class="ad-filter-group ad-filter-group--date">
                 <label asp-for="From" class="ad-filter-label">From</label>
                 <div class="ad-filter-date-wrapper">
-                    <input asp-for="From" asp-format="{0:MM/dd/yyyy}" type="text" placeholder="MM/DD/YYYY" inputmode="numeric" autocomplete="off" class="ad-filter-date" />
-                    <img src="~/images/app/calendar.svg" alt="" width="22" height="22" class="ad-filter-date-icon" />
+                    <input asp-for="From" asp-format="{0:yyyy-MM-dd}" type="date" class="ad-filter-date" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
                 </div>
                 <span asp-validation-for="From" class="text-danger"></span>
             </div>
             <div class="ad-filter-group ad-filter-group--date">
                 <label asp-for="To" class="ad-filter-label">To</label>
                 <div class="ad-filter-date-wrapper">
-                    <input asp-for="To" asp-format="{0:MM/dd/yyyy}" type="text" placeholder="MM/DD/YYYY" inputmode="numeric" autocomplete="off" class="ad-filter-date" />
-                    <img src="~/images/app/calendar.svg" alt="" width="22" height="22" class="ad-filter-date-icon" />
+                    <input asp-for="To" asp-format="{0:yyyy-MM-dd}" type="date" class="ad-filter-date" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
                 </div>
                 <span asp-validation-for="To" class="text-danger"></span>
             </div>

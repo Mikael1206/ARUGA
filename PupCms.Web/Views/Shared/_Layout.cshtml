@@ -62,5 +62,26 @@
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/app-shell.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
+
+    <script>
+        document.addEventListener('click', function (e) {
+            if (e.target && (e.target.type === 'date' || e.target.type === 'datetime-local') && typeof e.target.showPicker === 'function') {
+                try {
+                    e.target.showPicker();
+                } catch (_) { }
+            }
+        });
+    </script>
+
+    <script>
+        document.addEventListener('mousedown', function (e) {
+            if (e.target && (e.target.type === 'date' || e.target.type === 'datetime-local') && typeof e.target.showPicker === 'function') {
+                e.preventDefault();
+                try {
+                    e.target.showPicker();
+                } catch (_) { }
+            }
+        });
+    </script>
 </body>
 </html>

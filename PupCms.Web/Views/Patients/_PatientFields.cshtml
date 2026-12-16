@@ -62,7 +62,7 @@
             </div>
             <div class="pt-field">
                 <label asp-for="DateOfBirth" class="pt-label"></label>
-                <input asp-for="DateOfBirth" class="pt-input" />
+                <input asp-for="DateOfBirth" class="pt-input" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
                 <span asp-validation-for="DateOfBirth" class="text-danger"></span>
             </div>
         </div>

@@ -18,16 +18,14 @@
             <div class="rp-filter-group">
                 <label asp-for="Filter.From" class="rp-filter-label">From</label>
                 <div class="rp-filter-date-wrap">
-                    <input asp-for="Filter.From" asp-format="{0:MM/dd/yyyy}" type="text" placeholder="MM/DD/YYYY" inputmode="numeric" autocomplete="off" class="rp-filter-date" name="from" />
-                    <img src="~/images/app/calendar.svg" alt="" class="rp-filter-date-icon" />
+                    <input asp-for="Filter.From" asp-format="{0:yyyy-MM-dd}" type="date" class="rp-filter-date" name="from" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
                 </div>
                 <span asp-validation-for="Filter.From" class="text-danger"></span>
             </div>
             <div class="rp-filter-group">
                 <label asp-for="Filter.To" class="rp-filter-label">To</label>
                 <div class="rp-filter-date-wrap">
-                    <input asp-for="Filter.To" asp-format="{0:MM/dd/yyyy}" type="text" placeholder="MM/DD/YYYY" inputmode="numeric" autocomplete="off" class="rp-filter-date" name="to" />
-                    <img src="~/images/app/calendar.svg" alt="" class="rp-filter-date-icon" />
+                    <input asp-for="Filter.To" asp-format="{0:yyyy-MM-dd}" type="date" class="rp-filter-date" name="to" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
                 </div>
                 <span asp-validation-for="Filter.To" class="text-danger"></span>
             </div>
