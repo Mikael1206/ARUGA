@@ -429,6 +429,11 @@ body.app-shell {
   mask-image: url("../images/app/nav-accounts.svg");
 }
 
+.app-nav-icon--admin-users {
+  -webkit-mask-image: url("../images/app/nav-admin-users.svg");
+  mask-image: url("../images/app/nav-admin-users.svg");
+}
+
 .app-nav-icon--audit-log {
   -webkit-mask-image: url("../images/app/nav-audit-log.svg");
   mask-image: url("../images/app/nav-audit-log.svg");
