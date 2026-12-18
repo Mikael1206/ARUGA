@@ -750,3 +750,105 @@
     font-size: 30px;
   }
 }
+
+/* ============================================================
+   RESPONSIVE PASS: additive overrides only
+   -----------------------------------------------------------
+   Matches the RESPONSIVE PASS block at the end of app.css. Uses
+   the file's existing breakpoints (375 / 900 / 1228) plus one
+   height query that cannot be expressed as a width breakpoint:
+   the login card is absolutely positioned against a 100vh stage,
+   so only a short-viewport rule can stop it from being clipped.
+   No new colours, fonts, shadows or gradients.
+   ============================================================ */
+
+/* --- Short viewports: let the login stage grow and scroll ---- */
+
+/* The card is absolutely positioned (top: 50% - 289px, min-height
+   629px), so any viewport shorter than ~680px clipped its bottom
+   with no way to scroll. Below that height the stage becomes a
+   normal flow container: the card joins the flow, the page scrolls,
+   and the decorative stage still fills the first screen. */
+@media (min-width: 901px) and (max-height: 679.98px) {
+  .auth-login {
+    height: auto;
+    min-height: 100vh;
+    min-height: 100svh;
+    overflow: visible;
+    overflow-x: clip;
+  }
+
+  .auth-login-card {
+    position: relative;
+    left: auto;
+    top: auto;
+    margin: 48px auto;
+  }
+}
+
+/* --- Short viewports: same treatment for the loading stage --- */
+
+/* Nothing on the loading page can scroll (a single centred logo), but
+   100vh is taller than the visible viewport whenever browser chrome is
+   showing, which pushed the centred logo below the fold. Anchor the
+   stage to the small viewport height instead. */
+.auth-page .auth-loading {
+  height: auto;
+  min-height: 100vh;
+  min-height: 100svh;
+}
+
+/* --- Register and registration-received stages use svh too --- */
+
+.auth-page .auth-register,
+.auth-page .auth-registration {
+  min-height: calc(100vh - 74px);
+  min-height: calc(100svh - 74px);
+}
+
+/* The footer strip is 644px wide inside a 615px content column, which
+   pushed the stage 29px past its box. Let it size to the column. */
+@media (max-width: 1227.98px) {
+  .auth-registration-footer {
+    width: 100%;
+    margin-left: 0;
+  }
+}
+
+/* --- 901-1227.98px band: keep the brand clear of the card ---- */
+
+/* Below 900px the card already joins the flow; anchor the stage to the
+   small viewport height as well so browser chrome cannot push the card
+   below the fold. */
+@media (max-width: 900px) {
+  .auth-login {
+    min-height: 100svh;
+  }
+}
+
+/* In this band the card is anchored to the right edge, so its left
+   edge sits at viewport-width - 530px. The brand block (475px wide,
+   left: 186px) and the 105px wordmark (399px wide, left: 207px) then
+   slide underneath the card and are cut off mid-letter. Shrink and
+   re-anchor both to the left edge so they stay fully visible. */
+@media (min-width: 901px) and (max-width: 1227.98px) {
+  .auth-login-brand {
+    left: 24px;
+    width: 300px;
+    height: 264px;
+    transform: rotate(19.42deg) scale(0.6);
+  }
+
+  .auth-login-brand img {
+    width: 237px;
+    height: 184px;
+  }
+
+  .auth-login-wordmark {
+    left: 24px;
+    top: calc(50% + 40px);
+    width: 240px;
+    font-size: 56px;
+  }
+}
+
