@@ -5837,6 +5837,33 @@ table.ad-audit-paged tbody tr.ad-row-alt td {
   }
 }
 
+/* --- Area 5: student portal ---------------------------------- */
+
+/* Raw Bootstrap headings on the portal pages (no app-* classes) come
+   in at 40px; phone spec is 24-28px. Component headings elsewhere all
+   carry their own class rules with higher specificity, so this only
+   moves the unclassed ones. */
+@media screen and (max-width: 575.98px) {
+  h1 {
+    font-size: 26px;
+  }
+}
+
+/* Bootstrap list tables (My follow-ups, My certificates, Share) scroll
+   inside .table-responsive between 576 and 1199.98px; below 575.98px
+   .student-table stacks into record cards and above 1200px nothing
+   changes. Bootstrap paints every cell with its own state-aware
+   background variables, so stickiness alone keeps the identity column
+   opaque and hover/striping intact. */
+@media screen and (min-width: 576px) and (max-width: 1199.98px) {
+  .table-responsive .table:not(.table-striped) thead th:first-child,
+  .table-responsive .table:not(.table-striped) tbody td:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+  }
+}
+
 /* --- Area 3: detail pages (patient history, certificate) ---- */@media screen and (max-width: 575.98px) {
   /* Patient history info grid: 4 cols -> 2 at tablet -> 1 on phones. */
   .pt-history-patient-info {
