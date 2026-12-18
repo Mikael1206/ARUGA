@@ -136,6 +136,76 @@ public sealed class AdminController : Controller
         return View(model);
     }
 
+    [HttpGet]
+    public async Task<IActionResult> AdminUsers()
+    {
+        var admins = await _accountService.GetAdminAccountsAsync();
+        return View(admins);
+    }
+
+    [HttpGet]
+    public IActionResult CreateAdminUser()
+    {
+        return View(new CreateAdminUserViewModel());
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> CreateAdminUser(CreateAdminUserViewModel model)
+    {
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
+        var result = await _accountService.CreateAdminAsync(model);
+        if (!result.Succeeded)
+        {
+            foreach (var error in result.Errors)
+            {
+                ModelState.AddModelError(string.Empty, error);
+            }
+            return View(model);
+        }
+
+        TempData["AdminUserMessage"] = "Admin account created successfully.";
+        return RedirectToAction(nameof(AdminUsers));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeactivateAdmin(string id)
+    {
+        var result = await _accountService.DeactivateAdminAsync(id);
+        TempData["AdminUserMessage"] = result.Succeeded
+            ? "The admin account was deactivated."
+            : string.Join(" ", result.Errors);
+
+        if (result.Succeeded)
+        {
+            await LogAdminActionAsync("DeactivatedAdmin", id);
+        }
+
+        return RedirectToAction(nameof(AdminUsers));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ActivateAdmin(string id)
+    {
+        var result = await _accountService.ActivateAdminAsync(id);
+        TempData["AdminUserMessage"] = result.Succeeded
+            ? "The admin account was activated."
+            : string.Join(" ", result.Errors);
+
+        if (result.Succeeded)
+        {
+            await LogAdminActionAsync("ActivatedAdmin", id);
+        }
+
+        return RedirectToAction(nameof(AdminUsers));
+    }
+
     private async Task LogAdminActionAsync(string action, string entityId)
     {
         var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;

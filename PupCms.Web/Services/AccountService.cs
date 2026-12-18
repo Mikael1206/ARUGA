@@ -353,4 +353,129 @@ public sealed class AccountService : IAccountService
             ? AccountOperationResult.Success()
             : AccountOperationResult.Failed(result);
     }
+
+    public async Task<IReadOnlyList<AdminUserViewModel>> GetAdminAccountsAsync()
+    {
+        var users = await _db.Users
+            .OrderBy(user => user.FullName)
+            .ToListAsync();
+
+        var admins = new List<AdminUserViewModel>();
+        foreach (var user in users)
+        {
+            var roles = await _userManager.GetRolesAsync(user);
+            if (!roles.Contains(AppRoles.Admin))
+            {
+                continue;
+            }
+
+            admins.Add(new AdminUserViewModel
+            {
+                Id = user.Id,
+                FullName = user.FullName,
+                Email = user.Email ?? user.UserName ?? string.Empty,
+                CreatedAt = user.CreatedAt,
+                IsApproved = user.IsApproved,
+                IsDeactivated = !user.IsApproved
+                    && user.LockoutEnd.HasValue
+                    && user.LockoutEnd.Value > DateTimeOffset.UtcNow
+            });
+        }
+
+        return admins;
+    }
+
+    public async Task<AccountOperationResult> CreateAdminAsync(CreateAdminUserViewModel model)
+    {
+        var email = model.Email.Trim();
+        var fullName = model.FullName.Trim();
+
+        var existingUser = await _userManager.FindByEmailAsync(email);
+        if (existingUser is not null)
+        {
+            return AccountOperationResult.Failed("An account with this email already exists.");
+        }
+
+        var user = new ApplicationUser
+        {
+            UserName = email,
+            Email = email,
+            EmailConfirmed = true,
+            FullName = fullName,
+            IsApproved = true,
+            LockoutEnabled = true,
+            CreatedAt = DateTime.UtcNow
+        };
+
+        var createResult = await _userManager.CreateAsync(user, model.Password);
+        if (!createResult.Succeeded)
+        {
+            return AccountOperationResult.Failed(createResult);
+        }
+
+        var roleResult = await _userManager.AddToRoleAsync(user, AppRoles.Admin);
+        if (!roleResult.Succeeded)
+        {
+            await _userManager.DeleteAsync(user);
+            return AccountOperationResult.Failed(roleResult);
+        }
+
+        return AccountOperationResult.Success();
+    }
+
+    public async Task<AccountOperationResult> DeactivateAdminAsync(string id)
+    {
+        var user = await _userManager.FindByIdAsync(id);
+        if (user is null)
+        {
+            return AccountOperationResult.Failed("The account could not be found.");
+        }
+
+        var roles = await _userManager.GetRolesAsync(user);
+        if (!roles.Contains(AppRoles.Admin))
+        {
+            return AccountOperationResult.Failed("Only Admin accounts can be deactivated.");
+        }
+
+        var adminCount = await _db.Users
+            .Where(u => _db.UserRoles.Any(ur => ur.UserId == u.Id && ur.RoleId ==
+                _db.Roles.First(r => r.Name == AppRoles.Admin).Id))
+            .CountAsync();
+
+        if (adminCount <= 1 && user.IsApproved)
+        {
+            return AccountOperationResult.Failed("Cannot deactivate the last active admin account.");
+        }
+
+        user.IsApproved = false;
+        user.LockoutEnabled = true;
+        user.LockoutEnd = DateTimeOffset.MaxValue;
+        var result = await _userManager.UpdateAsync(user);
+        return result.Succeeded
+            ? AccountOperationResult.Success()
+            : AccountOperationResult.Failed(result);
+    }
+
+    public async Task<AccountOperationResult> ActivateAdminAsync(string id)
+    {
+        var user = await _userManager.FindByIdAsync(id);
+        if (user is null)
+        {
+            return AccountOperationResult.Failed("The account could not be found.");
+        }
+
+        var roles = await _userManager.GetRolesAsync(user);
+        if (!roles.Contains(AppRoles.Admin))
+        {
+            return AccountOperationResult.Failed("Only Admin accounts can be activated.");
+        }
+
+        user.IsApproved = true;
+        user.LockoutEnd = null;
+        user.AccessFailedCount = 0;
+        var result = await _userManager.UpdateAsync(user);
+        return result.Succeeded
+            ? AccountOperationResult.Success()
+            : AccountOperationResult.Failed(result);
+    }
 }

@@ -1,0 +1,107 @@
+@model IReadOnlyList<PupCms.Web.ViewModels.AdminUserViewModel>
+
+@{
+    ViewData["Title"] = "Admin accounts";
+}
+
+<section class="ad-page" aria-labelledby="admin-users-title">
+    <h1 id="admin-users-title" class="ad-page-title">Admin accounts</h1>
+
+    @if (TempData["AdminUserMessage"] is string adminMessage)
+    {
+        <div class="ad-alert alert alert-info" role="alert">@adminMessage</div>
+    }
+
+    <div class="ad-search-row">
+        <div class="ad-search">
+            <img src="~/images/app/search.svg" alt="" width="22" height="22" class="ad-search-icon" />
+            <input type="text" id="ad-admin-search" class="ad-search-input" placeholder="Search by name or email" autocomplete="off" />
+        </div>
+        <button type="button" id="ad-admin-search-btn" class="ad-search-btn">Search</button>
+        <a asp-action="CreateAdminUser" class="ad-btn-apply">+ Add admin</a>
+    </div>
+
+    <section class="ad-card" aria-labelledby="admin-users-heading">
+        <header class="ad-card-head">
+            <h2 id="admin-users-heading">Admin accounts</h2>
+        </header>
+
+        @if (Model.Count == 0)
+        {
+            <div class="ad-empty">
+                <p class="ad-empty-text">No admin accounts have been created.</p>
+            </div>
+        }
+        else
+        {
+            <div class="ad-table-wrap">
+                <table class="ad-table">
+                    <colgroup>
+                        <col style="width: 25%;" />
+                        <col style="width: 30%;" />
+                        <col style="width: 20%;" />
+                        <col style="width: 15%;" />
+                        <col style="width: 10%;" />
+                    </colgroup>
+                    <thead>
+                        <tr>
+                            <th>Full name</th>
+                            <th>Email</th>
+                            <th>Created</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ad-admin-users-body">
+                        @foreach (var admin in Model)
+                        {
+                            <tr data-ad-name="@admin.FullName" data-ad-email="@admin.Email">
+                                <td>@admin.FullName</td>
+                                <td>@admin.Email</td>
+                                <td>@admin.CreatedAt.ToLocalTime().ToString("g")</td>
+                                <td>
+                                    @if (admin.IsDeactivated)
+                                    {
+                                        <span class="ad-status ad-status--deactivated">Deactivated</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="ad-status ad-status--active">Active</span>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="ad-actions">
+                                        @if (admin.IsDeactivated)
+                                        {
+                                            <form asp-controller="Admin" asp-action="ActivateAdmin" method="post">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@admin.Id" />
+                                                <button type="submit" class="ad-btn ad-btn--activate">Activate</button>
+                                            </form>
+                                        }
+                                        else
+                                        {
+                                            <form asp-controller="Admin" asp-action="DeactivateAdmin" method="post"
+                                                  onsubmit="return confirm('Deactivate this admin account?');">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@admin.Id" />
+                                                <button type="submit" class="ad-btn ad-btn--deactivate">Deactivate</button>
+                                            </form>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                        <tr id="ad-admin-no-results" class="ad-no-results" hidden>
+                            <td colspan="5">No admin accounts match your search.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+</section>
+
+@section Scripts {
+    <script src="~/js/admin-users-search.js" asp-append-version="true"></script>
+}

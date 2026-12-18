@@ -40,4 +40,8 @@ public interface IAccountService
     Task<IReadOnlyList<PendingAccountViewModel>> GetManagedAccountsAsync();
     Task<AccountOperationResult> DeactivateAsync(string id);
     Task<AccountOperationResult> ActivateAsync(string id);
+    Task<IReadOnlyList<AdminUserViewModel>> GetAdminAccountsAsync();
+    Task<AccountOperationResult> CreateAdminAsync(CreateAdminUserViewModel model);
+    Task<AccountOperationResult> DeactivateAdminAsync(string id);
+    Task<AccountOperationResult> ActivateAdminAsync(string id);
 }

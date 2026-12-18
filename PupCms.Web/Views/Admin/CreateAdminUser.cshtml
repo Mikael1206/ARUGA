@@ -1,0 +1,49 @@
+@model PupCms.Web.ViewModels.CreateAdminUserViewModel
+
+@{
+    ViewData["Title"] = "Create admin account";
+}
+
+<div class="md-form-page">
+    <h1 class="md-page-title">Create admin account</h1>
+
+    <form asp-action="CreateAdminUser" method="post">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="All" class="text-danger"></div>
+
+        <div class="md-form-card">
+            <div class="md-form-card-body">
+                <div class="md-field">
+                    <label asp-for="FullName" class="md-label"></label>
+                    <input asp-for="FullName" class="md-input" />
+                    <span asp-validation-for="FullName" class="md-validation"></span>
+                </div>
+                <div class="md-field">
+                    <label asp-for="Email" class="md-label"></label>
+                    <input asp-for="Email" class="md-input" type="email" />
+                    <span asp-validation-for="Email" class="md-validation"></span>
+                </div>
+                <div class="md-field">
+                    <label asp-for="Password" class="md-label"></label>
+                    <input asp-for="Password" class="md-input" type="password" />
+                    <div class="md-hint">Must be at least 8 characters long.</div>
+                    <span asp-validation-for="Password" class="md-validation"></span>
+                </div>
+                <div class="md-field">
+                    <label asp-for="ConfirmPassword" class="md-label"></label>
+                    <input asp-for="ConfirmPassword" class="md-input" type="password" />
+                    <span asp-validation-for="ConfirmPassword" class="md-validation"></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="md-form-actions">
+            <button type="submit" class="md-btn md-btn--navy">Create admin</button>
+            <a asp-action="AdminUsers" class="md-btn md-btn--outline">Cancel</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

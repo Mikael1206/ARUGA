@@ -9,6 +9,7 @@ public sealed class NavigationService : INavigationService
     [
         new("Dashboard", "Home", "Index"),
         new("Accounts", "Admin", "Accounts"),
+        new("Admin Users", "Admin", "AdminUsers"),
         new("Patients", "Patients", "Index"),
         new("Visits", "Visits", "Index"),
         new("Medical Certificates", "Certificates", "Index"),
