@@ -6972,5 +6972,80 @@ table.ad-audit-paged tbody tr.ad-row-alt td {
     font-size: 14px;
     line-height: 1.45;
   }
+
+  /* --- 11. P1: shared certificates (professor) --------------------- */
+
+  /* Figma order: page title, search row, card. */
+  .app-shell--portal .st-page > h1 {
+    order: 1;
+  }
+
+  .app-shell--portal .st-page > .st-search-row {
+    order: 2;
+  }
+
+  .app-shell--portal .st-page > .st-card-heading {
+    order: 3;
+  }
+
+  .app-shell--portal .st-page > .st-order-2 {
+    order: 4;
+  }
+
+  .app-shell--portal .st-page > .st-empty-note {
+    order: 5;
+    display: block;
+    margin: 8px 0 0;
+    padding: 20px 16px;
+    color: #76709f;
+    background: var(--app-surface);
+    border-radius: 20px;
+    box-shadow: -6px 7px 4px rgba(0, 0, 0, 0.25);
+    font-size: 14px;
+    text-align: center;
+  }
+
+  /* Student name is primary; ref/dates/remarks sit under it as a
+     muted sub-line. The striped Bootstrap table paints cells with its
+     own variables, so clear them inside the stacked cards. */
+  .app-shell--portal .table-responsive .table-striped tbody tr,
+  .app-shell--portal .table-responsive .table-striped tbody td {
+    background: var(--app-surface);
+    --bs-table-striped-bg: transparent;
+    --bs-table-bg: transparent;
+  }
+
+  .app-shell--portal .table-responsive .table-striped tbody td {
+    border: 0;
+  }
+
+  .app-shell--portal .table-responsive .table-striped tbody td + td {
+    border-top: 1px solid #f1f5f9;
+  }
+
+  .app-shell--portal .student-table td[data-label="Student"]::before {
+    content: "Student Name";
+  }
+
+  .app-shell--portal .st-btn-open {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    margin-top: 4px;
+    padding: 0 16px;
+    color: var(--app-on-navy);
+    background: var(--app-navy-header);
+    border: 0;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .app-shell--portal .st-btn-open:hover,
+  .app-shell--portal .st-btn-open:focus {
+    color: var(--app-on-navy);
+    background: var(--app-navy);
+  }
 }
 

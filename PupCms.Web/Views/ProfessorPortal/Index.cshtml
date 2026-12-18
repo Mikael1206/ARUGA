@@ -4,22 +4,24 @@
     ViewData["Title"] = "Shared certificates";
 }
 
-<section>
+<section class="st-page">
     <h1>Shared medical certificates</h1>
-    <form asp-action="Index" method="get" class="mb-3 d-flex gap-2">
+    <form asp-action="Index" method="get" class="mb-3 d-flex gap-2 st-search-row">
         <label for="search" class="visually-hidden">Search by student name</label>
         <input id="search" name="search" value="@Model.Search" class="form-control" placeholder="Search by student name" />
-        <button type="submit" class="btn btn-primary">Search</button>
+        <button type="submit" class="btn btn-primary st-btn-search">Search</button>
     </form>
 
     @if (Model.Certificates.Count == 0)
     {
-        <p>No shared certificates found.</p>
+        <p class="st-empty-note">No shared certificates found.</p>
     }
     else
     {
-        <div class="table-responsive">
-            <table class="table table-striped">
+        <h2 class="st-card-heading d-sm-none">Shared certificates</h2>
+        <div class="table-responsive st-order-2">
+            <table class="table table-striped student-table">
+                <caption class="visually-hidden">Medical certificates shared with you</caption>
                 <thead>
                     <tr>
                         <th>Student</th>
@@ -34,13 +36,16 @@
                     @foreach (var certificate in Model.Certificates)
                     {
                         <tr>
-                            <td>@certificate.StudentName</td>
-                            <td>@certificate.ReferenceNo</td>
-                            <td>@certificate.ExcusedFrom.ToString("MMM d, yyyy")</td>
-                            <td>@certificate.ExcusedTo.ToString("MMM d, yyyy")</td>
-                            <td>@certificate.Remarks</td>
-                            <td>
-                                <a asp-action="Details" asp-route-id="@certificate.CertificateId" class="btn btn-outline-primary btn-sm">Open</a>
+                            <td data-label="Student" class="text-break">@certificate.StudentName</td>
+                            <td data-label="Reference number" class="st-sub-line st-no-label">@certificate.ReferenceNo</td>
+                            <td data-label="Excused from" class="st-sub-line st-no-label">@certificate.ExcusedFrom.ToString("MMM d, yyyy")</td>
+                            <td data-label="Excused to" class="st-sub-line st-no-label">@certificate.ExcusedTo.ToString("MMM d, yyyy")</td>
+                            <td data-label="Remarks" class="text-break st-sub-line st-no-label">@certificate.Remarks</td>
+                            <td data-label="Actions" class="st-no-label">
+                                <a asp-action="Details" asp-route-id="@certificate.CertificateId" class="btn btn-outline-primary btn-sm st-btn-open">
+                                    <span class="d-none d-sm-inline">Open</span>
+                                    <span class="d-sm-none">View</span>
+                                </a>
                             </td>
                         </tr>
                     }
