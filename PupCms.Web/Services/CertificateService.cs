@@ -291,6 +291,9 @@ public sealed class CertificateService : ICertificateService
                 MiddleName = certificate.Patient.MiddleName,
                 LastName = certificate.Patient.LastName,
                 certificate.Patient.YearLevel,
+                IdNumber = certificate.Patient.IdNumber,
+                College = certificate.Patient.College,
+                Program = certificate.Patient.Program,
                 certificate.Remarks,
                 IssuingClinician = certificate.IssuedBy.FullName,
                 certificate.IssuedDate,
@@ -314,6 +317,9 @@ public sealed class CertificateService : ICertificateService
             ReferenceNo = model.ReferenceNo,
             StudentName = patientName,
             YearLevel = model.YearLevel,
+            IdNumber = string.IsNullOrWhiteSpace(model.IdNumber) ? "None" : model.IdNumber.Trim(),
+            College = string.IsNullOrWhiteSpace(model.College) ? "None" : model.College.Trim(),
+            Program = string.IsNullOrWhiteSpace(model.Program) ? "None" : model.Program.Trim(),
             Remarks = string.IsNullOrWhiteSpace(model.Remarks) ? "None" : model.Remarks.Trim(),
             IssuingClinician = string.IsNullOrWhiteSpace(model.IssuingClinician)
                 ? "None"

@@ -24,6 +24,9 @@ public sealed class StudentCertificateDetailsViewModel
     public string ReferenceNo { get; init; } = string.Empty;
     public string StudentName { get; init; } = string.Empty;
     public int YearLevel { get; init; }
+    public string IdNumber { get; init; } = string.Empty;
+    public string College { get; init; } = string.Empty;
+    public string Program { get; init; } = string.Empty;
     public string Remarks { get; init; } = "None";
     public string IssuingClinician { get; init; } = "None";
     public DateTime IssuedDate { get; init; }
