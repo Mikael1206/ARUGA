@@ -5369,6 +5369,43 @@ table.ad-audit-paged tbody tr.ad-row-alt td {
 
 /* --- Area 1: shell, header, sidebar offcanvas, page titles -- */
 
+/* Mobile offcanvas: the drawer title repeated the header button's
+   "Menu" label and sat flush behind the close button (the sidebar's
+   1rem padding leaves the header without horizontal padding). Keep
+   the title for screen readers only and align the close button to
+   the right edge. */
+@media screen and (max-width: 991.98px) {
+  .app-sidebar .offcanvas-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .app-sidebar .offcanvas-header {
+    justify-content: flex-end;
+  }
+
+  /* The user/institution footer is a flex child inside the offcanvas
+     body, so margin-top:auto pins it to the bottom of the drawer
+     instead of stacking it right after the last nav item. */
+  .app-sidebar .app-sidebar-body {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .app-sidebar .app-sidebar-footer {
+    margin-top: auto;
+  }
+}
+
+
 /* Tablet band 992-1199.98px: the expanded sidebar's Figma width (293px)
    leaves a cramped 691-860px content column where several fixed-width
    components clip. Narrow the expanded sidebar in this band only; the
