@@ -178,58 +178,25 @@ public static class CertificatePdfGenerator
     {
         ArgumentNullException.ThrowIfNull(certificate);
 
-        return GenerateStyledCertificatePdf(
+        var yearWord = YearLevelToWord(certificate.YearLevel);
+        var studentDescriptor = string.IsNullOrEmpty(yearWord)
+            ? certificate.Program
+            : $"{yearWord}-year {certificate.Program}";
+        var remarksText = string.IsNullOrWhiteSpace(certificate.Remarks) || certificate.Remarks == "None"
+            ? "None"
+            : certificate.Remarks;
+
+        return GenerateParagraphCertificatePdf(
             certificate.ReferenceNo,
             certificate.StudentName,
-            certificate.YearLevel,
-            certificate.Remarks,
-            certificate.IssuingClinician,
-            certificate.IssuedDate,
+            studentDescriptor,
+            certificate.College,
+            certificate.IdNumber,
             certificate.ExcusedFrom,
             certificate.ExcusedTo,
-            []);
-    }
-
-    private static byte[] GenerateStyledCertificatePdf(
-        string referenceNo,
-        string studentName,
-        int yearLevel,
-        string remarks,
-        string issuingClinician,
-        DateTime issuedDate,
-        DateTime excusedFrom,
-        DateTime excusedTo,
-        IEnumerable<(string Label, string Value)> additionalFields,
-        int valueFontSize = 11)
-    {
-        var content = new StringBuilder()
-            .Append("q 0.953 0.973 0.969 rg 0 0 595 842 re f Q\n")
-            .Append("q 1 1 1 rg 0.843 0.894 0.886 RG 1 w "
-                + "60 65 m 535 65 l 541.627 65 547 70.373 547 77 c "
-                + "547 765 l 547 771.627 541.627 777 535 777 c "
-                + "60 777 l 53.373 777 48 771.627 48 765 c "
-                + "48 77 l 48 70.373 53.373 65 60 65 c h B Q\n")
-            .Append("0.098 0.2 0.227 rg\n");
-        AppendText(content, "F2", 20, 78, 735, "Medical certificate");
-        AppendText(content, "F1", 10, 78, 710, "View the details of your medical certificate.");
-        content.Append("0.843 0.894 0.886 RG 78 693 m 517 693 l S\n");
-
-        var y = 665f;
-        AppendField(content, "Reference Number", referenceNo, ref y, valueFontSize);
-        AppendField(content, "Student Name", studentName, ref y, valueFontSize);
-        AppendField(content, "Year Level", yearLevel.ToString(CultureInfo.InvariantCulture), ref y, valueFontSize);
-        foreach (var (label, value) in additionalFields)
-        {
-            AppendField(content, label, value, ref y, valueFontSize);
-        }
-
-        AppendField(content, "Remarks", remarks, ref y, valueFontSize);
-        AppendField(content, "Issuing Clinician", issuingClinician, ref y, valueFontSize);
-        AppendField(content, "Issued Date", issuedDate.ToString("MMM d, yyyy", CultureInfo.InvariantCulture), ref y, valueFontSize);
-        AppendField(content, "Excused From", excusedFrom.ToString("MMM d, yyyy", CultureInfo.InvariantCulture), ref y, valueFontSize);
-        AppendField(content, "Excused To", excusedTo.ToString("MMM d, yyyy", CultureInfo.InvariantCulture), ref y, valueFontSize);
-
-        return CreateSinglePagePdf(content.ToString());
+            remarksText,
+            certificate.IssuedDate,
+            certificate.IssuingClinician);
     }
 
     public static string CreateFileName(CertificatePrintViewModel certificate)
@@ -246,23 +213,6 @@ public static class CertificatePdfGenerator
 
         var reference = SanitizeFileNamePart(ToPdfText(certificate.ReferenceNo));
         return $"Medical-Certificate-{(reference.Length > 0 ? reference : "Certificate")}.pdf";
-    }
-
-    private static void AppendField(
-        StringBuilder content,
-        string label,
-        string value,
-        ref float y,
-        int valueFontSize = 11)
-    {
-        var lines = WrapDetailsText(ToPdfText(string.IsNullOrWhiteSpace(value) ? "None" : value), 62);
-        AppendText(content, "F2", 9, 78, y, label);
-        for (var index = 0; index < lines.Count; index++)
-        {
-            AppendText(content, "F1", valueFontSize, 205, y - index * 11, lines[index]);
-        }
-
-        y -= Math.Max(18, lines.Count * 11 + 2);
     }
 
     private static void AppendText(
