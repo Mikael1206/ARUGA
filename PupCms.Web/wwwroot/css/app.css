@@ -5369,6 +5369,69 @@ table.ad-audit-paged tbody tr.ad-row-alt td {
 
 /* --- Area 1: shell, header, sidebar offcanvas, page titles -- */
 
+/* Mobile offcanvas: the drawer title repeated the header button's
+   "Menu" label and sat flush behind the close button (the sidebar's
+   1rem padding leaves the header without horizontal padding). Keep
+   the title for screen readers only and align the close button to
+   the right edge. */
+@media screen and (max-width: 991.98px) {
+  .app-sidebar .offcanvas-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .app-sidebar .offcanvas-header {
+    justify-content: flex-end;
+  }
+
+  /* The user/institution footer is a flex child inside the offcanvas
+     body, so margin-top:auto pins it to the bottom of the drawer
+     instead of stacking it right after the last nav item. */
+  .app-sidebar .app-sidebar-body {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .app-sidebar .app-sidebar-footer {
+    margin-top: auto;
+  }
+}
+
+
+/* Tablet band 992-1199.98px: the expanded sidebar's Figma width (293px)
+   leaves a cramped 691-860px content column where several fixed-width
+   components clip. Narrow the expanded sidebar in this band only; the
+   collapsed rail (77px) and the offcanvas below 992px are unchanged, and
+   1200px+ still uses the original 293px. */
+@media screen and (min-width: 992px) and (max-width: 1199.98px) {
+  .app-shell {
+    --app-sidebar-width: 240px;
+  }
+
+  /* The sidebar note was measured for the 293px width. */
+  .app-sidebar-note {
+    max-width: 100%;
+  }
+}
+
+/* Page bodies that are grids default to an auto track, which stretches to
+   the widest unbreakable child (e.g. the 884px follow-up history table on
+   Edit patient) and drags the whole page into a sideways scroll. Pin the
+   single track so children clamp to the content column instead. */
+@media screen and (max-width: 1199.98px) {
+  .app-page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 @media screen and (max-width: 991.98px) {
   /* Offcanvas uses 100dvh (with 100vh fallback) so mobile browser
      chrome does not clip a tall menu. */
@@ -5427,6 +5490,12 @@ table.ad-audit-paged tbody tr.ad-row-alt td {
   /* Header padding tightens so the brand and menu button fit. */
   .app-header-inner {
     padding: 0 16px;
+  }
+
+  /* Menu button meets the 44px minimum touch target on phones. */
+  .app-mobile-menu {
+    min-height: 44px;
+    align-items: center;
   }
 
   /* Brand mark and wordmark scale down on phones. */
@@ -5560,9 +5629,310 @@ table.ad-audit-paged tbody tr.ad-row-alt td {
   }
 }
 
-/* --- Area 3: detail pages (patient history, certificate) ---- */
+/* --- Area: admin dashboard (metric tiles + panel row) -------- */
+
+/* Phones keep the two-column tile grid; the base stylesheet's single
+   column rule is overridden here (later in the file, same weight). An
+   odd trailing tile spans the full row so the grid never shows a
+   half-empty last line. */
+@media screen and (max-width: 991.98px) {
+  .app-tile:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
 
 @media screen and (max-width: 575.98px) {
+  .app-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .app-tile:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Tablet band 641-1100px (and up to the 1199.98px edge): the medical
+   alerts rail is narrower than ~340px whenever the panels sit side by
+   side below 1200px, so stack them. The alerts panel carries the
+   low-stock action, so it moves above the long due-today list instead
+   of being pushed below it. */
+@media screen and (max-width: 1199.98px) {
+  .app-panel-row {
+    grid-template-columns: 1fr;
+  }
+
+  .app-panel--alerts {
+    order: -1;
+  }
+}
+
+/* --- Area 4: admin list pages ------------------------------- */
+
+/* Identity column sticks while its table scrolls horizontally inside
+   its own frame (all frames already scroll; 1200px+ is untouched). */
+
+@media screen and (max-width: 1199.98px) {
+  .ad-table thead th:first-child,
+  .md-table thead th:first-child,
+  .vs-table thead th:first-child,
+  .fu-table thead th:first-child,
+  .cx-table thead th:first-child,
+  .rp-table thead th:first-child,
+  .ad-table tbody td:first-child,
+  .md-table tbody td:first-child,
+  .vs-table tbody td:first-child,
+  .fu-table tbody td:first-child,
+  .cx-table tbody td:first-child,
+  .rp-table tbody td:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+  }
+
+  /* Opaque backgrounds so scrolled columns never show through. Each
+     matches the row striping that already exists in that table. */
+  .ad-table thead th:first-child,
+  .md-table thead th:first-child,
+  .vs-table thead th:first-child,
+  .fu-table thead th:first-child,
+  .ad-table tbody td:first-child,
+  .md-table tbody td:first-child,
+  .vs-table tbody td:first-child,
+  .fu-table tbody td:first-child {
+    background: #ffffff;
+  }
+
+  .ad-table tbody tr:nth-child(even) td:first-child {
+    background: #f7f9fb;
+  }
+
+  /* Audit log rows are re-striped by table-pager.js with .ad-row-alt
+     after filtering, and its base rules disable the nth-child striping. */
+  table.ad-audit-paged tbody tr.ad-row-alt td:first-child {
+    background: #f7f9fb;
+  }
+
+  table.ad-audit-paged tbody tr:nth-child(even) td:first-child {
+    background: transparent;
+  }
+
+  /* Certificate rows carry their background on the <tr>, so the sticky
+     cell can inherit it. */
+  .cx-table tbody td:first-child {
+    background: inherit;
+  }
+
+  .rp-table tbody tr:nth-child(odd) td:first-child {
+    background: #f6f8fa;
+  }
+
+  .rp-table tbody tr:nth-child(even) td:first-child {
+    background: #ffffff;
+  }
+
+  /* Report preview tables scroll inside .rp-card-body below 1200px. */
+  .rp-card-body {
+    overflow-x: auto;
+  }
+
+  .rp-preview-table th:first-child,
+  .rp-preview-table td:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: #ffffff;
+  }
+
+  .rp-preview-table tbody tr:nth-child(odd) td:first-child {
+    background: #f7f9fb;
+  }
+}
+
+/* Div-grid "tables" (patients directory, history, follow-up history)
+   have no scroll frame: between 992 and 1199.98px their fixed column
+   widths exceed the content column and the right-hand columns (worst
+   case: the row Actions) are simply clipped. Turn each one into its own
+   horizontal scroll frame with a sticky identity column. Below 992px
+   they stack to cards (existing base rules), above 1200px nothing
+   changes. */
+@media screen and (min-width: 992px) and (max-width: 1199.98px) {
+  .pt-directory,
+  .pt-history-table,
+  .pt-followups-table {
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  .pt-table .pt-th:first-child,
+  .pt-table .pt-col:first-child,
+  .pt-history-table .pt-th:first-child,
+  .pt-history-table .pt-col:first-child,
+  .pt-followups-table .pt-th:first-child,
+  .pt-followups-table .pt-col:first-child {
+    position: sticky;
+    z-index: 1;
+    background: #ffffff;
+  }
+
+  /* left offset matches each row's horizontal padding so the column
+     does not jump when the table starts scrolling. */
+  .pt-table .pt-th:first-child,
+  .pt-table .pt-col:first-child,
+  .pt-history-table .pt-th:first-child,
+  .pt-history-table .pt-col:first-child {
+    left: 24px;
+  }
+
+  .pt-followups-table .pt-th:first-child,
+  .pt-followups-table .pt-col:first-child {
+    left: 20px;
+  }
+}
+
+/* Medicine alerts: the name and detail line were hard-truncated with
+   ellipses even when the row had vertical room. Let them wrap. */
+@media screen and (max-width: 767.98px) {
+  .md-alert-item-name,
+  .md-alert-item-detail {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Stacked div-grid rows (below 992px): cells are full-width card lines,
+   so the nowrap + ellipsis rule from the row layout truncates content
+   ("Demo Student…") even though the card has vertical room. */
+@media screen and (max-width: 991.98px) {
+  .pt-col {
+    white-space: normal;
+    overflow: visible;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Visit details cards: the head carries the title plus an action button
+   ("Schedule a follow-up") on one fixed 52px line, and the card's
+   overflow: hidden clipped the button on phones. Let the head wrap. */
+@media screen and (max-width: 575.98px) {
+  .vs-card-head--with-action {
+    height: auto;
+    min-height: 52px;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+}
+
+/* Report preview tables: the 48px count column clipped the "Count"
+   header at every width in the band (the existing 64px fix only
+   covered ≤575.98px). */
+@media screen and (max-width: 1199.98px) {
+  .rp-preview-count,
+  .rp-preview-ccount {
+    width: 64px;
+  }
+}
+
+
+/* Visit details: the "Update status" / "Reschedule" pop-over forms live
+   in the fixed Actions column; their buttons keep one long unwrapped
+   label ("Create new follow-up") that painted ~86px over the adjacent
+   column at every width. Full-width, wrapping buttons inside the form
+   fix it below 1200px. */
+@media screen and (max-width: 1199.98px) {
+  .vs-details-form .vs-btn {
+    width: 100%;
+    white-space: normal;
+  }
+}
+
+/* Patient details: the <dt> labels refuse to shrink (flex-basis
+   max-content), so "Emergency contact number" paints over the next
+   details group once the groups get narrow. Allow them to wrap. */
+@media screen and (max-width: 1199.98px) {
+  .pt-details-row dt {
+    flex: 0 1 max-content;
+    overflow-wrap: anywhere;
+  }
+
+  .pt-details-row dd {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Phone form controls: 44px minimum touch height for the raw Bootstrap
+   controls on the student and professor pages. */
+@media screen and (max-width: 575.98px) {
+  .form-control {
+    min-height: 44px;
+  }
+
+  .btn {
+    min-height: 44px;
+  }
+}
+
+/* --- Area 5: student portal ---------------------------------- */
+
+/* Raw Bootstrap headings on the portal pages (no app-* classes) come
+   in at 40px; phone spec is 24-28px. Component headings elsewhere all
+   carry their own class rules with higher specificity, so this only
+   moves the unclassed ones. */
+@media screen and (max-width: 575.98px) {
+  h1 {
+    font-size: 26px;
+  }
+}
+
+/* Bootstrap list tables (My follow-ups, My certificates, Share) scroll
+   inside .table-responsive between 576 and 1199.98px; below 575.98px
+   .student-table stacks into record cards and above 1200px nothing
+   changes. Bootstrap paints every cell with its own state-aware
+   background variables, so stickiness alone keeps the identity column
+   opaque and hover/striping intact. */
+@media screen and (min-width: 576px) and (max-width: 1199.98px) {
+  .table-responsive .table:not(.table-striped) thead th:first-child,
+  .table-responsive .table:not(.table-striped) tbody td:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+  }
+}
+
+/* --- Area 6: professor portal -------------------------------- */
+
+/* The professor list is the only .table-striped Bootstrap table; give
+   its identity column the same sticky treatment in the scroll band. */
+@media screen and (min-width: 576px) and (max-width: 1199.98px) {
+  .table-responsive .table.table-striped thead th:first-child,
+  .table-responsive .table.table-striped tbody td:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+  }
+}
+
+/* Search form (input + button on one line) stacks below 575.98px, not
+   just below 399.98px, so the input goes full width on every phone and
+   the button keeps a 44px touch height. */
+@media screen and (max-width: 575.98px) {
+  form.d-flex.gap-2 {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  form.d-flex.gap-2 .form-control {
+    width: 100%;
+  }
+
+  form.d-flex.gap-2 .btn {
+    width: 100%;
+  }
+}
+
+/* --- Area 3: detail pages (patient history, certificate) ---- */@media screen and (max-width: 575.98px) {
   /* Patient history info grid: 4 cols -> 2 at tablet -> 1 on phones. */
   .pt-history-patient-info {
     grid-template-columns: 1fr;
