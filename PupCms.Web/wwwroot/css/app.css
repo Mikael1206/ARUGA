@@ -5864,6 +5864,37 @@ table.ad-audit-paged tbody tr.ad-row-alt td {
   }
 }
 
+/* --- Area 6: professor portal -------------------------------- */
+
+/* The professor list is the only .table-striped Bootstrap table; give
+   its identity column the same sticky treatment in the scroll band. */
+@media screen and (min-width: 576px) and (max-width: 1199.98px) {
+  .table-responsive .table.table-striped thead th:first-child,
+  .table-responsive .table.table-striped tbody td:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+  }
+}
+
+/* Search form (input + button on one line) stacks below 575.98px, not
+   just below 399.98px, so the input goes full width on every phone and
+   the button keeps a 44px touch height. */
+@media screen and (max-width: 575.98px) {
+  form.d-flex.gap-2 {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  form.d-flex.gap-2 .form-control {
+    width: 100%;
+  }
+
+  form.d-flex.gap-2 .btn {
+    width: 100%;
+  }
+}
+
 /* --- Area 3: detail pages (patient history, certificate) ---- */@media screen and (max-width: 575.98px) {
   /* Patient history info grid: 4 cols -> 2 at tablet -> 1 on phones. */
   .pt-history-patient-info {
