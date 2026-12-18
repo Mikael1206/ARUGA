@@ -5490,3 +5490,52 @@ table.ad-audit-paged tbody tr.ad-row-alt td {
     line-height: 28px;
   }
 }
+
+/* --- Area 2: lists, tables, search/filter rows -------------- */
+
+@media screen and (max-width: 575.98px) {
+  /* Follow-ups search + button: make both full width on phones
+     so they don't overflow at 320px. */
+  .fu-search {
+    flex: 1 1 100%;
+    max-width: 100%;
+  }
+
+  .fu-search-row .fu-btn {
+    width: 100%;
+  }
+
+  /* Medicine search row: actions stack below the search. */
+  .md-search-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .md-search-form {
+    width: 100%;
+  }
+
+  .md-actions {
+    width: 100%;
+  }
+
+  /* Certificate search row: buttons stack below the input. */
+  .cx-search-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .cx-search-row .cx-btn {
+    width: 100%;
+  }
+
+  /* Admin search row: button stacks below the input. */
+  .ad-search-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ad-search-row .ad-search-btn {
+    width: 100%;
+  }
+}
