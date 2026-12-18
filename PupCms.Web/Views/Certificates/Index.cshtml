@@ -63,7 +63,7 @@
         }
         else
         {
-            <div class="cx-table-wrap">
+            <div class="cx-table-wrap" data-page-size="7">
                 <table class="cx-table">
                     <colgroup>
                         <col class="cx-col-ref" />
@@ -115,7 +115,19 @@
                         }
                     </tbody>
                 </table>
+                <nav class="ad-pager" aria-label="Certificate pages">
+                    <span class="ad-pager-summary">Showing 0 certificates</span>
+                    <span class="ad-pager-controls">
+                        <button type="button" class="ad-btn-clear ad-pager-btn ad-pager-prev" disabled>Previous</button>
+                        <span class="ad-pager-info" aria-live="polite">Page 1 of 1</span>
+                        <button type="button" class="ad-btn-clear ad-pager-btn ad-pager-next">Next</button>
+                    </span>
+                </nav>
             </div>
         }
     </section>
 </section>
+
+@section Scripts {
+    <script src="~/js/table-pager.js" asp-append-version="true"></script>
+}

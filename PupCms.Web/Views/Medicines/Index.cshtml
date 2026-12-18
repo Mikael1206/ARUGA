@@ -76,7 +76,7 @@
             <div class="md-card-head">
                 <h2>Medicine inventory</h2>
             </div>
-            <div class="md-table-wrap">
+            <div class="md-table-wrap" data-page-size="7">
                 <table class="md-table">
                     <colgroup>
                         <col class="md-col-name" />
@@ -137,6 +137,14 @@
                         }
                     </tbody>
                 </table>
+                <nav class="ad-pager" aria-label="Medicine pages">
+                    <span class="ad-pager-summary">Showing 0 medicines</span>
+                    <span class="ad-pager-controls">
+                        <button type="button" class="ad-btn-clear ad-pager-btn ad-pager-prev" disabled>Previous</button>
+                        <span class="ad-pager-info" aria-live="polite">Page 1 of 1</span>
+                        <button type="button" class="ad-btn-clear ad-pager-btn ad-pager-next">Next</button>
+                    </span>
+                </nav>
             </div>
         </div>
     }
@@ -176,3 +184,4 @@
         });
     })();
 </script>
+<script src="~/js/table-pager.js" asp-append-version="true"></script>

@@ -65,7 +65,7 @@
 else
 {
     <div class="fu-card">
-        <div class="fu-table-wrap">
+        <div class="fu-table-wrap" data-page-size="7">
             <table class="fu-table">
                 <colgroup>
                     <col style="width:17%" />
@@ -106,6 +106,18 @@ else
                     }
                 </tbody>
             </table>
+            <nav class="ad-pager" aria-label="Follow-up pages">
+                <span class="ad-pager-summary">Showing 0 follow-ups</span>
+                <span class="ad-pager-controls">
+                    <button type="button" class="ad-btn-clear ad-pager-btn ad-pager-prev" disabled>Previous</button>
+                    <span class="ad-pager-info" aria-live="polite">Page 1 of 1</span>
+                    <button type="button" class="ad-btn-clear ad-pager-btn ad-pager-next">Next</button>
+                </span>
+            </nav>
         </div>
     </div>
+}
+
+@section Scripts {
+    <script src="~/js/table-pager.js" asp-append-version="true"></script>
 }
