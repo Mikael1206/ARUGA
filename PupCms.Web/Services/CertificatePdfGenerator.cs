@@ -87,8 +87,12 @@ public static class CertificatePdfGenerator
         content.Append("0.098 0.2 0.227 rg\n");
 
         // University header
-        AppendText(content, "F2", 14, 78, 740, "Polytechnic University of the Philippines \u2013 Manila.");
-        AppendText(content, "F1", 9, 78, 720, "Medical Services");
+        const float universityHeaderY = 740f;
+        const float universityHeaderLineHeight = 14f * 1.3f;
+        AppendText(content, "F2", 14, 78, universityHeaderY,
+            "Polytechnic University of the Philippines \u2013 Manila");
+        AppendText(content, "F1", 9, 78, universityHeaderY - universityHeaderLineHeight,
+            "Medical Services");
 
         // Horizontal rule
         content.Append("0.843 0.894 0.886 RG 78 708 m 517 708 l S\n");

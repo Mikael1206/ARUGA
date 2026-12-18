@@ -4738,7 +4738,7 @@ table.ad-audit-paged tbody tr.ad-row-alt td {
   font-family: var(--app-font-ui);
   font-size: 18px;
   font-weight: 700;
-  line-height: 24px;
+  line-height: 1.3;
 }
 
 .cx-sheet-department {
