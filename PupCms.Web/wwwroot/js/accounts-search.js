@@ -2,14 +2,18 @@
 // Filters the rendered table rows by Full name, Email, and Student ID
 // (case-insensitive). Runs on the Search button, on Enter in the input,
 // and when the box is cleared. No network calls.
+// Coordinates with table-pager.js via data-search-hidden attribute.
 
 (function () {
     "use strict";
 
     var input = document.getElementById("ad-account-search");
     var btn = document.getElementById("ad-search-btn");
-    var rows = document.querySelectorAll("#ad-accounts-body tr[data-ad-name]");
+    var tbody = document.getElementById("ad-accounts-body");
+    if (!tbody) return;
+    var rows = tbody.querySelectorAll("tr[data-ad-name]");
     var noResults = document.getElementById("ad-no-results");
+    var wrap = tbody.closest("[data-page-size]");
 
     if (!input || !btn || rows.length === 0) return;
 
@@ -24,15 +28,20 @@
             var studentId = (row.getAttribute("data-ad-student-id") || "").toLowerCase();
 
             if (term === "" || name.indexOf(term) !== -1 || email.indexOf(term) !== -1 || studentId.indexOf(term) !== -1) {
-                row.hidden = false;
+                row.removeAttribute("data-search-hidden");
                 visible++;
             } else {
-                row.hidden = true;
+                row.setAttribute("data-search-hidden", "true");
             }
         }
 
         if (noResults) {
             noResults.hidden = visible > 0;
+        }
+
+        // Tell pager to re-render
+        if (wrap && wrap._pagerReset) {
+            wrap._pagerReset();
         }
     }
 
