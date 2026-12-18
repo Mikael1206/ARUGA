@@ -25,7 +25,9 @@
     var rowContainer = wrap.querySelector(rowContainerSelector);
     if (!rowContainer) return;
 
-    var rows = Array.prototype.slice.call(rowContainer.querySelectorAll(rowSelector));
+    var rows = Array.prototype.slice.call(rowContainer.querySelectorAll(rowSelector)).filter(function (row) {
+      return !row.classList.contains("ad-no-results");
+    });
     var total = rows.length;
     if (total === 0) return;
 
