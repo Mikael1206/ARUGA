@@ -4,20 +4,89 @@
     ViewData["Title"] = "Shared certificate";
 }
 
-<article>
-    <h1>Medical certificate</h1>
-    <dl class="row">
-        <dt class="col-sm-3">Student</dt>
-        <dd class="col-sm-9">@Model.StudentName</dd>
-        <dt class="col-sm-3">Reference number</dt>
-        <dd class="col-sm-9">@Model.ReferenceNo</dd>
-        <dt class="col-sm-3">Excused from</dt>
-        <dd class="col-sm-9">@Model.ExcusedFrom.ToString("MMM d, yyyy")</dd>
-        <dt class="col-sm-3">Excused to</dt>
-        <dd class="col-sm-9">@Model.ExcusedTo.ToString("MMM d, yyyy")</dd>
-        <dt class="col-sm-3">Remarks</dt>
-        <dd class="col-sm-9">@Model.Remarks</dd>
-    </dl>
-    <p class="fw-bold">@Model.VerificationMark</p>
-    <a asp-action="Index" class="btn btn-secondary">Back</a>
-</article>
+@functions {
+    static string YearLevelToWord(int yearLevel) => yearLevel switch
+    {
+        1 => "first",
+        2 => "second",
+        3 => "third",
+        4 => "fourth",
+        5 => "fifth",
+        6 => "sixth",
+        7 => "seventh",
+        8 => "eighth",
+        _ => string.Empty
+    };
+
+    static string FormatExcusedDates(DateTime from, DateTime to)
+    {
+        if (from.Date == to.Date)
+        {
+            return from.ToString("MMMM d, yyyy");
+        }
+
+        if (from.Year == to.Year)
+        {
+            return from.ToString("MMMM d") + "\u2013" + to.ToString("MMMM d, yyyy");
+        }
+
+        return from.ToString("MMMM d, yyyy") + " \u2013 " + to.ToString("MMMM d, yyyy");
+    }
+}
+
+@{
+    var yearWord = YearLevelToWord(Model.YearLevel);
+    var studentDescriptor = string.IsNullOrEmpty(yearWord)
+        ? $"{Model.Program}"
+        : $"{yearWord}-year {Model.Program}";
+    var remarksText = string.IsNullOrWhiteSpace(Model.Remarks) || Model.Remarks == "None"
+        ? "None"
+        : Model.Remarks;
+}
+
+<section class="cx-view-page" aria-labelledby="certificate-heading">
+    <header class="cx-view-toolbar d-print-none">
+        <a asp-action="Index" class="cx-back-link">← Back to shared certificates</a>
+    </header>
+
+    <article class="cx-sheet">
+        <header class="cx-sheet-header">
+            <h1 class="cx-sheet-university">Polytechnic University of the Philippines – Manila.</h1>
+            <p class="cx-sheet-department">Medical Services</p>
+            <hr class="cx-sheet-rule" />
+        </header>
+
+        <div class="cx-sheet-body">
+            <h2 id="certificate-heading" class="cx-sheet-title">Medical certificate</h2>
+            <p class="cx-sheet-ref">Reference no. @Model.ReferenceNo</p>
+
+            <p class="cx-sheet-paragraph">
+                This is to certify that
+                <strong>@Model.StudentName</strong>,
+                a @studentDescriptor student from @Model.College
+                (ID no. @Model.IdNumber), was seen at the PUP clinic.
+                The student is advised to rest and is excused from classes
+                <strong>@FormatExcusedDates(Model.ExcusedFrom, Model.ExcusedTo)</strong>.
+            </p>
+
+            <p class="cx-sheet-remarks">
+                <strong>Remarks:</strong> @remarksText
+            </p>
+
+            <div class="cx-sheet-spacer"></div>
+
+            <p class="cx-sheet-issued">Issued on @Model.IssuedDate.ToString("MMM d, yyyy")</p>
+
+            <div class="cx-sheet-signature">
+                <div class="cx-sheet-signature-line"></div>
+                <p class="cx-sheet-clinician">@Model.IssuingClinician</p>
+                <p class="cx-sheet-clinician-label">Issuing clinician</p>
+            </div>
+        </div>
+
+        <footer class="cx-sheet-footer">
+            <p>@Model.VerificationMark</p>
+            <p>This certificate does not state a diagnosis.</p>
+        </footer>
+    </article>
+</section>

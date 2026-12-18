@@ -300,6 +300,8 @@ public sealed class CertificateShareService : ICertificateShareService
         var share = await _db.CertificateShares
             .Include(candidate => candidate.Certificate)
             .ThenInclude(certificate => certificate.Patient)
+            .Include(candidate => candidate.Certificate)
+            .ThenInclude(certificate => certificate.IssuedBy)
             .SingleOrDefaultAsync(candidate =>
                 candidate.CertificateId == certificateId
                 && candidate.ProfessorId == professorUserId
@@ -331,9 +333,17 @@ public sealed class CertificateShareService : ICertificateShareService
             StudentName = patient.MiddleName == null || patient.MiddleName == ""
                 ? patient.FirstName + " " + patient.LastName
                 : patient.FirstName + " " + patient.MiddleName + " " + patient.LastName,
+            YearLevel = patient.YearLevel,
+            IdNumber = string.IsNullOrWhiteSpace(patient.IdNumber) ? "None" : patient.IdNumber.Trim(),
+            College = string.IsNullOrWhiteSpace(patient.College) ? "None" : patient.College.Trim(),
+            Program = string.IsNullOrWhiteSpace(patient.Program) ? "None" : patient.Program.Trim(),
+            IssuedDate = certificate.IssuedDate,
             ExcusedFrom = certificate.ExcusedFrom,
             ExcusedTo = certificate.ExcusedTo,
-            Remarks = certificate.Remarks,
+            Remarks = string.IsNullOrWhiteSpace(certificate.Remarks) ? "None" : certificate.Remarks.Trim(),
+            IssuingClinician = string.IsNullOrWhiteSpace(certificate.IssuedBy.FullName)
+                ? "None"
+                : certificate.IssuedBy.FullName.Trim(),
             VerificationMark = "Issued by PUP Clinic"
         };
     }

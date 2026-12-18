@@ -61,8 +61,14 @@ public sealed class ProfessorCertificateDetailViewModel
     public int CertificateId { get; init; }
     public string ReferenceNo { get; init; } = string.Empty;
     public string StudentName { get; init; } = string.Empty;
+    public int YearLevel { get; init; }
+    public string IdNumber { get; init; } = string.Empty;
+    public string College { get; init; } = string.Empty;
+    public string Program { get; init; } = string.Empty;
+    public DateTime IssuedDate { get; init; }
     public DateTime ExcusedFrom { get; init; }
     public DateTime ExcusedTo { get; init; }
     public string? Remarks { get; init; }
+    public string IssuingClinician { get; init; } = string.Empty;
     public string VerificationMark { get; init; } = "Issued by PUP Clinic";
 }
