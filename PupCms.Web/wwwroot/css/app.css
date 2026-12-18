@@ -5331,6 +5331,10 @@ table.ad-audit-paged tbody tr.ad-row-alt td {
     min-height: auto;
   }
 
+  .app-body {
+    background: #ffffff;
+  }
+
   body {
     background: #ffffff;
   }
