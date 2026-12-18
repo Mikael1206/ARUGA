@@ -5655,3 +5655,45 @@ table.ad-audit-paged tbody tr.ad-row-alt td {
     width: 100%;
   }
 }
+
+/* --- Additional fixes: modals and button heights ------------ */
+
+@media screen and (max-width: 575.98px) {
+  /* Account and admin action buttons: taller for easier tapping. */
+  .ad-btn {
+    height: 44px;
+  }
+
+  /* Report action buttons: taller for easier tapping. */
+  .rp-btn {
+    height: 44px;
+  }
+
+  /* Modal footer buttons wrap on phones. */
+  .md-modal .modal-footer {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .md-modal .modal-footer .md-btn,
+  .md-modal .modal-footer .btn {
+    width: 100%;
+  }
+
+  /* Report card body: allow horizontal scroll for preview tables. */
+  .rp-card-body {
+    overflow-x: auto;
+  }
+}
+
+@media screen and (max-width: 399.98px) {
+  /* Visit action buttons wrap on the smallest phones. */
+  .vs-actions-cell {
+    flex-wrap: wrap;
+  }
+
+  /* Medicine action buttons wrap on the smallest phones. */
+  .md-actions-cell {
+    flex-wrap: wrap;
+  }
+}
