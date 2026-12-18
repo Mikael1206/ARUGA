@@ -115,11 +115,16 @@ public static class CertificatePdfGenerator
 
         var afterParagraphY = paraY - wrappedLines.Count * 13 - 10;
 
-        // Remarks
+        // Remarks — wrapped like the printable view so long remarks stay
+        // inside the certificate card
         AppendText(content, "F2", 9, paraX, afterParagraphY, "Remarks:");
-        AppendText(content, "F1", 9, paraX + 60, afterParagraphY, remarksText);
+        var remarkLines = WrapDetailsText(ToPdfText(remarksText), 85);
+        for (var i = 0; i < remarkLines.Count; i++)
+        {
+            AppendText(content, "F1", 9, paraX + 60, afterParagraphY - i * 13, remarkLines[i]);
+        }
 
-        var afterRemarksY = afterParagraphY - 20;
+        var afterRemarksY = afterParagraphY - (remarkLines.Count - 1) * 13 - 20;
 
         // Issued date
         AppendText(content, "F1", 9, paraX, afterRemarksY, "Issued on " + issuedDate.ToString("MMM d, yyyy", CultureInfo.InvariantCulture));

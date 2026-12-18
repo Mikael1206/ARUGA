@@ -217,16 +217,19 @@ public class CertificateServiceTests
         Assert.That(pdfText, Does.StartWith("%PDF-1.4"));
         Assert.That(pdfText, Does.Contain("/Count 1"));
         Assert.That(pdfText, Does.Contain("Medical certificate"));
-        Assert.That(pdfText, Does.Contain("Reference Number"));
-        Assert.That(pdfText, Does.Contain("PUP-MC-00000001"));
-        Assert.That(pdfText, Does.Contain("Demo Student"));
-        Assert.That(pdfText, Does.Contain("Year Level"));
-        Assert.That(pdfText, Does.Contain("ID number"));
-        Assert.That(pdfText, Does.Contain("Remarks"));
-        Assert.That(pdfText, Does.Contain("Dec 12, 2026"));
-        Assert.That(pdfText, Does.Contain("Dec 13, 2026"));
-        Assert.That(pdfText, Does.Contain("Excused From"));
-        Assert.That(pdfText, Does.Contain("Excused To"));
+        Assert.That(pdfText, Does.Contain("Reference no. PUP-MC-00000001"));
+        Assert.That(pdfText, Does.Contain("This is to certify that Demo Student"));
+        Assert.That(pdfText, Does.Contain("second-year BSCS student from CCIS"));
+        Assert.That(pdfText, Does.Contain("2024-12345-MN-0"));
+        Assert.That(pdfText, Does.Contain("was seen at the PUP clinic"));
+        Assert.That(pdfText, Does.Contain("excused from classes December 12"));
+        Assert.That(pdfText, Does.Contain("December 13, 2026"));
+        Assert.That(pdfText, Does.Contain("Remarks:"));
+        Assert.That(pdfText, Does.Contain("Sample remark"));
+        Assert.That(pdfText, Does.Contain("Issued on Dec 12, 2026"));
+        Assert.That(pdfText, Does.Contain("Demo Clinic Admin"));
+        Assert.That(pdfText, Does.Contain("Issuing clinician"));
+        Assert.That(pdfText, Does.Contain("This certificate does not state a diagnosis."));
         Assert.That(pdfText, Does.Not.Contain("Assessment"));
         Assert.That(pdfText, Does.Not.Contain("Demo-only complaint"));
         Assert.AreEqual("Medical-Certificate-PUP-MC-00000001.pdf", CertificatePdfGenerator.CreateFileName(certificate));
@@ -244,7 +247,7 @@ public class CertificateServiceTests
             CertificatePdfGenerator.Generate(certificate));
         var lowestTextPosition = System.Text.RegularExpressions.Regex.Matches(
                 maximumLengthPdf,
-                @"\b205 (\d+(?:\.\d+)?) Td \(")
+                @"\b78 (-?\d+(?:\.\d+)?) Td \(")
             .Select(match => float.Parse(
                 match.Groups[1].Value,
                 System.Globalization.CultureInfo.InvariantCulture))
