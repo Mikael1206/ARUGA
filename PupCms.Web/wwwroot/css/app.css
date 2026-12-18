@@ -5539,3 +5539,76 @@ table.ad-audit-paged tbody tr.ad-row-alt td {
     width: 100%;
   }
 }
+
+/* --- Area 3: detail pages (patient history, certificate) ---- */
+
+@media screen and (max-width: 575.98px) {
+  /* Patient history info grid: 4 cols -> 2 at tablet -> 1 on phones. */
+  .pt-history-patient-info {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media screen and (max-width: 767.98px) {
+  /* Certificate paper: reduce padding and title size on phones. */
+  .cx-sheet {
+    padding: 24px 20px;
+    min-height: auto;
+  }
+
+  .cx-sheet-title {
+    font-size: 28px;
+    line-height: 34px;
+  }
+
+  .cx-sheet-paragraph {
+    font-size: 16px;
+    line-height: 24px;
+  }
+
+  .cx-sheet-university {
+    font-size: 16px;
+  }
+
+  .cx-sheet-department {
+    font-size: 14px;
+  }
+
+  .cx-sheet-ref {
+    font-size: 13px;
+  }
+
+  .cx-sheet-remarks {
+    font-size: 15px;
+    line-height: 22px;
+  }
+
+  .cx-sheet-signature-line {
+    width: 160px;
+  }
+
+  .cx-sheet-clinician {
+    font-size: 15px;
+  }
+
+  .cx-sheet-clinician-label {
+    font-size: 13px;
+  }
+}
+
+@media screen and (max-width: 399.98px) {
+  /* Certificate paper: even tighter on the smallest phones. */
+  .cx-sheet {
+    padding: 18px 14px;
+  }
+
+  .cx-sheet-title {
+    font-size: 24px;
+    line-height: 30px;
+  }
+
+  .cx-sheet-paragraph {
+    font-size: 15px;
+    line-height: 22px;
+  }
+}
