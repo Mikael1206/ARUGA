@@ -6912,7 +6912,7 @@ table.ad-audit-paged tbody tr.ad-row-alt td {
   }
 
   .app-shell--portal .cx-view-page > .cx-view-toolbar {
-    order: 2;
+    order: 3;
     flex-direction: column;
     align-items: stretch;
     gap: 10px;
@@ -6971,6 +6971,7 @@ table.ad-audit-paged tbody tr.ad-row-alt td {
 
   /* Professor confidentiality note (mobile-only markup, P2). */
   .app-shell--portal .cx-confidentiality {
+    order: 2;
     margin: 0;
     color: #747a87;
     font-size: 14px;
