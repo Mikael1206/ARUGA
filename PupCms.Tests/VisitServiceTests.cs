@@ -11,7 +11,7 @@ namespace PupCms.Tests;
 
 public class VisitServiceTests
 {
-    [Fact]
+    [Test]
     public async Task CreateAsync_CreatesVisitForSelectedPatientAndClinician()
     {
         await using var connection = new SqliteConnection("Data Source=:memory:");
@@ -48,14 +48,14 @@ public class VisitServiceTests
             ActionTaken = "Provided rest and hydration advice"
         }, clinician.Id);
 
-        Assert.True(result.Succeeded);
-        Assert.Equal(patient.PatientId, result.PatientId);
-        Assert.NotNull(result.VisitId);
-        Assert.Equal(1, await db.Visits.CountAsync());
-        Assert.True(await db.Visits.AnyAsync(visit => visit.VisitId == result.VisitId));
+        Assert.IsTrue(result.Succeeded);
+        Assert.AreEqual(patient.PatientId, result.PatientId);
+        Assert.IsNotNull(result.VisitId);
+        Assert.AreEqual(1, await db.Visits.CountAsync());
+        Assert.IsTrue(await db.Visits.AnyAsync(visit => visit.VisitId == result.VisitId));
     }
 
-    [Fact]
+    [Test]
     public async Task DeleteAsync_BlocksVisitWithFollowUp()
     {
         await using var connection = new SqliteConnection("Data Source=:memory:");
@@ -109,12 +109,12 @@ public class VisitServiceTests
         var service = new VisitService(db, new MedicineService(db));
         var result = await service.DeleteAsync(visit.VisitId);
 
-        Assert.False(result.Succeeded);
-        Assert.Contains("follow-ups", result.ErrorMessage, StringComparison.OrdinalIgnoreCase);
-        Assert.True(await db.Visits.AnyAsync(candidate => candidate.VisitId == visit.VisitId));
+        Assert.IsFalse(result.Succeeded);
+        Assert.That(result.ErrorMessage, Does.Contain("follow-ups").IgnoreCase);
+        Assert.IsTrue(await db.Visits.AnyAsync(candidate => candidate.VisitId == visit.VisitId));
     }
 
-    [Fact]
+    [Test]
     public async Task CreateAsync_WhenDispensingExceedsStock_SavesNeitherVisitNorStockChange()
     {
         await using var connection = new SqliteConnection("Data Source=:memory:");
@@ -151,17 +151,17 @@ public class VisitServiceTests
             ]
         }, clinician.Id);
 
-        Assert.False(result.Succeeded);
-        Assert.Single(result.FieldErrors!);
-        Assert.Equal(0, await db.Visits.CountAsync());
-        Assert.Equal(2, await db.Medicines
+        Assert.IsFalse(result.Succeeded);
+        NunitHelpers.Single(result.FieldErrors!);
+        Assert.AreEqual(0, await db.Visits.CountAsync());
+        Assert.AreEqual(2, await db.Medicines
             .Where(item => item.MedicineId == medicine.MedicineId)
             .Select(item => item.StockQuantity)
             .SingleAsync());
-        Assert.Empty(await db.MedicineDispensed.ToListAsync());
+        Assert.That(await db.MedicineDispensed.ToListAsync(), Is.Empty);
     }
 
-    [Fact]
+    [Test]
     public async Task UpdateAsync_ChangesOnlyDispensingDifference()
     {
         await using var connection = new SqliteConnection("Data Source=:memory:");
@@ -190,26 +190,26 @@ public class VisitServiceTests
 
         var service = new VisitService(db, new MedicineService(db));
         var editModel = await service.GetVisitForEditAsync(visit.VisitId);
-        Assert.NotNull(editModel);
-        Assert.Equal(2, editModel.DispensedMedicines.Single().Quantity);
+        Assert.IsNotNull(editModel);
+        Assert.AreEqual(2, editModel.DispensedMedicines.Single().Quantity);
         editModel.DispensedMedicines.Single().Quantity = 5;
 
         var increaseResult = await service.UpdateAsync(editModel);
 
-        Assert.True(increaseResult.Succeeded);
-        Assert.Equal(5, await ReadStockAsync(db, medicine.MedicineId));
-        Assert.Equal(5, await ReadDispensedQuantityAsync(db, visit.VisitId, medicine.MedicineId));
+        Assert.IsTrue(increaseResult.Succeeded);
+        Assert.AreEqual(5, await ReadStockAsync(db, medicine.MedicineId));
+        Assert.AreEqual(5, await ReadDispensedQuantityAsync(db, visit.VisitId, medicine.MedicineId));
 
         var unchangedResult = await service.UpdateAsync(CreateEditModel(visit, medicine, 5));
 
-        Assert.True(unchangedResult.Succeeded);
-        Assert.Equal(5, await ReadStockAsync(db, medicine.MedicineId));
+        Assert.IsTrue(unchangedResult.Succeeded);
+        Assert.AreEqual(5, await ReadStockAsync(db, medicine.MedicineId));
 
         var decreaseResult = await service.UpdateAsync(CreateEditModel(visit, medicine, 2));
 
-        Assert.True(decreaseResult.Succeeded);
-        Assert.Equal(8, await ReadStockAsync(db, medicine.MedicineId));
-        Assert.Equal(2, await ReadDispensedQuantityAsync(db, visit.VisitId, medicine.MedicineId));
+        Assert.IsTrue(decreaseResult.Succeeded);
+        Assert.AreEqual(8, await ReadStockAsync(db, medicine.MedicineId));
+        Assert.AreEqual(2, await ReadDispensedQuantityAsync(db, visit.VisitId, medicine.MedicineId));
     }
 
     private static ApplicationDbContext CreateDb(SqliteConnection connection)

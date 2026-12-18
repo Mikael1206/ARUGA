@@ -8,7 +8,7 @@ namespace PupCms.Tests;
 
 public class AuditServiceTests
 {
-    [Fact]
+    [Test]
     public async Task LogAsync_SavesAuditEntry()
     {
         await using var connection = new SqliteConnection("Data Source=:memory:");
@@ -30,13 +30,13 @@ public class AuditServiceTests
         await service.LogAsync("user-1", "Created", "Patient", "42");
 
         var audit = await db.AuditLogs.SingleAsync();
-        Assert.Equal("user-1", audit.UserId);
-        Assert.Equal("Created", audit.Action);
-        Assert.Equal("Patient", audit.EntityName);
-        Assert.Equal("42", audit.EntityId);
+        Assert.AreEqual("user-1", audit.UserId);
+        Assert.AreEqual("Created", audit.Action);
+        Assert.AreEqual("Patient", audit.EntityName);
+        Assert.AreEqual("42", audit.EntityId);
     }
 
-    [Fact]
+    [Test]
     public async Task GetAsync_FiltersByUserAndInclusiveDateRange()
     {
         await using var connection = new SqliteConnection("Data Source=:memory:");
@@ -58,12 +58,12 @@ public class AuditServiceTests
         var service = new AuditService(db);
         var items = await service.GetAsync("admin-1", new DateTime(2026, 12, 11), new DateTime(2026, 12, 12));
 
-        var item = Assert.Single(items);
-        Assert.Equal("Updated", item.Action);
-        Assert.Equal("Admin One", item.UserName);
+        var item = NunitHelpers.Single(items);
+        Assert.AreEqual("Updated", item.Action);
+        Assert.AreEqual("Admin One", item.UserName);
     }
 
-    [Fact]
+    [Test]
     public async Task GetUsersAsync_ReturnsDistinctAuditedUsers()
     {
         await using var connection = new SqliteConnection("Data Source=:memory:");
@@ -88,9 +88,9 @@ public class AuditServiceTests
 
         var users = await new AuditService(db).GetUsersAsync();
 
-        var user = Assert.Single(users);
-        Assert.Equal("admin-1", user.UserId);
-        Assert.Equal("Admin One", user.UserName);
+        var user = NunitHelpers.Single(users);
+        Assert.AreEqual("admin-1", user.UserId);
+        Assert.AreEqual("Admin One", user.UserName);
     }
 
     private static ApplicationDbContext CreateDb(SqliteConnection connection)

@@ -10,7 +10,7 @@ namespace PupCms.Tests;
 
 public class PatientHistoryServiceTests
 {
-    [Fact]
+    [Test]
     public async Task GetPatientHistoryAsync_ReturnsRecordsInRequestedOrder()
     {
         await using var connection = new SqliteConnection("Data Source=:memory:");
@@ -42,25 +42,25 @@ public class PatientHistoryServiceTests
         var service = new PatientService(db);
         var result = await service.GetPatientHistoryAsync(patient.PatientId);
 
-        Assert.NotNull(result);
-        Assert.Equal("Test Student", result.FullName);
-        Assert.Equal(new[] { newerVisit.VisitId, olderVisit.VisitId }, result.Visits.Select(visit => visit.VisitId));
-        Assert.Equal(new[] { earlierFollowUp.FollowUpId, laterFollowUp.FollowUpId }, result.FollowUps.Select(followUp => followUp.FollowUpId));
-        Assert.Equal(newerVisit.VisitDate, result.FollowUps[1].VisitDate);
-        Assert.Equal(earlierFollowUp.ScheduledDate, result.FollowUps[1].PreviousFollowUpScheduledDate);
-        Assert.Equal(new[] { newerCertificate.CertificateId, olderCertificate.CertificateId }, result.Certificates.Select(certificate => certificate.CertificateId));
+        Assert.IsNotNull(result);
+        Assert.AreEqual("Test Student", result.FullName);
+        Assert.AreEqual(new[] { newerVisit.VisitId, olderVisit.VisitId }, result.Visits.Select(visit => visit.VisitId));
+        Assert.AreEqual(new[] { earlierFollowUp.FollowUpId, laterFollowUp.FollowUpId }, result.FollowUps.Select(followUp => followUp.FollowUpId));
+        Assert.AreEqual(newerVisit.VisitDate, result.FollowUps[1].VisitDate);
+        Assert.AreEqual(earlierFollowUp.ScheduledDate, result.FollowUps[1].PreviousFollowUpScheduledDate);
+        Assert.AreEqual(new[] { newerCertificate.CertificateId, olderCertificate.CertificateId }, result.Certificates.Select(certificate => certificate.CertificateId));
     }
 
-    [Fact]
+    [Test]
     public void DisplayFormatters_FormatsDatesAndFollowUpOutcomes()
     {
-        Assert.Equal("Dec 4, 2026", DisplayFormatters.FormatDate(new DateTime(2026, 12, 4)));
-        Assert.Equal("-", DisplayFormatters.FormatOutcome(FollowUpOutcome.NotSet));
-        Assert.Equal("Recovered", DisplayFormatters.FormatOutcome(FollowUpOutcome.Recovered));
-        Assert.Equal("Needs another follow-up", DisplayFormatters.FormatOutcome(FollowUpOutcome.NeedsAnotherFollowUp));
+        Assert.AreEqual("Dec 4, 2026", DisplayFormatters.FormatDate(new DateTime(2026, 12, 4)));
+        Assert.AreEqual("-", DisplayFormatters.FormatOutcome(FollowUpOutcome.NotSet));
+        Assert.AreEqual("Recovered", DisplayFormatters.FormatOutcome(FollowUpOutcome.Recovered));
+        Assert.AreEqual("Needs another follow-up", DisplayFormatters.FormatOutcome(FollowUpOutcome.NeedsAnotherFollowUp));
     }
 
-    [Fact]
+    [Test]
     public async Task GetPatientHistoryAsync_ReturnsEmptyListsWhenPatientHasNoRecords()
     {
         await using var connection = new SqliteConnection("Data Source=:memory:");
@@ -75,13 +75,13 @@ public class PatientHistoryServiceTests
         var service = new PatientService(db);
         var result = await service.GetPatientHistoryAsync(patient.PatientId);
 
-        Assert.NotNull(result);
-        Assert.Empty(result.Visits);
-        Assert.Empty(result.FollowUps);
-        Assert.Empty(result.Certificates);
+        Assert.IsNotNull(result);
+        Assert.That(result.Visits, Is.Empty);
+        Assert.That(result.FollowUps, Is.Empty);
+        Assert.That(result.Certificates, Is.Empty);
     }
 
-    [Fact]
+    [Test]
     public async Task GetPatientHistoryAsync_ReturnsNullWhenPatientDoesNotExist()
     {
         await using var connection = new SqliteConnection("Data Source=:memory:");
@@ -93,7 +93,7 @@ public class PatientHistoryServiceTests
 
         var result = await service.GetPatientHistoryAsync(999);
 
-        Assert.Null(result);
+        Assert.IsNull(result);
     }
 
     private static ApplicationDbContext CreateDb(SqliteConnection connection)

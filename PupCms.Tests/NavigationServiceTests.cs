@@ -5,21 +5,15 @@ namespace PupCms.Tests;
 
 public sealed class NavigationServiceTests
 {
-    [Fact]
+    [Test]
     public void MedicalCertificatesMenuItemIsAdminOnly()
     {
         var navigation = new NavigationService();
 
-        Assert.Contains(
-            navigation.GetMenuItems(AppRoles.Admin),
-            item => item.Text == "Medical Certificates"
+        Assert.IsTrue(navigation.GetMenuItems(AppRoles.Admin).Any(item => item.Text == "Medical Certificates"
                 && item.Controller == "Certificates"
-                && item.Action == "Index");
-        Assert.DoesNotContain(
-            navigation.GetMenuItems(AppRoles.Student),
-            item => item.Text == "Medical Certificates");
-        Assert.DoesNotContain(
-            navigation.GetMenuItems(AppRoles.Professor),
-            item => item.Text == "Medical Certificates");
+                && item.Action == "Index"));
+        Assert.IsFalse(navigation.GetMenuItems(AppRoles.Student).Any(item => item.Text == "Medical Certificates"));
+        Assert.IsFalse(navigation.GetMenuItems(AppRoles.Professor).Any(item => item.Text == "Medical Certificates"));
     }
 }

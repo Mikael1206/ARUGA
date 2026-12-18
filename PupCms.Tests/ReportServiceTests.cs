@@ -10,7 +10,7 @@ namespace PupCms.Tests;
 
 public class ReportServiceTests
 {
-    [Fact]
+    [Test]
     public async Task GetCompletionRateAsync_ExcludesCancelledFollowUps()
     {
         await using var connection = new SqliteConnection("Data Source=:memory:");
@@ -39,13 +39,13 @@ public class ReportServiceTests
             new DateTime(2026, 1, 1),
             new DateTime(2026, 1, 31)));
 
-        Assert.Equal(2, model.EligibleCount);
-        Assert.Equal(1, model.CompletedCount);
-        Assert.Equal(50m, model.CompletionPercentage);
-        Assert.DoesNotContain(model.StatusCounts, item => item.Status == nameof(FollowUpStatus.Cancelled));
+        Assert.AreEqual(2, model.EligibleCount);
+        Assert.AreEqual(1, model.CompletedCount);
+        Assert.AreEqual(50m, model.CompletionPercentage);
+        Assert.IsFalse(model.StatusCounts.Any(item => item.Status == nameof(FollowUpStatus.Cancelled)));
     }
 
-    [Fact]
+    [Test]
     public async Task GetVisitsPerCollegeAsync_EndDateIsInclusive()
     {
         await using var connection = new SqliteConnection("Data Source=:memory:");
@@ -68,12 +68,12 @@ public class ReportServiceTests
             new DateTime(2026, 2, 20),
             new DateTime(2026, 2, 20)));
 
-        Assert.Single(model.Items);
-        Assert.Equal("College A", model.Items[0].College);
-        Assert.Equal(1, model.Items[0].VisitCount);
+        NunitHelpers.Single(model.Items);
+        Assert.AreEqual("College A", model.Items[0].College);
+        Assert.AreEqual(1, model.Items[0].VisitCount);
     }
 
-    [Fact]
+    [Test]
     public async Task GetVisitsPerCollegeAsync_GroupsVisitsByCollege()
     {
         await using var connection = new SqliteConnection("Data Source=:memory:");
@@ -98,14 +98,14 @@ public class ReportServiceTests
             new DateTime(2026, 3, 1),
             new DateTime(2026, 3, 31)));
 
-        Assert.Equal(2, model.Items.Count);
-        Assert.Equal("College A", model.Items[0].College);
-        Assert.Equal(2, model.Items[0].VisitCount);
-        Assert.Equal("College B", model.Items[1].College);
-        Assert.Equal(1, model.Items[1].VisitCount);
+        Assert.AreEqual(2, model.Items.Count);
+        Assert.AreEqual("College A", model.Items[0].College);
+        Assert.AreEqual(2, model.Items[0].VisitCount);
+        Assert.AreEqual("College B", model.Items[1].College);
+        Assert.AreEqual(1, model.Items[1].VisitCount);
     }
 
-    [Fact]
+    [Test]
     public async Task GetTopComplaintsAsync_TrimsGroupsCaseInsensitivelyAndCapsAtTen()
     {
         await using var connection = new SqliteConnection("Data Source=:memory:");
@@ -139,13 +139,13 @@ public class ReportServiceTests
             new DateTime(2026, 4, 1),
             new DateTime(2026, 4, 30)));
 
-        Assert.Equal(10, model.Items.Count);
+        Assert.AreEqual(10, model.Items.Count);
         var headache = model.Items.Single(item =>
             string.Equals(item.Complaint, "Headache", StringComparison.OrdinalIgnoreCase));
-        Assert.Equal(2, headache.Count);
+        Assert.AreEqual(2, headache.Count);
         var fever = model.Items.Single(item =>
             string.Equals(item.Complaint, "Fever", StringComparison.OrdinalIgnoreCase));
-        Assert.Equal(2, fever.Count);
+        Assert.AreEqual(2, fever.Count);
     }
 
     private static ApplicationDbContext CreateDb(SqliteConnection connection)

@@ -14,21 +14,22 @@ namespace PupCms.Tests;
 
 public sealed class StudentPortalServiceTests
 {
-    [Fact]
+    [Test]
     public async Task S408_TC01_GetStudentFollowUpsAsync_ReturnsOnlyOwnFollowUpsInDateOrder()
     {
         await using var scenario = await TestScenario.CreateAsync();
 
         var followUps = await scenario.FollowUpService.GetStudentFollowUpsAsync(TestScenario.FirstStudentId);
 
-        Assert.Equal(
-            new[] { scenario.FirstStudentEarlierFollowUpId, scenario.FirstStudentLaterFollowUpId },
-            followUps.Select(followUp => followUp.FollowUpId));
-        Assert.All(followUps, followUp => Assert.DoesNotContain("Student Two", followUp.Reason, StringComparison.Ordinal));
-        Assert.Equal("Instructions for student one.", followUps[0].Instructions);
+        Assert.AreEqual(new[] { scenario.FirstStudentEarlierFollowUpId, scenario.FirstStudentLaterFollowUpId }, followUps.Select(followUp => followUp.FollowUpId));
+        foreach (var followUp in followUps)
+        {
+            Assert.That(followUp.Reason, Does.Not.Contain("Student Two"));
+        }
+        Assert.AreEqual("Instructions for student one.", followUps[0].Instructions);
     }
 
-    [Fact]
+    [Test]
     public async Task S408_TC02_GetStudentFollowUpDetailsAsync_ReturnsNothingForAnotherStudentsFollowUp()
     {
         await using var scenario = await TestScenario.CreateAsync();
@@ -37,22 +38,22 @@ public sealed class StudentPortalServiceTests
             scenario.SecondStudentFollowUpId,
             TestScenario.FirstStudentId);
 
-        Assert.Null(followUp);
+        Assert.IsNull(followUp);
     }
 
-    [Fact]
+    [Test]
     public async Task S408_TC03_GetStudentCertificatesAsync_ReturnsOnlyOwnCertificates()
     {
         await using var scenario = await TestScenario.CreateAsync();
 
         var certificates = await scenario.CertificateService.GetStudentCertificatesAsync(TestScenario.FirstStudentId);
 
-        var certificate = Assert.Single(certificates);
-        Assert.Equal("PUP-MC-STUDENT-ONE", certificate.ReferenceNo);
-        Assert.True(certificate.HasActiveShare);
+        var certificate = NunitHelpers.Single(certificates);
+        Assert.AreEqual("PUP-MC-STUDENT-ONE", certificate.ReferenceNo);
+        Assert.IsTrue(certificate.HasActiveShare);
     }
 
-    [Fact]
+    [Test]
     public async Task S408_TC04_GetStudentCertificateAsync_ReturnsNothingForAnotherStudentsCertificate()
     {
         await using var scenario = await TestScenario.CreateAsync();
@@ -61,10 +62,10 @@ public sealed class StudentPortalServiceTests
             scenario.SecondStudentCertificateId,
             TestScenario.FirstStudentId);
 
-        Assert.Null(certificate);
+        Assert.IsNull(certificate);
     }
 
-    [Fact]
+    [Test]
     public async Task S408_TC05_GetStudentDataAsync_ReturnsEmptyResultsWhenNoPatientIsLinked()
     {
         await using var scenario = await TestScenario.CreateAsync();
@@ -72,22 +73,22 @@ public sealed class StudentPortalServiceTests
         var followUps = await scenario.FollowUpService.GetStudentFollowUpsAsync("unlinked-student");
         var certificates = await scenario.CertificateService.GetStudentCertificatesAsync("unlinked-student");
 
-        Assert.Empty(followUps);
-        Assert.Empty(certificates);
+        Assert.That(followUps, Is.Empty);
+        Assert.That(certificates, Is.Empty);
     }
 
-    [Fact]
+    [Test]
     public async Task S408_TC06_GetStudentCertificatesAsync_TreatsRevokedSharesAsInactive()
     {
         await using var scenario = await TestScenario.CreateAsync();
 
         var certificates = await scenario.CertificateService.GetStudentCertificatesAsync(TestScenario.SecondStudentId);
 
-        var certificate = Assert.Single(certificates);
-        Assert.False(certificate.HasActiveShare);
+        var certificate = NunitHelpers.Single(certificates);
+        Assert.IsFalse(certificate.HasActiveShare);
     }
 
-    [Fact]
+    [Test]
     public async Task OwnerGetsCertificateDetailsWithCertificateFields()
     {
         await using var scenario = await TestScenario.CreateAsync();
@@ -96,18 +97,18 @@ public sealed class StudentPortalServiceTests
             scenario.FirstStudentCertificateId,
             TestScenario.FirstStudentId);
 
-        Assert.NotNull(details);
-        Assert.Equal("PUP-MC-STUDENT-ONE", details.ReferenceNo);
-        Assert.Equal("Student One Test", details.StudentName);
-        Assert.Equal(1, details.YearLevel);
-        Assert.Equal("Student one certificate remark", details.Remarks);
-        Assert.Equal("Clinic User", details.IssuingClinician);
-        Assert.Equal(DateTime.Today, details.IssuedDate);
-        Assert.Equal(DateTime.Today, details.ExcusedFrom);
-        Assert.Equal(DateTime.Today.AddDays(1), details.ExcusedTo);
+        Assert.IsNotNull(details);
+        Assert.AreEqual("PUP-MC-STUDENT-ONE", details.ReferenceNo);
+        Assert.AreEqual("Student One Test", details.StudentName);
+        Assert.AreEqual(1, details.YearLevel);
+        Assert.AreEqual("Student one certificate remark", details.Remarks);
+        Assert.AreEqual("Clinic User", details.IssuingClinician);
+        Assert.AreEqual(DateTime.Today, details.IssuedDate);
+        Assert.AreEqual(DateTime.Today, details.ExcusedFrom);
+        Assert.AreEqual(DateTime.Today.AddDays(1), details.ExcusedTo);
     }
 
-    [Fact]
+    [Test]
     public async Task DifferentStudentCannotGetAnotherStudentsCertificateDetails()
     {
         await using var scenario = await TestScenario.CreateAsync();
@@ -116,10 +117,10 @@ public sealed class StudentPortalServiceTests
             scenario.SecondStudentCertificateId,
             TestScenario.FirstStudentId);
 
-        Assert.Null(details);
+        Assert.IsNull(details);
     }
 
-    [Fact]
+    [Test]
     public async Task EmptyRemarksProduceNoneAndDetailsModelContainsNoVisitData()
     {
         await using var scenario = await TestScenario.CreateAsync();
@@ -128,20 +129,20 @@ public sealed class StudentPortalServiceTests
             scenario.SecondStudentCertificateId,
             TestScenario.SecondStudentId);
 
-        Assert.NotNull(details);
-        Assert.Equal("None", details.Remarks);
+        Assert.IsNotNull(details);
+        Assert.AreEqual("None", details.Remarks);
 
         var propertyNames = typeof(PupCms.Web.ViewModels.StudentCertificateDetailsViewModel)
             .GetProperties()
             .Select(property => property.Name)
             .ToHashSet(System.StringComparer.OrdinalIgnoreCase);
 
-        Assert.DoesNotContain(propertyNames, name => name.Contains("Diagnosis", StringComparison.OrdinalIgnoreCase));
-        Assert.DoesNotContain(propertyNames, name => name.Contains("Assessment", StringComparison.OrdinalIgnoreCase));
-        Assert.DoesNotContain(propertyNames, name => name.Contains("Visit", StringComparison.OrdinalIgnoreCase));
+        Assert.IsFalse(propertyNames.Any(name => name.Contains("Diagnosis", StringComparison.OrdinalIgnoreCase)));
+        Assert.IsFalse(propertyNames.Any(name => name.Contains("Assessment", StringComparison.OrdinalIgnoreCase)));
+        Assert.IsFalse(propertyNames.Any(name => name.Contains("Visit", StringComparison.OrdinalIgnoreCase)));
     }
 
-    [Fact]
+    [Test]
     public async Task OwnerGetsOnePagePdfWithDetailsAndExpectedFileName()
     {
         await using var scenario = await TestScenario.CreateAsync();
@@ -151,18 +152,19 @@ public sealed class StudentPortalServiceTests
 
         var result = await controller.DownloadCertificatePdf(scenario.FirstStudentCertificateId);
 
-        var file = Assert.IsType<FileContentResult>(result);
-        Assert.Equal("application/pdf", file.ContentType);
-        Assert.Equal("Medical-Certificate-PUP-MC-STUDENT-ONE.pdf", file.FileDownloadName);
+        Assert.That(result, Is.InstanceOf<FileContentResult>());
+        var file = (FileContentResult)result;
+        Assert.AreEqual("application/pdf", file.ContentType);
+        Assert.AreEqual("Medical-Certificate-PUP-MC-STUDENT-ONE.pdf", file.FileDownloadName);
         var pdf = Encoding.ASCII.GetString(file.FileContents);
-        Assert.StartsWith("%PDF-1.4", pdf, StringComparison.Ordinal);
-        Assert.Contains("/Count 1", pdf, StringComparison.Ordinal);
-        Assert.Contains("Student One Test", pdf, StringComparison.Ordinal);
-        Assert.Contains("Student one certificate remark", pdf, StringComparison.Ordinal);
-        Assert.DoesNotContain("Test-only assessment", pdf, StringComparison.Ordinal);
+        Assert.That(pdf, Does.StartWith("%PDF-1.4"));
+        Assert.That(pdf, Does.Contain("/Count 1"));
+        Assert.That(pdf, Does.Contain("Student One Test"));
+        Assert.That(pdf, Does.Contain("Student one certificate remark"));
+        Assert.That(pdf, Does.Not.Contain("Test-only assessment"));
     }
 
-    [Fact]
+    [Test]
     public async Task DifferentStudentCannotDownloadAnotherStudentsCertificatePdf()
     {
         await using var scenario = await TestScenario.CreateAsync();
@@ -172,7 +174,7 @@ public sealed class StudentPortalServiceTests
 
         var result = await controller.DownloadCertificatePdf(scenario.SecondStudentCertificateId);
 
-        Assert.IsType<NotFoundResult>(result);
+        Assert.IsInstanceOf<NotFoundResult>(result);
     }
 
     private static StudentPortalController CreateStudentPortalController(

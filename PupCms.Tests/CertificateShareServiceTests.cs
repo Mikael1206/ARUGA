@@ -9,7 +9,7 @@ namespace PupCms.Tests;
 
 public sealed class CertificateShareServiceTests
 {
-    [Fact]
+    [Test]
     public async Task ProfessorListContainsOnlyActiveSharesForProfessor()
     {
         await using var db = await CreateDbAsync();
@@ -21,11 +21,11 @@ public sealed class CertificateShareServiceTests
 
         var result = await service.GetProfessorCertificatesAsync(fixture.Professor1.Id, null);
 
-        Assert.Single(result);
-        Assert.Equal(fixture.Certificate1.CertificateId, result[0].CertificateId);
+        NunitHelpers.Single(result);
+        Assert.AreEqual(fixture.Certificate1.CertificateId, result[0].CertificateId);
     }
 
-    [Fact]
+    [Test]
     public async Task RevokedShareIsExcludedAndRefused()
     {
         await using var db = await CreateDbAsync();
@@ -36,13 +36,13 @@ public sealed class CertificateShareServiceTests
 
         await service.RevokeAsync(share.ShareId, fixture.Student1.Id);
 
-        Assert.Empty(await service.GetProfessorCertificatesAsync(fixture.Professor1.Id, null));
-        Assert.Null(await service.GetProfessorCertificateAsync(
+        Assert.That(await service.GetProfessorCertificatesAsync(fixture.Professor1.Id, null), Is.Empty);
+        Assert.IsNull(await service.GetProfessorCertificateAsync(
             fixture.Certificate1.CertificateId,
             fixture.Professor1.Id));
     }
 
-    [Fact]
+    [Test]
     public async Task ProfessorCannotOpenShareForAnotherProfessorOrUnsharedCertificate()
     {
         await using var db = await CreateDbAsync();
@@ -50,15 +50,15 @@ public sealed class CertificateShareServiceTests
         var service = new CertificateShareService(db, new AuditService(db));
         await service.ShareAsync(fixture.Certificate1.CertificateId, fixture.Professor1.Id, fixture.Student1.Id);
 
-        Assert.Null(await service.GetProfessorCertificateAsync(
+        Assert.IsNull(await service.GetProfessorCertificateAsync(
             fixture.Certificate1.CertificateId,
             fixture.Professor2.Id));
-        Assert.Null(await service.GetProfessorCertificateAsync(
+        Assert.IsNull(await service.GetProfessorCertificateAsync(
             fixture.Certificate2.CertificateId,
             fixture.Professor1.Id));
     }
 
-    [Fact]
+    [Test]
     public async Task StudentCannotShareOrRevokeAnotherStudentsCertificate()
     {
         await using var db = await CreateDbAsync();
@@ -69,7 +69,7 @@ public sealed class CertificateShareServiceTests
             fixture.Certificate2.CertificateId,
             fixture.Professor1.Id,
             fixture.Student1.Id);
-        Assert.False(shareResult.Succeeded);
+        Assert.IsFalse(shareResult.Succeeded);
 
         await service.ShareAsync(
             fixture.Certificate1.CertificateId,
@@ -78,11 +78,11 @@ public sealed class CertificateShareServiceTests
         var share = await db.CertificateShares.SingleAsync();
         var revokeResult = await service.RevokeAsync(share.ShareId, fixture.Student2.Id);
 
-        Assert.False(revokeResult.Succeeded);
-        Assert.Null(share.RevokedAt);
+        Assert.IsFalse(revokeResult.Succeeded);
+        Assert.IsNull(share.RevokedAt);
     }
 
-    [Fact]
+    [Test]
     public async Task NameSearchOnlyMatchesWithinProfessorSharedCertificates()
     {
         await using var db = await CreateDbAsync();
@@ -90,11 +90,11 @@ public sealed class CertificateShareServiceTests
         var service = new CertificateShareService(db, new AuditService(db));
         await service.ShareAsync(fixture.Certificate1.CertificateId, fixture.Professor1.Id, fixture.Student1.Id);
 
-        Assert.Single(await service.GetProfessorCertificatesAsync(fixture.Professor1.Id, "Student"));
-        Assert.Empty(await service.GetProfessorCertificatesAsync(fixture.Professor1.Id, "Other"));
+        NunitHelpers.Single(await service.GetProfessorCertificatesAsync(fixture.Professor1.Id, "Student"));
+        Assert.That(await service.GetProfessorCertificatesAsync(fixture.Professor1.Id, "Other"), Is.Empty);
     }
 
-    [Fact]
+    [Test]
     public async Task ShareOptionsAreOwnedByStudentAndSearchApprovedProfessorsByNameOrEmail()
     {
         await using var db = await CreateDbAsync();
@@ -105,29 +105,29 @@ public sealed class CertificateShareServiceTests
             fixture.Certificate1.CertificateId,
             fixture.Student1.Id,
             "Professor Beta");
-        Assert.NotNull(options);
-        var professor = Assert.Single(options.Professors);
-        Assert.Equal(fixture.Professor2.Id, professor.ProfessorId);
-        Assert.Equal(fixture.Professor2.Email, professor.Identity);
+        Assert.IsNotNull(options);
+        var professor = NunitHelpers.Single(options.Professors);
+        Assert.AreEqual(fixture.Professor2.Id, professor.ProfessorId);
+        Assert.AreEqual(fixture.Professor2.Email, professor.Identity);
 
-        Assert.Null(await service.GetShareOptionsAsync(
+        Assert.IsNull(await service.GetShareOptionsAsync(
             fixture.Certificate2.CertificateId,
             fixture.Student1.Id,
             null));
     }
 
-    [Fact]
+    [Test]
     public async Task CanShareTwoProfessorsDuplicateIsRefusedAndOneRevocationKeepsOtherActive()
     {
         await using var db = await CreateDbAsync();
         var fixture = await SeedAsync(db);
         var service = new CertificateShareService(db, new AuditService(db));
 
-        Assert.True((await service.ShareAsync(
+        Assert.IsTrue((await service.ShareAsync(
             fixture.Certificate1.CertificateId,
             fixture.Professor1.Id,
             fixture.Student1.Id)).Succeeded);
-        Assert.True((await service.ShareAsync(
+        Assert.IsTrue((await service.ShareAsync(
             fixture.Certificate1.CertificateId,
             fixture.Professor2.Id,
             fixture.Student1.Id)).Succeeded);
@@ -136,29 +136,29 @@ public sealed class CertificateShareServiceTests
             fixture.Certificate1.CertificateId,
             fixture.Professor1.Id,
             fixture.Student1.Id);
-        Assert.False(duplicate.Succeeded);
-        Assert.Equal(2, await db.CertificateShares.CountAsync(
+        Assert.IsFalse(duplicate.Succeeded);
+        Assert.AreEqual(2, await db.CertificateShares.CountAsync(
             share => share.CertificateId == fixture.Certificate1.CertificateId
                 && share.RevokedAt == null));
 
         var firstShare = await db.CertificateShares
             .SingleAsync(share => share.CertificateId == fixture.Certificate1.CertificateId
                 && share.ProfessorId == fixture.Professor1.Id);
-        Assert.True((await service.RevokeAsync(firstShare.ShareId, fixture.Student1.Id)).Succeeded);
+        Assert.IsTrue((await service.RevokeAsync(firstShare.ShareId, fixture.Student1.Id)).Succeeded);
 
-        Assert.Single(await db.CertificateShares.Where(
+        NunitHelpers.Single(await db.CertificateShares.Where(
             share => share.CertificateId == fixture.Certificate1.CertificateId
                 && share.RevokedAt == null).ToListAsync());
     }
 
-    [Fact]
+    [Test]
     public async Task RevokedProfessorCanBeSharedWithAgainAsNewRow()
     {
         await using var db = await CreateDbAsync();
         var fixture = await SeedAsync(db);
         var service = new CertificateShareService(db, new AuditService(db));
 
-        Assert.True((await service.ShareAsync(
+        Assert.IsTrue((await service.ShareAsync(
             fixture.Certificate1.CertificateId,
             fixture.Professor1.Id,
             fixture.Student1.Id)).Succeeded);
@@ -166,22 +166,22 @@ public sealed class CertificateShareServiceTests
             .SingleAsync(share => share.CertificateId == fixture.Certificate1.CertificateId
                 && share.ProfessorId == fixture.Professor1.Id);
 
-        Assert.True((await service.RevokeAsync(original.ShareId, fixture.Student1.Id)).Succeeded);
-        Assert.True((await service.ShareAsync(
+        Assert.IsTrue((await service.RevokeAsync(original.ShareId, fixture.Student1.Id)).Succeeded);
+        Assert.IsTrue((await service.ShareAsync(
             fixture.Certificate1.CertificateId,
             fixture.Professor1.Id,
             fixture.Student1.Id)).Succeeded);
 
-        Assert.Equal(2, await db.CertificateShares.CountAsync(
+        Assert.AreEqual(2, await db.CertificateShares.CountAsync(
             share => share.CertificateId == fixture.Certificate1.CertificateId
                 && share.ProfessorId == fixture.Professor1.Id));
-        Assert.Equal(1, await db.CertificateShares.CountAsync(
+        Assert.AreEqual(1, await db.CertificateShares.CountAsync(
             share => share.CertificateId == fixture.Certificate1.CertificateId
                 && share.ProfessorId == fixture.Professor1.Id
                 && share.RevokedAt == null));
     }
 
-    [Fact]
+    [Test]
     public async Task ExpiredCertificateCannotBeSharedButTodayIsStillValid()
     {
         await using var db = await CreateDbAsync();
@@ -190,7 +190,7 @@ public sealed class CertificateShareServiceTests
 
         fixture.Certificate1.ExcusedTo = DateTime.Today;
         await db.SaveChangesAsync();
-        Assert.True((await service.ShareAsync(
+        Assert.IsTrue((await service.ShareAsync(
             fixture.Certificate1.CertificateId,
             fixture.Professor1.Id,
             fixture.Student1.Id)).Succeeded);
@@ -201,12 +201,12 @@ public sealed class CertificateShareServiceTests
             fixture.Certificate2.CertificateId,
             fixture.Professor2.Id,
             fixture.Student2.Id);
-        Assert.False(expired.Succeeded);
-        Assert.Empty(await db.CertificateShares.Where(
-            share => share.CertificateId == fixture.Certificate2.CertificateId).ToListAsync());
+        Assert.IsFalse(expired.Succeeded);
+        Assert.That(await db.CertificateShares.Where(
+            share => share.CertificateId == fixture.Certificate2.CertificateId).ToListAsync(), Is.Empty);
     }
 
-    [Fact]
+    [Test]
     public async Task ShareOptionsExcludeActiveProfessorsAndFilterByName()
     {
         await using var db = await CreateDbAsync();
@@ -222,48 +222,48 @@ public sealed class CertificateShareServiceTests
             fixture.Certificate1.CertificateId,
             fixture.Student1.Id,
             "Beta");
-        Assert.NotNull(options);
-        var beta = Assert.Single(options.Professors);
-        Assert.Equal(fixture.Professor2.Id, beta.ProfessorId);
+        Assert.IsNotNull(options);
+        var beta = NunitHelpers.Single(options.Professors);
+        Assert.AreEqual(fixture.Professor2.Id, beta.ProfessorId);
 
         var excluded = await service.GetShareOptionsAsync(
             fixture.Certificate1.CertificateId,
             fixture.Student1.Id,
             "Alpha");
-        Assert.NotNull(excluded);
-        Assert.Empty(excluded.Professors);
-        Assert.Single(excluded.SharedProfessors);
+        Assert.IsNotNull(excluded);
+        Assert.That(excluded.Professors, Is.Empty);
+        NunitHelpers.Single(excluded.SharedProfessors);
     }
 
-    [Fact]
+    [Test]
     public async Task RefusedViewWritesNoAuditAndAllowedViewWritesOne()
     {
         await using var db = await CreateDbAsync();
         var fixture = await SeedAsync(db);
         var service = new CertificateShareService(db, new AuditService(db));
 
-        Assert.Null(await service.GetProfessorCertificateAsync(
+        Assert.IsNull(await service.GetProfessorCertificateAsync(
             fixture.Certificate1.CertificateId,
             fixture.Professor1.Id));
-        Assert.Empty(await db.AuditLogs.ToListAsync());
+        Assert.That(await db.AuditLogs.ToListAsync(), Is.Empty);
 
         await service.ShareAsync(fixture.Certificate1.CertificateId, fixture.Professor1.Id, fixture.Student1.Id);
-        Assert.NotNull(await service.GetProfessorCertificateAsync(
+        Assert.IsNotNull(await service.GetProfessorCertificateAsync(
             fixture.Certificate1.CertificateId,
             fixture.Professor1.Id));
 
         var audits = await db.AuditLogs.OrderBy(audit => audit.Timestamp).ToListAsync();
-        Assert.Equal(2, audits.Count);
+        Assert.AreEqual(2, audits.Count);
 
         var sharedAudit = audits.Single(audit => audit.Action == "Shared");
-        Assert.Equal("MedicalCertificate", sharedAudit.EntityName);
-        Assert.Equal(fixture.Certificate1.CertificateId.ToString(), sharedAudit.EntityId);
-        Assert.Equal(fixture.Student1.Id, sharedAudit.UserId);
+        Assert.AreEqual("MedicalCertificate", sharedAudit.EntityName);
+        Assert.AreEqual(fixture.Certificate1.CertificateId.ToString(), sharedAudit.EntityId);
+        Assert.AreEqual(fixture.Student1.Id, sharedAudit.UserId);
 
         var viewedAudit = audits.Single(audit => audit.Action == "Viewed");
-        Assert.Equal("MedicalCertificate", viewedAudit.EntityName);
-        Assert.Equal(fixture.Certificate1.CertificateId.ToString(), viewedAudit.EntityId);
-        Assert.Equal(fixture.Professor1.Id, viewedAudit.UserId);
+        Assert.AreEqual("MedicalCertificate", viewedAudit.EntityName);
+        Assert.AreEqual(fixture.Certificate1.CertificateId.ToString(), viewedAudit.EntityId);
+        Assert.AreEqual(fixture.Professor1.Id, viewedAudit.UserId);
     }
 
     private static async Task<ApplicationDbContext> CreateDbAsync()

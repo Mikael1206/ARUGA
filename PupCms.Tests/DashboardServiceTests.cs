@@ -11,7 +11,7 @@ namespace PupCms.Tests;
 
 public sealed class DashboardServiceTests
 {
-    [Fact]
+    [Test]
     public async Task GetDashboardAsync_CountsAndListsDashboardItems()
     {
         await using var connection = new SqliteConnection("Data Source=:memory:");
@@ -64,17 +64,17 @@ public sealed class DashboardServiceTests
 
         var dashboard = await new DashboardService(db).GetDashboardAsync();
 
-        Assert.Equal(1, dashboard.DueTodayCount);
-        Assert.Equal(1, dashboard.NextSevenDaysCount);
-        Assert.Equal(1, dashboard.OverdueCount);
-        Assert.Equal(1, dashboard.LowStockCount);
-        Assert.Equal(2, dashboard.PendingApprovalsCount);
-        Assert.Equal("Due today", Assert.Single(dashboard.DueTodayFollowUps).Reason);
-        Assert.Equal("Upcoming", Assert.Single(dashboard.UpcomingFollowUps).Reason);
-        Assert.Equal("Low medicine", Assert.Single(dashboard.LowStockMedicines).Name);
+        Assert.AreEqual(1, dashboard.DueTodayCount);
+        Assert.AreEqual(1, dashboard.NextSevenDaysCount);
+        Assert.AreEqual(1, dashboard.OverdueCount);
+        Assert.AreEqual(1, dashboard.LowStockCount);
+        Assert.AreEqual(2, dashboard.PendingApprovalsCount);
+        Assert.AreEqual("Due today", NunitHelpers.Single(dashboard.DueTodayFollowUps).Reason);
+        Assert.AreEqual("Upcoming", NunitHelpers.Single(dashboard.UpcomingFollowUps).Reason);
+        Assert.AreEqual("Low medicine", NunitHelpers.Single(dashboard.LowStockMedicines).Name);
     }
 
-    [Fact]
+    [Test]
     public async Task GetAllAsync_DateFiltersReturnOnlyMatchingFollowUps()
     {
         await using var connection = new SqliteConnection("Data Source=:memory:");
@@ -101,9 +101,9 @@ public sealed class DashboardServiceTests
         var upcoming = await service.GetAllAsync(filter: "next-seven-days");
         var overdue = await service.GetAllAsync(filter: nameof(FollowUpStatus.Missed));
 
-        Assert.Equal("Today", Assert.Single(today.FollowUps).Reason);
-        Assert.Equal("Next week", Assert.Single(upcoming.FollowUps).Reason);
-        Assert.Equal("Missed", Assert.Single(overdue.FollowUps).Reason);
+        Assert.AreEqual("Today", NunitHelpers.Single(today.FollowUps).Reason);
+        Assert.AreEqual("Next week", NunitHelpers.Single(upcoming.FollowUps).Reason);
+        Assert.AreEqual("Missed", NunitHelpers.Single(overdue.FollowUps).Reason);
     }
 
     private static ApplicationDbContext CreateDb(SqliteConnection connection)

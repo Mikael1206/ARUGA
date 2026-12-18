@@ -9,7 +9,7 @@ namespace PupCms.Tests;
 
 public class MedicineServiceTests
 {
-    [Fact]
+    [Test]
     public async Task CreateAsync_WithValidMedicine_SavesIt()
     {
         await using var connection = new SqliteConnection("Data Source=:memory:");
@@ -20,15 +20,15 @@ public class MedicineServiceTests
         var service = new MedicineService(db);
         var result = await service.CreateAsync(CreateForm());
 
-        Assert.True(result.Succeeded);
-        Assert.Equal("Demo medicine", result.MedicineName);
+        Assert.IsTrue(result.Succeeded);
+        Assert.AreEqual("Demo medicine", result.MedicineName);
         var savedMedicine = await db.Medicines.SingleAsync();
-        Assert.Equal("Tablet", savedMedicine.Unit);
-        Assert.Equal(20, savedMedicine.StockQuantity);
-        Assert.Equal(5, savedMedicine.ReorderLevel);
+        Assert.AreEqual("Tablet", savedMedicine.Unit);
+        Assert.AreEqual(20, savedMedicine.StockQuantity);
+        Assert.AreEqual(5, savedMedicine.ReorderLevel);
     }
 
-    [Fact]
+    [Test]
     public async Task DeleteAsync_WithDispensedRows_IsBlocked()
     {
         await using var connection = new SqliteConnection("Data Source=:memory:");
@@ -97,12 +97,12 @@ public class MedicineServiceTests
 
         var result = await new MedicineService(db).DeleteAsync(medicine.MedicineId);
 
-        Assert.False(result.Succeeded);
-        Assert.Equal("Demo medicine cannot be deleted because it was given in a visit.", result.ErrorMessage);
-        Assert.True(await db.Medicines.AnyAsync(candidate => candidate.MedicineId == medicine.MedicineId));
+        Assert.IsFalse(result.Succeeded);
+        Assert.AreEqual("Demo medicine cannot be deleted because it was given in a visit.", result.ErrorMessage);
+        Assert.IsTrue(await db.Medicines.AnyAsync(candidate => candidate.MedicineId == medicine.MedicineId));
     }
 
-    [Fact]
+    [Test]
     public async Task UpdateAsync_WithPastExpiryDate_IsRejected()
     {
         await using var connection = new SqliteConnection("Data Source=:memory:");
@@ -128,13 +128,13 @@ public class MedicineServiceTests
 
         var result = await new MedicineService(db).UpdateAsync(form);
 
-        Assert.False(result.Succeeded);
+        Assert.IsFalse(result.Succeeded);
         await db.Entry(medicine).ReloadAsync();
-        Assert.Equal("Existing medicine", medicine.Name);
-        Assert.Equal(DateTime.Today.AddDays(30), medicine.ExpiryDate);
+        Assert.AreEqual("Existing medicine", medicine.Name);
+        Assert.AreEqual(DateTime.Today.AddDays(30), medicine.ExpiryDate);
     }
 
-    [Fact]
+    [Test]
     public async Task SaveDispensedMedicinesAsync_DeductsStockByDispensedQuantity()
     {
         await using var connection = new SqliteConnection("Data Source=:memory:");
@@ -149,14 +149,14 @@ public class MedicineServiceTests
             visitId,
             [new DispensedMedicineViewModel { MedicineId = medicine.MedicineId, Quantity = 4 }]);
 
-        Assert.True(result.Succeeded);
-        Assert.Equal(6, await db.Medicines
+        Assert.IsTrue(result.Succeeded);
+        Assert.AreEqual(6, await db.Medicines
             .Where(item => item.MedicineId == medicine.MedicineId)
             .Select(item => item.StockQuantity)
             .SingleAsync());
     }
 
-    [Fact]
+    [Test]
     public async Task SaveDispensedMedicinesAsync_WhenQuantityEqualsStock_LeavesZero()
     {
         await using var connection = new SqliteConnection("Data Source=:memory:");
@@ -171,14 +171,14 @@ public class MedicineServiceTests
             visitId,
             [new DispensedMedicineViewModel { MedicineId = medicine.MedicineId, Quantity = 4 }]);
 
-        Assert.True(result.Succeeded);
-        Assert.Equal(0, await db.Medicines
+        Assert.IsTrue(result.Succeeded);
+        Assert.AreEqual(0, await db.Medicines
             .Where(item => item.MedicineId == medicine.MedicineId)
             .Select(item => item.StockQuantity)
             .SingleAsync());
     }
 
-    [Fact]
+    [Test]
     public async Task SaveDispensedMedicinesAsync_WhenQuantityExceedsStock_LeavesStockUnchanged()
     {
         await using var connection = new SqliteConnection("Data Source=:memory:");
@@ -193,16 +193,16 @@ public class MedicineServiceTests
             visitId,
             [new DispensedMedicineViewModel { MedicineId = medicine.MedicineId, Quantity = 4 }]);
 
-        Assert.False(result.Succeeded);
-        Assert.Equal("Only 3 tablet of Demo medicine left in stock.", result.Errors.Single().Message);
-        Assert.Equal(3, await db.Medicines
+        Assert.IsFalse(result.Succeeded);
+        Assert.AreEqual("Only 3 tablet of Demo medicine left in stock.", result.Errors.Single().Message);
+        Assert.AreEqual(3, await db.Medicines
             .Where(item => item.MedicineId == medicine.MedicineId)
             .Select(item => item.StockQuantity)
             .SingleAsync());
-        Assert.Empty(await db.MedicineDispensed.ToListAsync());
+        Assert.That(await db.MedicineDispensed.ToListAsync(), Is.Empty);
     }
 
-    [Fact]
+    [Test]
     public async Task SaveDispensedMedicinesAsync_AddsDuplicateMedicineRowsBeforeDeductingStock()
     {
         await using var connection = new SqliteConnection("Data Source=:memory:");
@@ -220,19 +220,18 @@ public class MedicineServiceTests
                 new DispensedMedicineViewModel { MedicineId = medicine.MedicineId, Quantity = 3 }
             ]);
 
-        Assert.True(result.Succeeded);
-        Assert.Equal(5, await db.Medicines
+        Assert.IsTrue(result.Succeeded);
+        Assert.AreEqual(5, await db.Medicines
             .Where(item => item.MedicineId == medicine.MedicineId)
             .Select(item => item.StockQuantity)
             .SingleAsync());
-        Assert.Equal(new[] { 2, 3 },
-            await db.MedicineDispensed
+        Assert.AreEqual(new[] { 2, 3 }, await db.MedicineDispensed
                 .OrderBy(item => item.DispensedId)
                 .Select(item => item.Quantity)
                 .ToArrayAsync());
     }
 
-    [Fact]
+    [Test]
     public async Task SaveDispensedMedicinesAsync_RejectsExpiredMedicine()
     {
         await using var connection = new SqliteConnection("Data Source=:memory:");
@@ -247,15 +246,15 @@ public class MedicineServiceTests
             visitId,
             [new DispensedMedicineViewModel { MedicineId = medicine.MedicineId, Quantity = 1 }]);
 
-        Assert.False(result.Succeeded);
-        Assert.Equal("Demo medicine is expired and cannot be given.", result.Errors.Single().Message);
-        Assert.Equal(10, await db.Medicines
+        Assert.IsFalse(result.Succeeded);
+        Assert.AreEqual("Demo medicine is expired and cannot be given.", result.Errors.Single().Message);
+        Assert.AreEqual(10, await db.Medicines
             .Where(item => item.MedicineId == medicine.MedicineId)
             .Select(item => item.StockQuantity)
             .SingleAsync());
     }
 
-    [Fact]
+    [Test]
     public async Task GetLowStockAsync_IncludesAtReorderLevelAndExcludesAboveIt()
     {
         await using var connection = new SqliteConnection("Data Source=:memory:");
@@ -272,13 +271,11 @@ public class MedicineServiceTests
         var service = new MedicineService(db);
         var lowStock = await service.GetLowStockAsync();
 
-        Assert.Equal(
-            new[] { "Below reorder level", "At reorder level" },
-            lowStock.Select(medicine => medicine.Name));
-        Assert.Equal(2, await service.GetLowStockCountAsync());
+        Assert.AreEqual(new[] { "Below reorder level", "At reorder level" }, lowStock.Select(medicine => medicine.Name));
+        Assert.AreEqual(2, await service.GetLowStockCountAsync());
     }
 
-    [Fact]
+    [Test]
     public async Task GetExpiringSoonAsync_IncludesExpiredAndThirtyDayBoundaryOnly()
     {
         await using var connection = new SqliteConnection("Data Source=:memory:");
@@ -295,10 +292,8 @@ public class MedicineServiceTests
 
         var expiringSoon = await new MedicineService(db).GetExpiringSoonAsync(asOfDate);
 
-        Assert.Equal(
-            new[] { "Already expired", "Exactly 30 days" },
-            expiringSoon.Select(medicine => medicine.Name));
-        Assert.Equal("Expired", expiringSoon[0].Status);
+        Assert.AreEqual(new[] { "Already expired", "Exactly 30 days" }, expiringSoon.Select(medicine => medicine.Name));
+        Assert.AreEqual("Expired", expiringSoon[0].Status);
     }
 
     private static MedicineFormViewModel CreateForm() =>

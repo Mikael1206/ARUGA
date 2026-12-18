@@ -5,21 +5,20 @@ namespace PupCms.Tests;
 
 public sealed class DateRangeFilterTests
 {
-    [Theory]
-    [InlineData("12/13/2026", true)]
-    [InlineData("2026-12-13", true)]
-    [InlineData("13/12/2026", false)]
-    [InlineData("02/30/2026", false)]
-    [InlineData("12-13-2026", false)]
+    [TestCase("12/13/2026", true)]
+    [TestCase("2026-12-13", true)]
+    [TestCase("13/12/2026", false)]
+    [TestCase("02/30/2026", false)]
+    [TestCase("12-13-2026", false)]
     public void DateRangeInputParser_OnlyAcceptsUnambiguousSupportedDates(string input, bool expected)
     {
         var parsed = DateRangeInputParser.TryParse(input, out var date);
 
-        Assert.Equal(expected, parsed);
-        Assert.Equal(expected, date.HasValue);
+        Assert.AreEqual(expected, parsed);
+        Assert.AreEqual(expected, date.HasValue);
     }
 
-    [Fact]
+    [Test]
     public void ReportFilter_RejectsFutureDates()
     {
         var filter = new ReportFilterViewModel
@@ -30,11 +29,11 @@ public sealed class DateRangeFilterTests
 
         var errors = Validate(filter);
 
-        Assert.Contains(errors, error => error.ErrorMessage == "The From date cannot be in the future.");
-        Assert.Contains(errors, error => error.ErrorMessage == "The To date cannot be in the future.");
+        Assert.IsTrue(errors.Any(error => error.ErrorMessage == "The From date cannot be in the future."));
+        Assert.IsTrue(errors.Any(error => error.ErrorMessage == "The To date cannot be in the future."));
     }
 
-    [Fact]
+    [Test]
     public void ReportFilter_RejectsFromDateAfterToDate()
     {
         var filter = new ReportFilterViewModel
@@ -45,10 +44,10 @@ public sealed class DateRangeFilterTests
 
         var errors = Validate(filter);
 
-        Assert.Contains(errors, error => error.ErrorMessage == "The From date must be on or before the To date.");
+        Assert.IsTrue(errors.Any(error => error.ErrorMessage == "The From date must be on or before the To date."));
     }
 
-    [Fact]
+    [Test]
     public void AuditLogFilter_RejectsFutureAndReversedDates()
     {
         var filter = new AuditLogListViewModel
@@ -59,8 +58,8 @@ public sealed class DateRangeFilterTests
 
         var errors = Validate(filter);
 
-        Assert.Contains(errors, error => error.ErrorMessage == "The From date cannot be in the future.");
-        Assert.Contains(errors, error => error.ErrorMessage == "The From date must be on or before the To date.");
+        Assert.IsTrue(errors.Any(error => error.ErrorMessage == "The From date cannot be in the future."));
+        Assert.IsTrue(errors.Any(error => error.ErrorMessage == "The From date must be on or before the To date."));
     }
 
     private static List<ValidationResult> Validate(IValidatableObject model) =>

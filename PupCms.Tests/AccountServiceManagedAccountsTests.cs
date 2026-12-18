@@ -40,7 +40,7 @@ public class AccountServiceManagedAccountsTests
         return (service, db, userManager);
     }
 
-    [Fact]
+    [Test]
     public async Task StudentWithNoClaimButLinkedPatientGetsPatientIdNumber()
     {
         var (service, db, userManager) = await CreateAsync();
@@ -71,11 +71,11 @@ public class AccountServiceManagedAccountsTests
 
         var result = await service.GetManagedAccountsAsync();
 
-        var account = Assert.Single(result);
-        Assert.Equal("2024-99999-MN-0", account.StudentIdNumber);
+        var account = NunitHelpers.Single(result);
+        Assert.AreEqual("2024-99999-MN-0", account.StudentIdNumber);
     }
 
-    [Fact]
+    [Test]
     public async Task StudentWithClaimKeepsClaimValueOverPatientRecord()
     {
         var (service, db, userManager) = await CreateAsync();
@@ -107,7 +107,7 @@ public class AccountServiceManagedAccountsTests
 
         var result = await service.GetManagedAccountsAsync();
 
-        var account = Assert.Single(result);
-        Assert.Equal("CLAIM-12345", account.StudentIdNumber);
+        var account = NunitHelpers.Single(result);
+        Assert.AreEqual("CLAIM-12345", account.StudentIdNumber);
     }
 }

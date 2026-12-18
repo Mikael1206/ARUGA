@@ -8,7 +8,7 @@ namespace PupCms.Tests;
 
 public sealed class CertificateListTests
 {
-    [Fact]
+    [Test]
     public async Task UnsharedCertificate_ReturnsNotSharedAndVisitDateAndIssuerName()
     {
         await using var connection = new SqliteConnection("Data Source=:memory:");
@@ -19,14 +19,14 @@ public sealed class CertificateListTests
         var result = await new CertificateService(db, TimeProvider.System)
             .GetAdminCertificatesAsync(null);
 
-        var certificate = Assert.Single(result);
-        Assert.Equal("Not shared", certificate.ShareStatus);
-        Assert.False(certificate.IsShared);
-        Assert.Equal(new DateTime(2026, 12, 9), certificate.VisitDate);
-        Assert.Equal("Demo Clinic Admin", certificate.IssuedByName);
+        var certificate = NunitHelpers.Single(result);
+        Assert.AreEqual("Not shared", certificate.ShareStatus);
+        Assert.IsFalse(certificate.IsShared);
+        Assert.AreEqual(new DateTime(2026, 12, 9), certificate.VisitDate);
+        Assert.AreEqual("Demo Clinic Admin", certificate.IssuedByName);
     }
 
-    [Fact]
+    [Test]
     public async Task CertificateWithActiveShare_ReturnsSharedWithProfessorName()
     {
         await using var connection = new SqliteConnection("Data Source=:memory:");
@@ -37,12 +37,12 @@ public sealed class CertificateListTests
         var result = await new CertificateService(db, TimeProvider.System)
             .GetAdminCertificatesAsync(null);
 
-        var certificate = Assert.Single(result);
-        Assert.Equal("Shared with Prof. Eleanor Vance", certificate.ShareStatus);
-        Assert.True(certificate.IsShared);
+        var certificate = NunitHelpers.Single(result);
+        Assert.AreEqual("Shared with Prof. Eleanor Vance", certificate.ShareStatus);
+        Assert.IsTrue(certificate.IsShared);
     }
 
-    [Fact]
+    [Test]
     public async Task CertificateWithOnlyRevokedShare_ReturnsNotShared()
     {
         await using var connection = new SqliteConnection("Data Source=:memory:");
@@ -53,17 +53,16 @@ public sealed class CertificateListTests
         var result = await new CertificateService(db, TimeProvider.System)
             .GetAdminCertificatesAsync(null);
 
-        var certificate = Assert.Single(result);
-        Assert.Equal("Not shared", certificate.ShareStatus);
-        Assert.False(certificate.IsShared);
+        var certificate = NunitHelpers.Single(result);
+        Assert.AreEqual("Not shared", certificate.ShareStatus);
+        Assert.IsFalse(certificate.IsShared);
     }
 
-    [Theory]
-    [InlineData("PUP-MC-00000001", true)]
-    [InlineData("pup-mc-00000001", true)]
-    [InlineData("Jordan", true)]
-    [InlineData("jordan lee", true)]
-    [InlineData("NoMatch", false)]
+    [TestCase("PUP-MC-00000001", true)]
+    [TestCase("pup-mc-00000001", true)]
+    [TestCase("Jordan", true)]
+    [TestCase("jordan lee", true)]
+    [TestCase("NoMatch", false)]
     public async Task SearchMatchesByReferenceOrNameCaseInsensitive(string searchTerm, bool expectedAny)
     {
         await using var connection = new SqliteConnection("Data Source=:memory:");
@@ -74,7 +73,7 @@ public sealed class CertificateListTests
         var result = await new CertificateService(db, TimeProvider.System)
             .GetAdminCertificatesAsync(searchTerm);
 
-        Assert.Equal(expectedAny, result.Count > 0);
+        Assert.AreEqual(expectedAny, result.Count > 0);
     }
 
     private static async Task<ApplicationDbContext> CreateDbAsync(SqliteConnection connection)

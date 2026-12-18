@@ -11,7 +11,7 @@ namespace PupCms.Tests;
 
 public class FollowUpServiceTests
 {
-    [Fact]
+    [Test]
     public async Task CreateAsync_CreatesScheduledFollowUpForVisitAndApprovedStaffMember()
     {
         await using var connection = new SqliteConnection("Data Source=:memory:");
@@ -43,18 +43,18 @@ public class FollowUpServiceTests
             Instructions = "  Return to the clinic  "
         });
 
-        Assert.True(result.Succeeded);
+        Assert.IsTrue(result.Succeeded);
         var followUp = await db.FollowUps.SingleAsync();
-        Assert.Equal(visit.VisitId, followUp.VisitId);
-        Assert.Equal(patient.PatientId, followUp.PatientId);
-        Assert.Equal(clinician.Id, followUp.AssignedClinicianId);
-        Assert.Equal(FollowUpStatus.Scheduled, followUp.Status);
-        Assert.Equal(FollowUpOutcome.NotSet, followUp.Outcome);
-        Assert.Equal("Wound dressing check", followUp.Reason);
-        Assert.Equal("Return to the clinic", followUp.Instructions);
+        Assert.AreEqual(visit.VisitId, followUp.VisitId);
+        Assert.AreEqual(patient.PatientId, followUp.PatientId);
+        Assert.AreEqual(clinician.Id, followUp.AssignedClinicianId);
+        Assert.AreEqual(FollowUpStatus.Scheduled, followUp.Status);
+        Assert.AreEqual(FollowUpOutcome.NotSet, followUp.Outcome);
+        Assert.AreEqual("Wound dressing check", followUp.Reason);
+        Assert.AreEqual("Return to the clinic", followUp.Instructions);
     }
 
-    [Fact]
+    [Test]
     public async Task CreateAsync_RejectsClinicianWithoutApprovedClinicStaffRole()
     {
         await using var connection = new SqliteConnection("Data Source=:memory:");
@@ -83,12 +83,12 @@ public class FollowUpServiceTests
             Instructions = "Return to the clinic"
         });
 
-        Assert.False(result.Succeeded);
-        Assert.Contains("approved clinic staff", result.ErrorMessage, StringComparison.OrdinalIgnoreCase);
-        Assert.Empty(await db.FollowUps.ToListAsync());
+        Assert.IsFalse(result.Succeeded);
+        Assert.That(result.ErrorMessage, Does.Contain("approved clinic staff").IgnoreCase);
+        Assert.That(await db.FollowUps.ToListAsync(), Is.Empty);
     }
 
-    [Fact]
+    [Test]
     public async Task GetAllAsync_ReturnsFollowUpsWithPatientClinicianAndScheduledStatus()
     {
         await using var connection = new SqliteConnection("Data Source=:memory:");
@@ -119,14 +119,14 @@ public class FollowUpServiceTests
 
         var result = await new FollowUpService(db).GetAllAsync();
 
-        var item = Assert.Single(result.FollowUps);
-        Assert.Equal("Test Student", item.PatientName);
-        Assert.Equal(patient.IdNumber, item.PatientIdNumber);
-        Assert.Equal(clinician.FullName, item.AssignedClinicianName);
-        Assert.Equal(nameof(FollowUpStatus.Scheduled), item.Status);
+        var item = NunitHelpers.Single(result.FollowUps);
+        Assert.AreEqual("Test Student", item.PatientName);
+        Assert.AreEqual(patient.IdNumber, item.PatientIdNumber);
+        Assert.AreEqual(clinician.FullName, item.AssignedClinicianName);
+        Assert.AreEqual(nameof(FollowUpStatus.Scheduled), item.Status);
     }
 
-    [Fact]
+    [Test]
     public async Task GetAllAsync_MarksOverdueScheduledFollowUpsMissedAndKeepsOverdueListVisible()
     {
         await using var connection = new SqliteConnection("Data Source=:memory:");
@@ -169,14 +169,12 @@ public class FollowUpServiceTests
 
         var result = await new FollowUpService(db).GetAllAsync(filter: nameof(FollowUpStatus.Missed));
 
-        var missedItem = Assert.Single(result.FollowUps);
-        Assert.Equal(overdue.FollowUpId, missedItem.FollowUpId);
-        Assert.Equal(nameof(FollowUpStatus.Missed), missedItem.Status);
-        Assert.Equal(FollowUpStatus.Missed,
-            (await db.FollowUps.AsNoTracking()
+        var missedItem = NunitHelpers.Single(result.FollowUps);
+        Assert.AreEqual(overdue.FollowUpId, missedItem.FollowUpId);
+        Assert.AreEqual(nameof(FollowUpStatus.Missed), missedItem.Status);
+        Assert.AreEqual(FollowUpStatus.Missed, (await db.FollowUps.AsNoTracking()
                 .SingleAsync(candidate => candidate.FollowUpId == overdue.FollowUpId)).Status);
-        Assert.Equal(FollowUpStatus.Scheduled,
-            (await db.FollowUps.AsNoTracking()
+        Assert.AreEqual(FollowUpStatus.Scheduled, (await db.FollowUps.AsNoTracking()
                 .SingleAsync(candidate => candidate.FollowUpId == future.FollowUpId)).Status);
 
         var lateCompletion = await new FollowUpService(db).UpdateStatusAsync(
@@ -186,10 +184,10 @@ public class FollowUpServiceTests
             null,
             null,
             null);
-        Assert.False(lateCompletion.Succeeded);
+        Assert.IsFalse(lateCompletion.Succeeded);
     }
 
-    [Fact]
+    [Test]
     public async Task GetAllAsync_MarksFollowUpOngoingDuringOneHourGracePeriod()
     {
         await using var connection = new SqliteConnection("Data Source=:memory:");
@@ -222,12 +220,12 @@ public class FollowUpServiceTests
 
         var result = await new FollowUpService(db).GetAllAsync(filter: nameof(FollowUpStatus.Ongoing));
 
-        var item = Assert.Single(result.FollowUps);
-        Assert.Equal(followUp.FollowUpId, item.FollowUpId);
-        Assert.Equal(nameof(FollowUpStatus.Ongoing), item.Status);
+        var item = NunitHelpers.Single(result.FollowUps);
+        Assert.AreEqual(followUp.FollowUpId, item.FollowUpId);
+        Assert.AreEqual(nameof(FollowUpStatus.Ongoing), item.Status);
     }
 
-    [Fact]
+    [Test]
     public async Task UpdateStatusAsync_AllowsGracePeriodActionsAndReschedulesOngoingFollowUp()
     {
         await using var connection = new SqliteConnection("Data Source=:memory:");
@@ -289,20 +287,20 @@ public class FollowUpServiceTests
             rescheduled.FollowUpId,
             DateTime.Now.AddDays(2));
 
-        Assert.True(completedResult.Succeeded);
-        Assert.Equal(FollowUpStatus.Completed, completed.Status);
-        Assert.True(missedResult.Succeeded);
-        Assert.Equal(FollowUpStatus.Missed, missed.Status);
-        Assert.True(cancelledResult.Succeeded);
-        Assert.Equal(FollowUpStatus.Cancelled, cancelled.Status);
-        Assert.True(rescheduledResult.Succeeded);
-        Assert.Equal(FollowUpStatus.Rescheduled, rescheduled.Status);
-        Assert.True(await db.FollowUps.AnyAsync(candidate =>
+        Assert.IsTrue(completedResult.Succeeded);
+        Assert.AreEqual(FollowUpStatus.Completed, completed.Status);
+        Assert.IsTrue(missedResult.Succeeded);
+        Assert.AreEqual(FollowUpStatus.Missed, missed.Status);
+        Assert.IsTrue(cancelledResult.Succeeded);
+        Assert.AreEqual(FollowUpStatus.Cancelled, cancelled.Status);
+        Assert.IsTrue(rescheduledResult.Succeeded);
+        Assert.AreEqual(FollowUpStatus.Rescheduled, rescheduled.Status);
+        Assert.IsTrue(await db.FollowUps.AnyAsync(candidate =>
             candidate.PreviousFollowUpId == rescheduled.FollowUpId
             && candidate.Status == FollowUpStatus.Scheduled));
     }
 
-    [Fact]
+    [Test]
     public async Task GetAllAsync_FiltersByPatientIdNumberAndStatus()
     {
         await using var connection = new SqliteConnection("Data Source=:memory:");
@@ -344,17 +342,16 @@ public class FollowUpServiceTests
 
         var result = await new FollowUpService(db).GetAllAsync("2024-00001", "Completed");
 
-        var item = Assert.Single(result.FollowUps);
-        Assert.Equal("Completed item", item.Reason);
-        Assert.Equal("2024-00001-MN-0", item.PatientIdNumber);
-        Assert.Equal("Completed", item.Status);
+        var item = NunitHelpers.Single(result.FollowUps);
+        Assert.AreEqual("Completed item", item.Reason);
+        Assert.AreEqual("2024-00001-MN-0", item.PatientIdNumber);
+        Assert.AreEqual("Completed", item.Status);
     }
 
-    [Theory]
-    [InlineData("Student")]
-    [InlineData("Marie")]
-    [InlineData("Test Marie Student")]
-    [InlineData("Test Student")]
+    [TestCase("Student")]
+    [TestCase("Marie")]
+    [TestCase("Test Marie Student")]
+    [TestCase("Test Student")]
     public async Task GetAllAsync_SearchesPatientNameParts(string searchText)
     {
         await using var connection = new SqliteConnection("Data Source=:memory:");
@@ -386,10 +383,10 @@ public class FollowUpServiceTests
 
         var result = await new FollowUpService(db).GetAllAsync(searchText);
 
-        Assert.Single(result.FollowUps);
+        NunitHelpers.Single(result.FollowUps);
     }
 
-    [Fact]
+    [Test]
     public async Task UpdateStatusAsync_NeedsAnotherFollowUpCompletesAndCreatesLinkedScheduledRow()
     {
         await using var connection = new SqliteConnection("Data Source=:memory:");
@@ -427,23 +424,23 @@ public class FollowUpServiceTests
             null,
             nextDate);
 
-        Assert.True(result.Succeeded);
-        Assert.Equal(FollowUpStatus.Completed, original.Status);
-        Assert.Equal(FollowUpOutcome.NeedsAnotherFollowUp, original.Outcome);
-        Assert.Equal("Symptoms persist", original.OutcomeNotes);
-        Assert.NotNull(original.CompletedAt);
+        Assert.IsTrue(result.Succeeded);
+        Assert.AreEqual(FollowUpStatus.Completed, original.Status);
+        Assert.AreEqual(FollowUpOutcome.NeedsAnotherFollowUp, original.Outcome);
+        Assert.AreEqual("Symptoms persist", original.OutcomeNotes);
+        Assert.IsNotNull(original.CompletedAt);
         var next = await db.FollowUps.SingleAsync(candidate => candidate.PreviousFollowUpId == original.FollowUpId);
-        Assert.Equal(FollowUpStatus.Scheduled, next.Status);
-        Assert.Equal(FollowUpOutcome.NotSet, next.Outcome);
-        Assert.Equal(visit.VisitId, next.VisitId);
-        Assert.Equal(patient.PatientId, next.PatientId);
-        Assert.Equal(clinician.Id, next.AssignedClinicianId);
-        Assert.Equal("Review symptoms", next.Reason);
-        Assert.Equal("Return to clinic", next.Instructions);
-        Assert.Equal(nextDate, next.ScheduledDate);
+        Assert.AreEqual(FollowUpStatus.Scheduled, next.Status);
+        Assert.AreEqual(FollowUpOutcome.NotSet, next.Outcome);
+        Assert.AreEqual(visit.VisitId, next.VisitId);
+        Assert.AreEqual(patient.PatientId, next.PatientId);
+        Assert.AreEqual(clinician.Id, next.AssignedClinicianId);
+        Assert.AreEqual("Review symptoms", next.Reason);
+        Assert.AreEqual("Return to clinic", next.Instructions);
+        Assert.AreEqual(nextDate, next.ScheduledDate);
     }
 
-    [Fact]
+    [Test]
     public async Task UpdateStatusAsync_CancelRequiresReasonAndFinalRowsCannotBeChanged()
     {
         await using var connection = new SqliteConnection("Data Source=:memory:");
@@ -475,22 +472,22 @@ public class FollowUpServiceTests
 
         var missingReason = await service.UpdateStatusAsync(
             followUp.FollowUpId, FollowUpStatus.Cancelled, FollowUpOutcome.NotSet, null, " ", null);
-        Assert.False(missingReason.Succeeded);
-        Assert.Equal(FollowUpStatus.Scheduled, followUp.Status);
+        Assert.IsFalse(missingReason.Succeeded);
+        Assert.AreEqual(FollowUpStatus.Scheduled, followUp.Status);
 
         var cancelled = await service.UpdateStatusAsync(
             followUp.FollowUpId, FollowUpStatus.Cancelled, FollowUpOutcome.NotSet, null, "No longer needed", null);
-        Assert.True(cancelled.Succeeded);
-        Assert.Equal("No longer needed", followUp.CancellationReason);
+        Assert.IsTrue(cancelled.Succeeded);
+        Assert.AreEqual("No longer needed", followUp.CancellationReason);
 
         var editFinal = await service.UpdateStatusAsync(
             followUp.FollowUpId, FollowUpStatus.Completed, FollowUpOutcome.Recovered, null, null, null);
-        Assert.False(editFinal.Succeeded);
-        Assert.Equal(FollowUpStatus.Cancelled, followUp.Status);
-        Assert.Equal("No longer needed", followUp.CancellationReason);
+        Assert.IsFalse(editFinal.Succeeded);
+        Assert.AreEqual(FollowUpStatus.Cancelled, followUp.Status);
+        Assert.AreEqual("No longer needed", followUp.CancellationReason);
     }
 
-    [Fact]
+    [Test]
     public async Task RescheduleAsync_KeepsOriginalAsRescheduledAndLinksNewScheduledRow()
     {
         await using var connection = new SqliteConnection("Data Source=:memory:");
@@ -523,12 +520,12 @@ public class FollowUpServiceTests
         var newDate = DateTime.Now.AddDays(5);
         var result = await new FollowUpService(db).RescheduleAsync(original.FollowUpId, newDate);
 
-        Assert.True(result.Succeeded);
-        Assert.Equal(FollowUpStatus.Rescheduled, original.Status);
-        Assert.Equal(originalDate, original.ScheduledDate);
+        Assert.IsTrue(result.Succeeded);
+        Assert.AreEqual(FollowUpStatus.Rescheduled, original.Status);
+        Assert.AreEqual(originalDate, original.ScheduledDate);
         var replacement = await db.FollowUps.SingleAsync(candidate => candidate.PreviousFollowUpId == original.FollowUpId);
-        Assert.Equal(FollowUpStatus.Scheduled, replacement.Status);
-        Assert.Equal(newDate, replacement.ScheduledDate);
+        Assert.AreEqual(FollowUpStatus.Scheduled, replacement.Status);
+        Assert.AreEqual(newDate, replacement.ScheduledDate);
     }
 
     private static ApplicationDbContext CreateDb(SqliteConnection connection)

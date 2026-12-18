@@ -8,7 +8,7 @@ namespace PupCms.Tests;
 
 public sealed class AdminCertificateListTests
 {
-    [Fact]
+    [Test]
     public async Task AdminListReturnsEveryIssuedCertificateWithReferenceAndStudentNameNewestFirst()
     {
         await using var connection = new SqliteConnection("Data Source=:memory:");
@@ -19,16 +19,15 @@ public sealed class AdminCertificateListTests
         var result = await new CertificateService(db, TimeProvider.System)
             .GetAdminCertificatesAsync(null);
 
-        Assert.Equal(2, result.Count);
-        Assert.Equal(fixture.NewerCertificate.ReferenceNo, result[0].ReferenceNo);
-        Assert.Equal("Jordan Lee Example", result[0].StudentName);
-        Assert.Equal(fixture.OlderCertificate.ReferenceNo, result[1].ReferenceNo);
-        Assert.Equal("Casey Example", result[1].StudentName);
+        Assert.AreEqual(2, result.Count);
+        Assert.AreEqual(fixture.NewerCertificate.ReferenceNo, result[0].ReferenceNo);
+        Assert.AreEqual("Jordan Lee Example", result[0].StudentName);
+        Assert.AreEqual(fixture.OlderCertificate.ReferenceNo, result[1].ReferenceNo);
+        Assert.AreEqual("Casey Example", result[1].StudentName);
     }
 
-    [Theory]
-    [InlineData("PUP-MC-00000001", "PUP-MC-00000001")]
-    [InlineData("Jordan Lee", "PUP-MC-00000002")]
+    [TestCase("PUP-MC-00000001", "PUP-MC-00000001")]
+    [TestCase("Jordan Lee", "PUP-MC-00000002")]
     public async Task AdminListSearchMatchesReferenceNumberOrStudentName(
         string searchTerm,
         string expectedReferenceNo)
@@ -41,11 +40,11 @@ public sealed class AdminCertificateListTests
         var result = await new CertificateService(db, TimeProvider.System)
             .GetAdminCertificatesAsync(searchTerm);
 
-        var certificate = Assert.Single(result);
-        Assert.Equal(expectedReferenceNo, certificate.ReferenceNo);
+        var certificate = NunitHelpers.Single(result);
+        Assert.AreEqual(expectedReferenceNo, certificate.ReferenceNo);
     }
 
-    [Fact]
+    [Test]
     public async Task AdminListSearchWithoutMatchReturnsEmptyList()
     {
         await using var connection = new SqliteConnection("Data Source=:memory:");
@@ -56,7 +55,7 @@ public sealed class AdminCertificateListTests
         var result = await new CertificateService(db, TimeProvider.System)
             .GetAdminCertificatesAsync("No Such Student");
 
-        Assert.Empty(result);
+        Assert.That(result, Is.Empty);
     }
 
     private static async Task<ApplicationDbContext> CreateDbAsync(SqliteConnection connection)

@@ -8,7 +8,7 @@ namespace PupCms.Tests;
 
 public sealed class VisitDirectoryServiceTests
 {
-    [Fact]
+    [Test]
     public async Task GetPatientVisitDirectoryAsync_SearchAndFiltersWorkTogether()
     {
         await using var connection = new SqliteConnection("Data Source=:memory:");
@@ -23,18 +23,18 @@ public sealed class VisitDirectoryServiceTests
         var byId = await service.GetPatientVisitDirectoryAsync("2026-00123", null, null);
         var filtered = await service.GetPatientVisitDirectoryAsync("Cruz", "CCIS", 3);
 
-        Assert.Single(byName.Patients);
-        Assert.Equal("Ana Maria Cruz", byName.Patients[0].FullName);
-        Assert.Single(byId.Patients);
-        Assert.Equal("2026-00123-MN-0", byId.Patients[0].IdNumber);
-        Assert.Single(filtered.Patients);
-        Assert.Equal("Ada Lee Cruz", filtered.Patients[0].FullName);
-        Assert.Equal(3, filtered.TotalPatients);
-        Assert.Equal(new[] { "2", "3", "4" }, filtered.YearLevels.Select(item => item.Value));
-        Assert.Contains(filtered.Colleges, item => item.Value == "CCIS");
+        NunitHelpers.Single(byName.Patients);
+        Assert.AreEqual("Ana Maria Cruz", byName.Patients[0].FullName);
+        NunitHelpers.Single(byId.Patients);
+        Assert.AreEqual("2026-00123-MN-0", byId.Patients[0].IdNumber);
+        NunitHelpers.Single(filtered.Patients);
+        Assert.AreEqual("Ada Lee Cruz", filtered.Patients[0].FullName);
+        Assert.AreEqual(3, filtered.TotalPatients);
+        Assert.AreEqual(new[] { "2", "3", "4" }, filtered.YearLevels.Select(item => item.Value));
+        Assert.IsTrue(filtered.Colleges.Any(item => item.Value == "CCIS"));
     }
 
-    [Fact]
+    [Test]
     public async Task GetPatientVisitDirectoryAsync_UsesLatestVisitAndFormatsDate()
     {
         await using var connection = new SqliteConnection("Data Source=:memory:");
@@ -47,21 +47,21 @@ public sealed class VisitDirectoryServiceTests
 
         var result = await service.GetPatientVisitDirectoryAsync(null, null, null);
 
-        Assert.Equal(3, result.Patients.Count);
-        Assert.Equal(new DateTime(2026, 12, 4), result.Patients[0].LastVisitDate);
-        Assert.Equal("Dec 4, 2026", result.Patients[0].LastVisitDateText);
-        Assert.Equal("2026-00123-MN-0", result.Patients[0].IdNumber);
+        Assert.AreEqual(3, result.Patients.Count);
+        Assert.AreEqual(new DateTime(2026, 12, 4), result.Patients[0].LastVisitDate);
+        Assert.AreEqual("Dec 4, 2026", result.Patients[0].LastVisitDateText);
+        Assert.AreEqual("2026-00123-MN-0", result.Patients[0].IdNumber);
     }
 
-    [Fact]
+    [Test]
     public void VisitsMenuItem_IsVisibleOnlyToAdmins()
     {
         var navigation = new NavigationService();
 
-        Assert.Contains(navigation.GetMenuItems(AppRoles.Admin), item =>
-            item.Text == "Visits" && item.Controller == "Visits" && item.Action == "Index");
-        Assert.DoesNotContain(navigation.GetMenuItems(AppRoles.Student), item => item.Text == "Visits");
-        Assert.DoesNotContain(navigation.GetMenuItems(AppRoles.Professor), item => item.Text == "Visits");
+        Assert.IsTrue(navigation.GetMenuItems(AppRoles.Admin).Any(item =>
+            item.Text == "Visits" && item.Controller == "Visits" && item.Action == "Index"));
+        Assert.IsFalse(navigation.GetMenuItems(AppRoles.Student).Any(item => item.Text == "Visits"));
+        Assert.IsFalse(navigation.GetMenuItems(AppRoles.Professor).Any(item => item.Text == "Visits"));
     }
 
     private static ApplicationDbContext CreateDb(SqliteConnection connection)

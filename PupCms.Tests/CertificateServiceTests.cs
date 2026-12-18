@@ -10,7 +10,7 @@ namespace PupCms.Tests;
 
 public class CertificateServiceTests
 {
-    [Fact]
+    [Test]
     public void IssueCertificateViewModel_RequiresBothExcusedDates()
     {
         var model = new IssueCertificateViewModel();
@@ -22,15 +22,14 @@ public class CertificateServiceTests
             results,
             validateAllProperties: true);
 
-        Assert.False(isValid);
-        Assert.Contains(results, result => result.MemberNames.Contains(nameof(model.ExcusedFrom)));
-        Assert.Contains(results, result => result.MemberNames.Contains(nameof(model.ExcusedTo)));
+        Assert.IsFalse(isValid);
+        Assert.IsTrue(results.Any(result => result.MemberNames.Contains(nameof(model.ExcusedFrom))));
+        Assert.IsTrue(results.Any(result => result.MemberNames.Contains(nameof(model.ExcusedTo))));
     }
 
-    [Theory]
-    [InlineData(-1, false)]
-    [InlineData(0, true)]
-    [InlineData(1, true)]
+    [TestCase(-1, false)]
+    [TestCase(0, true)]
+    [TestCase(1, true)]
     public void IssueCertificateViewModel_ValidatesDatesAgainstToday(int dateOffset, bool expectedValid)
     {
         var today = new DateTime(2026, 12, 13);
@@ -47,21 +46,17 @@ public class CertificateServiceTests
             results,
             validateAllProperties: true);
 
-        Assert.Equal(expectedValid, isValid);
+        Assert.AreEqual(expectedValid, isValid);
         if (!expectedValid)
         {
-            Assert.Contains(
-                results,
-                result => result.MemberNames.Contains(nameof(model.ExcusedFrom))
-                    && result.ErrorMessage == "Excused dates cannot be earlier than today.");
-            Assert.Contains(
-                results,
-                result => result.MemberNames.Contains(nameof(model.ExcusedTo))
-                    && result.ErrorMessage == "Excused dates cannot be earlier than today.");
+            Assert.IsTrue(results.Any(result => result.MemberNames.Contains(nameof(model.ExcusedFrom))
+                    && result.ErrorMessage == "Excused dates cannot be earlier than today."));
+            Assert.IsTrue(results.Any(result => result.MemberNames.Contains(nameof(model.ExcusedTo))
+                    && result.ErrorMessage == "Excused dates cannot be earlier than today."));
         }
     }
 
-    [Fact]
+    [Test]
     public void IssueCertificateViewModel_RejectsExcusedToBeforeExcusedFrom()
     {
         var today = new DateTime(2026, 12, 13);
@@ -78,14 +73,12 @@ public class CertificateServiceTests
             results,
             validateAllProperties: true);
 
-        Assert.False(isValid);
-        Assert.Contains(
-            results,
-            result => result.MemberNames.Contains(nameof(model.ExcusedTo))
-                && result.ErrorMessage!.Contains("cannot be before", StringComparison.Ordinal));
+        Assert.IsFalse(isValid);
+        Assert.IsTrue(results.Any(result => result.MemberNames.Contains(nameof(model.ExcusedTo))
+                && result.ErrorMessage!.Contains("cannot be before", StringComparison.Ordinal)));
     }
 
-    [Fact]
+    [Test]
     public async Task CreateAsync_RejectsPastExcusedDatesEvenWhenModelValidationIsBypassed()
     {
         var today = new DateTime(2026, 12, 13);
@@ -100,16 +93,12 @@ public class CertificateServiceTests
             ExcusedTo = today
         };
 
-        var exception = await Assert.ThrowsAsync<ArgumentException>(
-            () => service.CreateAsync(model, "demo-admin", today));
-
-        Assert.StartsWith(
-            "Excused dates cannot be earlier than today.",
-            exception.Message,
-            StringComparison.Ordinal);
+        Assert.That(
+            async () => await service.CreateAsync(model, "demo-admin", today),
+            Throws.Exception.TypeOf<ArgumentException>().With.Message.StartsWith("Excused dates cannot be earlier than today."));
     }
 
-    [Fact]
+    [Test]
     public async Task CreateAsync_GeneratesUniqueReferencesAndPrintsOnlyCertificateData()
     {
         await using var connection = new SqliteConnection("Data Source=:memory:");
@@ -165,9 +154,9 @@ public class CertificateServiceTests
 
         var service = new CertificateService(db, new FixedTimeProvider(today));
         var issueForm = await service.GetIssueFormAsync(visit.VisitId);
-        Assert.NotNull(issueForm);
-        Assert.Equal("Demo Student", issueForm.PatientName);
-        Assert.Equal("2024-12345-MN-0", issueForm.IdNumber);
+        Assert.IsNotNull(issueForm);
+        Assert.AreEqual("Demo Student", issueForm.PatientName);
+        Assert.AreEqual("2024-12345-MN-0", issueForm.IdNumber);
 
         issueForm.ExcusedFrom = today;
         issueForm.ExcusedTo = today.AddDays(1);
@@ -177,34 +166,34 @@ public class CertificateServiceTests
         issueForm.Remarks = null;
         var secondId = await service.CreateAsync(issueForm, issuer.Id, today);
 
-        Assert.NotNull(firstId);
-        Assert.NotNull(secondId);
+        Assert.IsNotNull(firstId);
+        Assert.IsNotNull(secondId);
         var certificates = await db.MedicalCertificates
             .OrderBy(certificate => certificate.CertificateId)
             .ToListAsync();
-        Assert.Equal(2, certificates.Count);
-        Assert.NotEqual(certificates[0].ReferenceNo, certificates[1].ReferenceNo);
-        Assert.StartsWith("PUP-MC-", certificates[0].ReferenceNo, StringComparison.Ordinal);
-        Assert.Equal(today, certificates[0].IssuedDate);
+        Assert.AreEqual(2, certificates.Count);
+        Assert.AreNotEqual(certificates[0].ReferenceNo, certificates[1].ReferenceNo);
+        Assert.That(certificates[0].ReferenceNo, Does.StartWith("PUP-MC-"));
+        Assert.AreEqual(today, certificates[0].IssuedDate);
 
         var printable = await service.GetForPrintAsync(firstId.Value);
-        Assert.NotNull(printable);
-        Assert.Equal(patient.PatientId, printable.PatientId);
-        Assert.Equal(certificates[0].ReferenceNo, printable.ReferenceNo);
-        Assert.Equal(2, printable.YearLevel);
-        Assert.Equal("Demo Student", printable.PatientName);
-        Assert.Equal("2024-12345-MN-0", printable.IdNumber);
-        Assert.Equal("CCIS", printable.College);
-        Assert.Equal("BSCS", printable.Program);
-        Assert.Equal("Demo Clinic Admin", printable.IssuingClinician);
-        Assert.Equal("Demo remark", printable.Remarks);
+        Assert.IsNotNull(printable);
+        Assert.AreEqual(patient.PatientId, printable.PatientId);
+        Assert.AreEqual(certificates[0].ReferenceNo, printable.ReferenceNo);
+        Assert.AreEqual(2, printable.YearLevel);
+        Assert.AreEqual("Demo Student", printable.PatientName);
+        Assert.AreEqual("2024-12345-MN-0", printable.IdNumber);
+        Assert.AreEqual("CCIS", printable.College);
+        Assert.AreEqual("BSCS", printable.Program);
+        Assert.AreEqual("Demo Clinic Admin", printable.IssuingClinician);
+        Assert.AreEqual("Demo remark", printable.Remarks);
 
         var emptyRemarks = await service.GetForPrintAsync(secondId.Value);
-        Assert.NotNull(emptyRemarks);
-        Assert.Equal("None", emptyRemarks.Remarks);
+        Assert.IsNotNull(emptyRemarks);
+        Assert.AreEqual("None", emptyRemarks.Remarks);
     }
 
-    [Fact]
+    [Test]
     public void CertificatePdfGenerator_MatchesPrintableCertificateContentAndFileName()
     {
         var certificate = new CertificatePrintViewModel
@@ -225,32 +214,30 @@ public class CertificateServiceTests
         var pdf = CertificatePdfGenerator.Generate(certificate);
         var pdfText = System.Text.Encoding.ASCII.GetString(pdf);
 
-        Assert.StartsWith("%PDF-1.4", pdfText, StringComparison.Ordinal);
-        Assert.Contains("/Count 1", pdfText, StringComparison.Ordinal);
-        Assert.Contains("Medical certificate", pdfText, StringComparison.Ordinal);
-        Assert.Contains("Reference Number", pdfText, StringComparison.Ordinal);
-        Assert.Contains("PUP-MC-00000001", pdfText, StringComparison.Ordinal);
-        Assert.Contains("Demo Student", pdfText, StringComparison.Ordinal);
-        Assert.Contains("Year Level", pdfText, StringComparison.Ordinal);
-        Assert.Contains("ID number", pdfText, StringComparison.Ordinal);
-        Assert.Contains("Remarks", pdfText, StringComparison.Ordinal);
-        Assert.Contains("Dec 12, 2026", pdfText, StringComparison.Ordinal);
-        Assert.Contains("Dec 13, 2026", pdfText, StringComparison.Ordinal);
-        Assert.Contains("Excused From", pdfText, StringComparison.Ordinal);
-        Assert.Contains("Excused To", pdfText, StringComparison.Ordinal);
-        Assert.DoesNotContain("Assessment", pdfText, StringComparison.Ordinal);
-        Assert.DoesNotContain("Demo-only complaint", pdfText, StringComparison.Ordinal);
-        Assert.Equal(
-            "Medical-Certificate-PUP-MC-00000001.pdf",
-            CertificatePdfGenerator.CreateFileName(certificate));
+        Assert.That(pdfText, Does.StartWith("%PDF-1.4"));
+        Assert.That(pdfText, Does.Contain("/Count 1"));
+        Assert.That(pdfText, Does.Contain("Medical certificate"));
+        Assert.That(pdfText, Does.Contain("Reference Number"));
+        Assert.That(pdfText, Does.Contain("PUP-MC-00000001"));
+        Assert.That(pdfText, Does.Contain("Demo Student"));
+        Assert.That(pdfText, Does.Contain("Year Level"));
+        Assert.That(pdfText, Does.Contain("ID number"));
+        Assert.That(pdfText, Does.Contain("Remarks"));
+        Assert.That(pdfText, Does.Contain("Dec 12, 2026"));
+        Assert.That(pdfText, Does.Contain("Dec 13, 2026"));
+        Assert.That(pdfText, Does.Contain("Excused From"));
+        Assert.That(pdfText, Does.Contain("Excused To"));
+        Assert.That(pdfText, Does.Not.Contain("Assessment"));
+        Assert.That(pdfText, Does.Not.Contain("Demo-only complaint"));
+        Assert.AreEqual("Medical-Certificate-PUP-MC-00000001.pdf", CertificatePdfGenerator.CreateFileName(certificate));
 
         var propertyNames = typeof(CertificatePrintViewModel)
             .GetProperties()
             .Select(property => property.Name)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
-        Assert.DoesNotContain(propertyNames, name => name.Contains("Assessment", StringComparison.OrdinalIgnoreCase));
-        Assert.DoesNotContain(propertyNames, name => name.Contains("Diagnosis", StringComparison.OrdinalIgnoreCase));
-        Assert.DoesNotContain(propertyNames, name => name.Contains("Visit", StringComparison.OrdinalIgnoreCase));
+        Assert.IsFalse(propertyNames.Any(name => name.Contains("Assessment", StringComparison.OrdinalIgnoreCase)));
+        Assert.IsFalse(propertyNames.Any(name => name.Contains("Diagnosis", StringComparison.OrdinalIgnoreCase)));
+        Assert.IsFalse(propertyNames.Any(name => name.Contains("Visit", StringComparison.OrdinalIgnoreCase)));
 
         certificate.Remarks = new string('x', 2000);
         var maximumLengthPdf = System.Text.Encoding.ASCII.GetString(
@@ -262,8 +249,8 @@ public class CertificateServiceTests
                 match.Groups[1].Value,
                 System.Globalization.CultureInfo.InvariantCulture))
             .Min();
-        Assert.Contains("/Count 1", maximumLengthPdf, StringComparison.Ordinal);
-        Assert.True(lowestTextPosition >= 95, "The last field must remain inside the certificate card.");
+        Assert.That(maximumLengthPdf, Does.Contain("/Count 1"));
+        Assert.IsTrue(lowestTextPosition >= 95, "The last field must remain inside the certificate card.");
     }
 
     private static ValidationContext CreateValidationContext(IssueCertificateViewModel model, DateTime today) =>

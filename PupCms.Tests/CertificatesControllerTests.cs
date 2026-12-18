@@ -11,23 +11,22 @@ namespace PupCms.Tests;
 
 public sealed class CertificatesControllerTests
 {
-    [Theory]
-    [InlineData(nameof(CertificatesController.Index))]
-    [InlineData(nameof(CertificatesController.Details))]
-    [InlineData(nameof(CertificatesController.Print))]
-    [InlineData(nameof(CertificatesController.DownloadPdf))]
+    [TestCase(nameof(CertificatesController.Index))]
+    [TestCase(nameof(CertificatesController.Details))]
+    [TestCase(nameof(CertificatesController.Print))]
+    [TestCase(nameof(CertificatesController.DownloadPdf))]
     public void CertificateActionsRequireTheAdminRole(string actionName)
     {
         var action = typeof(CertificatesController).GetMethod(actionName);
 
-        Assert.NotNull(action);
+        Assert.IsNotNull(action);
         var roles = action.GetCustomAttribute<AuthorizeAttribute>()?.Roles;
-        Assert.Equal("Admin", roles);
-        Assert.DoesNotContain("Student", roles!.Split(','));
-        Assert.DoesNotContain("Professor", roles.Split(','));
+        Assert.AreEqual("Admin", roles);
+        Assert.That(roles!.Split(','), Does.Not.Contain("Student"));
+        Assert.That(roles.Split(','), Does.Not.Contain("Professor"));
     }
 
-    [Fact]
+    [Test]
     public async Task IndexReturnsTheCertificateListViewModel()
     {
         var item = new AdminCertificateListItemViewModel
@@ -41,78 +40,86 @@ public sealed class CertificatesControllerTests
         };
         var controller = CreateController(new StubCertificateService(null, [item]));
 
-        var result = Assert.IsType<ViewResult>(await controller.Index("Student"));
-        var model = Assert.IsType<AdminCertificateListViewModel>(result.Model);
+        var actionResult = await controller.Index("Student");
+        Assert.That(actionResult, Is.InstanceOf<ViewResult>());
+        var result = (ViewResult)actionResult;
+        Assert.That(result.Model, Is.InstanceOf<AdminCertificateListViewModel>());
+        var model = (AdminCertificateListViewModel)result.Model;
 
-        Assert.Equal("Student", model.SearchTerm);
-        Assert.Same(item, Assert.Single(model.Certificates));
+        Assert.AreEqual("Student", model.SearchTerm);
+        Assert.AreSame(item, (object)NunitHelpers.Single(model.Certificates));
         var itemProperties = typeof(AdminCertificateListItemViewModel)
             .GetProperties()
             .Select(property => property.Name)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
-        Assert.DoesNotContain(itemProperties, name => name.Contains("Assessment", StringComparison.OrdinalIgnoreCase));
-        Assert.DoesNotContain(itemProperties, name => name.Contains("Diagnosis", StringComparison.OrdinalIgnoreCase));
-        Assert.DoesNotContain(itemProperties, name => name.Contains("VisitId", StringComparison.OrdinalIgnoreCase));
+        Assert.IsFalse(itemProperties.Any(name => name.Contains("Assessment", StringComparison.OrdinalIgnoreCase)));
+        Assert.IsFalse(itemProperties.Any(name => name.Contains("Diagnosis", StringComparison.OrdinalIgnoreCase)));
+        Assert.IsFalse(itemProperties.Any(name => name.Contains("VisitId", StringComparison.OrdinalIgnoreCase)));
     }
 
-    [Fact]
+    [Test]
     public async Task MissingCertificateReturnsNotFoundForDetailsPrintAndPdf()
     {
         var controller = CreateController(new StubCertificateService(null));
 
-        Assert.IsType<NotFoundResult>(await controller.Details(999));
-        Assert.IsType<NotFoundResult>(await controller.Print(999));
-        Assert.IsType<NotFoundResult>(await controller.DownloadPdf(999));
+        Assert.IsInstanceOf<NotFoundResult>(await controller.Details(999));
+        Assert.IsInstanceOf<NotFoundResult>(await controller.Print(999));
+        Assert.IsInstanceOf<NotFoundResult>(await controller.DownloadPdf(999));
     }
 
-    [Fact]
+    [Test]
     public async Task PrintFallsBackToCertificateListForNonLocalReturnUrl()
     {
         var controller = CreateController(new StubCertificateService(CreateCertificate()));
         var urlHelper = new StubUrlHelper();
         controller.Url = urlHelper;
 
-        var result = Assert.IsType<ViewResult>(
-            await controller.Print(1, "Student", "https://example.com/"));
+        var actionResult = await controller.Print(1, "Student", "https://example.com/");
+        Assert.That(actionResult, Is.InstanceOf<ViewResult>());
+        var result = (ViewResult)actionResult;
 
-        Assert.Equal("/Certificates?searchTerm=Student", result.ViewData["BackUrl"]);
-        Assert.False(urlHelper.LastIsLocal);
-        Assert.Equal("Index", urlHelper.LastActionContext?.Action);
-        Assert.Equal(
-            "Student",
-            urlHelper.LastActionContext?.Values?.GetType().GetProperty("searchTerm")?.GetValue(
+        Assert.AreEqual("/Certificates?searchTerm=Student", result.ViewData["BackUrl"]);
+        Assert.IsFalse(urlHelper.LastIsLocal);
+        Assert.AreEqual("Index", urlHelper.LastActionContext?.Action);
+        Assert.AreEqual("Student", urlHelper.LastActionContext?.Values?.GetType().GetProperty("searchTerm")?.GetValue(
                 urlHelper.LastActionContext.Values)?.ToString());
     }
 
-    [Fact]
+    [Test]
     public async Task DetailsAndPrintUseTheSameCertificateView()
     {
         var model = CreateCertificate();
         var controller = CreateController(new StubCertificateService(model));
 
-        var details = Assert.IsType<ViewResult>(await controller.Details(1));
-        var print = Assert.IsType<ViewResult>(await controller.Print(1));
+        var detailsResult = await controller.Details(1);
+        Assert.That(detailsResult, Is.InstanceOf<ViewResult>());
+        var details = (ViewResult)detailsResult;
+        var printResult = await controller.Print(1);
+        Assert.That(printResult, Is.InstanceOf<ViewResult>());
+        var print = (ViewResult)printResult;
 
-        Assert.Equal("Print", details.ViewName);
-        Assert.Equal("Print", print.ViewName);
-        Assert.Same(model, details.Model);
-        Assert.Same(model, print.Model);
+        Assert.AreEqual("Print", details.ViewName);
+        Assert.AreEqual("Print", print.ViewName);
+        Assert.AreSame(model, details.Model);
+        Assert.AreSame(model, print.Model);
     }
 
-    [Fact]
+    [Test]
     public async Task DownloadPdfReturnsPdfFileWithReferenceBasedName()
     {
         var controller = CreateController(new StubCertificateService(CreateCertificate()));
 
-        var result = Assert.IsType<FileContentResult>(await controller.DownloadPdf(1));
+        var pdfResult = await controller.DownloadPdf(1);
+        Assert.That(pdfResult, Is.InstanceOf<FileContentResult>());
+        var result = (FileContentResult)pdfResult;
         var pdfText = System.Text.Encoding.ASCII.GetString(result.FileContents);
 
-        Assert.Equal("application/pdf", result.ContentType);
-        Assert.Equal("Medical-Certificate-PUP-MC-00000001.pdf", result.FileDownloadName);
-        Assert.StartsWith("%PDF-1.4", pdfText, StringComparison.Ordinal);
-        Assert.Contains("/Count 1", pdfText, StringComparison.Ordinal);
-        Assert.Contains("Student One Test", pdfText, StringComparison.Ordinal);
-        Assert.DoesNotContain("Assessment", pdfText, StringComparison.Ordinal);
+        Assert.AreEqual("application/pdf", result.ContentType);
+        Assert.AreEqual("Medical-Certificate-PUP-MC-00000001.pdf", result.FileDownloadName);
+        Assert.That(pdfText, Does.StartWith("%PDF-1.4"));
+        Assert.That(pdfText, Does.Contain("/Count 1"));
+        Assert.That(pdfText, Does.Contain("Student One Test"));
+        Assert.That(pdfText, Does.Not.Contain("Assessment"));
     }
 
     private static CertificatesController CreateController(ICertificateService certificateService) =>
