@@ -1,3 +1,6 @@
+using System.Data;
+using System.Globalization;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using PupCms.Web.Data;
 using PupCms.Web.Models;
@@ -12,10 +15,12 @@ public sealed class VisitService : IVisitService
         "This visit cannot be deleted because it has follow-ups, dispensed medicine, or other dependent records.";
 
     private readonly ApplicationDbContext _db;
+    private readonly IMedicineService _medicineService;
 
-    public VisitService(ApplicationDbContext db)
+    public VisitService(ApplicationDbContext db, IMedicineService medicineService)
     {
         _db = db;
+        _medicineService = medicineService;
     }
 
     public async Task<VisitListViewModel?> GetVisitsByPatientAsync(int patientId)
@@ -50,22 +55,90 @@ public sealed class VisitService : IVisitService
         };
     }
 
+    public async Task<PatientVisitDirectoryViewModel> GetPatientVisitDirectoryAsync(
+        string? searchTerm,
+        string? college,
+        int? yearLevel)
+    {
+        var patientsWithVisits = _db.Patients
+            .AsNoTracking()
+            .Where(patient => patient.Visits.Any());
+        var totalPatients = await patientsWithVisits.CountAsync();
+        var yearLevels = await patientsWithVisits
+            .Select(patient => patient.YearLevel)
+            .Distinct()
+            .OrderBy(level => level)
+            .ToListAsync();
+
+        IQueryable<Patient> filteredPatients = patientsWithVisits;
+        var terms = searchTerm?.Split(
+            ' ',
+            StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries) ?? [];
+        foreach (var term in terms)
+        {
+            filteredPatients = filteredPatients.Where(patient =>
+                patient.IdNumber.Contains(term)
+                || patient.FirstName.Contains(term)
+                || (patient.MiddleName != null && patient.MiddleName.Contains(term))
+                || patient.LastName.Contains(term));
+        }
+
+        if (!string.IsNullOrWhiteSpace(college))
+        {
+            filteredPatients = filteredPatients.Where(patient => patient.College == college);
+        }
+
+        if (yearLevel.HasValue)
+        {
+            filteredPatients = filteredPatients.Where(patient => patient.YearLevel == yearLevel.Value);
+        }
+
+        var patients = await filteredPatients
+            .Select(patient => new PatientVisitDirectoryRowViewModel
+            {
+                PatientId = patient.PatientId,
+                IdNumber = patient.IdNumber,
+                FullName = patient.FirstName
+                    + (patient.MiddleName == null || patient.MiddleName == ""
+                        ? " "
+                        : " " + patient.MiddleName + " ")
+                    + patient.LastName,
+                College = patient.College,
+                Program = patient.Program,
+                YearLevel = patient.YearLevel,
+                LastVisitDate = patient.Visits.Max(visit => visit.VisitDate)
+            })
+            .OrderByDescending(patient => patient.LastVisitDate)
+            .ThenBy(patient => patient.FullName)
+            .ToListAsync();
+
+        return new PatientVisitDirectoryViewModel
+        {
+            SearchTerm = searchTerm,
+            College = college,
+            YearLevel = yearLevel,
+            TotalPatients = totalPatients,
+            Colleges = CollegeProgramCatalog.Colleges
+                .Select(item => new SelectListItem
+                {
+                    Value = item.Code,
+                    Text = item.DisplayName
+                })
+                .ToList(),
+            YearLevels = yearLevels
+                .Select(level => new SelectListItem
+                {
+                    Value = level.ToString(CultureInfo.InvariantCulture),
+                    Text = level.ToString(CultureInfo.InvariantCulture)
+                })
+                .ToList(),
+            Patients = patients
+        };
+    }
+
     public async Task<VisitDetailsViewModel?> GetVisitByIdAsync(int id)
     {
-        var now = DateTime.Now;
-        var overdueFollowUps = await _db.FollowUps
-            .Where(followUp => followUp.VisitId == id
-                && followUp.Status == FollowUpStatus.Scheduled
-                && followUp.ScheduledDate < now)
-            .ToListAsync();
-        foreach (var followUp in overdueFollowUps)
-        {
-            followUp.Status = FollowUpStatus.Missed;
-        }
-        if (overdueFollowUps.Count > 0)
-        {
-            await _db.SaveChangesAsync();
-        }
+        await FollowUpStatusUpdater.UpdateAsync(_db, DateTime.Now);
 
         return await _db.Visits
             .AsNoTracking()
@@ -95,6 +168,7 @@ public sealed class VisitService : IVisitService
                         Status = followUp.Status.ToString(),
                         Outcome = followUp.Outcome.ToString(),
                         OutcomeNotes = followUp.OutcomeNotes,
+                        CancellationReason = followUp.CancellationReason,
                         PreviousFollowUpId = followUp.PreviousFollowUpId
                     }).ToList()
             })
@@ -119,7 +193,15 @@ public sealed class VisitService : IVisitService
                 BloodPressure = visit.BloodPressure,
                 PulseRate = visit.PulseRate,
                 Assessment = visit.Assessment,
-                ActionTaken = visit.ActionTaken
+                ActionTaken = visit.ActionTaken,
+                DispensedMedicines = visit.MedicinesDispensed
+                    .OrderBy(item => item.DispensedId)
+                    .Select(item => new DispensedMedicineViewModel
+                    {
+                        MedicineId = item.MedicineId,
+                        Quantity = item.Quantity
+                    })
+                    .ToList()
             })
             .SingleOrDefaultAsync();
     }
@@ -154,7 +236,8 @@ public sealed class VisitService : IVisitService
 
     public async Task<VisitOperationResult> CreateAsync(VisitCreateViewModel model, string clinicianId)
     {
-        if (!await _db.Patients.AnyAsync(patient => patient.PatientId == model.PatientId))
+        var patientName = await GetPatientNameAsync(model.PatientId);
+        if (patientName is null)
         {
             return new VisitOperationResult(false, "The selected patient could not be found.");
         }
@@ -177,10 +260,36 @@ public sealed class VisitService : IVisitService
             ActionTaken = model.ActionTaken.Trim()
         };
 
-        _db.Visits.Add(visit);
-        await _db.SaveChangesAsync();
+        await using var transaction = await _db.Database.BeginTransactionAsync(IsolationLevel.Serializable);
+        try
+        {
+            _db.Visits.Add(visit);
+            await _db.SaveChangesAsync();
 
-        return new VisitOperationResult(true, PatientId: visit.PatientId, VisitId: visit.VisitId);
+            var dispensingResult = await _medicineService.SaveDispensedMedicinesAsync(
+                visit.VisitId,
+                model.DispensedMedicines);
+            if (!dispensingResult.Succeeded)
+            {
+                await transaction.RollbackAsync();
+                _db.ChangeTracker.Clear();
+                return CreateDispensingFailure(dispensingResult, patientName, model.PatientId);
+            }
+
+            await transaction.CommitAsync();
+        }
+        catch
+        {
+            await transaction.RollbackAsync();
+            _db.ChangeTracker.Clear();
+            throw;
+        }
+
+        return new VisitOperationResult(
+            true,
+            PatientId: visit.PatientId,
+            VisitId: visit.VisitId,
+            PatientName: patientName);
     }
 
     public async Task<VisitOperationResult> UpdateAsync(VisitEditViewModel model)
@@ -192,16 +301,65 @@ public sealed class VisitService : IVisitService
             return new VisitOperationResult(false, "The visit could not be found.");
         }
 
-        visit.VisitDate = model.VisitDate!.Value;
-        visit.Complaint = model.Complaint.Trim();
-        visit.Temperature = model.Temperature!.Value;
-        visit.BloodPressure = model.BloodPressure.Trim();
-        visit.PulseRate = model.PulseRate!.Value;
-        visit.Assessment = model.Assessment.Trim();
-        visit.ActionTaken = model.ActionTaken.Trim();
+        var patientName = await GetPatientNameAsync(visit.PatientId);
+        if (patientName is null)
+        {
+            return new VisitOperationResult(false, "The patient for this visit could not be found.");
+        }
 
-        await _db.SaveChangesAsync();
-        return new VisitOperationResult(true, PatientId: visit.PatientId);
+        await using var transaction = await _db.Database.BeginTransactionAsync(IsolationLevel.Serializable);
+        try
+        {
+            visit.VisitDate = model.VisitDate!.Value;
+            visit.Complaint = model.Complaint.Trim();
+            visit.Temperature = model.Temperature!.Value;
+            visit.BloodPressure = model.BloodPressure.Trim();
+            visit.PulseRate = model.PulseRate!.Value;
+            visit.Assessment = model.Assessment.Trim();
+            visit.ActionTaken = model.ActionTaken.Trim();
+
+            var dispensingResult = await _medicineService.SaveDispensedMedicinesAsync(
+                visit.VisitId,
+                model.DispensedMedicines);
+            if (!dispensingResult.Succeeded)
+            {
+                await transaction.RollbackAsync();
+                _db.ChangeTracker.Clear();
+                return CreateDispensingFailure(dispensingResult, patientName, visit.PatientId);
+            }
+
+            await transaction.CommitAsync();
+        }
+        catch
+        {
+            await transaction.RollbackAsync();
+            _db.ChangeTracker.Clear();
+            throw;
+        }
+
+        return new VisitOperationResult(
+            true,
+            PatientId: visit.PatientId,
+            PatientName: patientName);
+    }
+
+    private static VisitOperationResult CreateDispensingFailure(
+        MedicineDispensingResult dispensingResult,
+        string patientName,
+        int patientId)
+    {
+        var fieldErrors = dispensingResult.Errors
+            .Select(error => new VisitFieldError(
+                $"{nameof(VisitFormViewModel.DispensedMedicines)}[{error.RowIndex}].{error.Field}",
+                error.Message))
+            .ToList();
+
+        return new VisitOperationResult(
+            false,
+            dispensingResult.ErrorMessage,
+            patientId,
+            FieldErrors: fieldErrors,
+            PatientName: patientName);
     }
 
     public async Task<VisitOperationResult> DeleteAsync(int id)

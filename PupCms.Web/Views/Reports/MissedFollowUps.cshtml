@@ -1,0 +1,87 @@
+@model PupCms.Web.ViewModels.MissedFollowUpReportViewModel
+
+@{
+    ViewData["Title"] = "Missed follow-ups";
+}
+
+<section class="report-page rp-page">
+    <header class="report-print-header d-none">
+        <h1>Missed follow-ups</h1>
+        <p>Report period: @Model.Filter.PeriodLabel</p>
+        <p>Printed: @DateTime.Now.ToString("MMMM d, yyyy h:mm tt")</p>
+    </header>
+
+    <h1 class="rp-title">Missed follow-ups</h1>
+
+    <form asp-action="MissedFollowUps" method="get" class="report-filter-form">
+        <div class="rp-filter-row">
+            <div class="rp-filter-group">
+                <label asp-for="Filter.From" class="rp-filter-label">From</label>
+                <div class="rp-filter-date-wrap">
+                    <input asp-for="Filter.From" asp-format="{0:yyyy-MM-dd}" type="date" class="rp-filter-date" name="from" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                </div>
+                <span asp-validation-for="Filter.From" class="text-danger"></span>
+            </div>
+            <div class="rp-filter-group">
+                <label asp-for="Filter.To" class="rp-filter-label">To</label>
+                <div class="rp-filter-date-wrap">
+                    <input asp-for="Filter.To" asp-format="{0:yyyy-MM-dd}" type="date" class="rp-filter-date" name="to" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                </div>
+                <span asp-validation-for="Filter.To" class="text-danger"></span>
+            </div>
+            <button type="submit" class="rp-btn rp-btn-primary">Generate report</button>
+        </div>
+    </form>
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    @if (Model.Items.Count == 0)
+    {
+        <div class="rp-detail-card">
+            <p class="rp-empty">No data for this date range</p>
+        </div>
+    }
+    else
+    {
+        <div class="rp-detail-card">
+            <div class="rp-table-wrap">
+                <table class="rp-table">
+                    <colgroup>
+                        <col class="rp-col-patient" />
+                        <col class="rp-col-id" />
+                        <col class="rp-col-scheduled" />
+                        <col class="rp-col-reason" />
+                        <col class="rp-col-clinician" />
+                    </colgroup>
+                    <thead>
+                        <tr>
+                            <th class="rp-th">Patient</th>
+                            <th class="rp-th">ID number</th>
+                            <th class="rp-th">Scheduled date</th>
+                            <th class="rp-th">Reason</th>
+                            <th class="rp-th">Assigned clinician</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.Items)
+                        {
+                            <tr>
+                                <td class="rp-td">@item.PatientName</td>
+                                <td class="rp-td">@item.IdNumber</td>
+                                <td class="rp-td">@item.ScheduledDate.ToString("MMM d, yyyy h:mm tt")</td>
+                                <td class="rp-td">@item.Reason</td>
+                                <td class="rp-td">@item.AssignedClinicianName</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+
+    <div class="report-actions rp-actions">
+        <button type="button" class="rp-btn rp-btn-primary" onclick="window.print()">Print</button>
+        <a asp-action="Index" asp-route-from="@Model.Filter.From?.ToString("yyyy-MM-dd")"
+           asp-route-to="@Model.Filter.To?.ToString("yyyy-MM-dd")"
+           class="rp-btn rp-btn-outline">Back to reports</a>
+    </div>
+</section>

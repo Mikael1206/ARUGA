@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using PupCms.Web.Models;
 using PupCms.Web.Services;
 using PupCms.Web.ViewModels;
 
@@ -50,7 +51,8 @@ public sealed class AccountController : Controller
             new(ClaimTypes.Email, result.User.Email ?? model.Email.Trim())
         };
 
-        foreach (var role in await _accountService.GetRolesAsync(result.User))
+        var roles = await _accountService.GetRolesAsync(result.User);
+        foreach (var role in roles)
         {
             claims.Add(new Claim(ClaimTypes.Role, role));
         }
@@ -63,6 +65,16 @@ public sealed class AccountController : Controller
             principal,
             new AuthenticationProperties { IsPersistent = true });
 
+        if (roles.Contains(AppRoles.Student))
+        {
+            return RedirectToAction("FollowUps", "StudentPortal");
+        }
+
+        if (roles.Contains(AppRoles.Professor))
+        {
+            return RedirectToAction("Index", "ProfessorPortal");
+        }
+
         if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
         {
             return Redirect(returnUrl);
@@ -72,9 +84,16 @@ public sealed class AccountController : Controller
     }
 
     [HttpGet]
-    public IActionResult Register()
+    public IActionResult Register(string? role)
     {
-        return View(new RegisterViewModel());
+        var model = new RegisterViewModel();
+
+        if (role == AppRoles.Student || role == AppRoles.Professor)
+        {
+            model.Role = role;
+        }
+
+        return View(model);
     }
 
     [HttpPost]
@@ -98,7 +117,8 @@ public sealed class AccountController : Controller
         }
 
         TempData["RegistrationMessage"] = "Registration received. Your account is pending approval by clinic staff.";
-        return RedirectToAction(nameof(Login));
+        TempData["FirstName"] = model.FullName.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries)[0];
+        return RedirectToAction(nameof(RegistrationReceived));
     }
 
     [HttpPost]
@@ -111,6 +131,18 @@ public sealed class AccountController : Controller
 
     [HttpGet]
     public IActionResult AccessDenied()
+    {
+        return View();
+    }
+
+    [HttpGet]
+    public IActionResult Loading()
+    {
+        return View();
+    }
+
+    [HttpGet]
+    public IActionResult RegistrationReceived()
     {
         return View();
     }

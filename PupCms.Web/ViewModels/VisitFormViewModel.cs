@@ -1,8 +1,11 @@
 using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using PupCms.Web.Messages;
 
 namespace PupCms.Web.ViewModels;
 
-public abstract class VisitFormViewModel
+public abstract class VisitFormViewModel : IValidatableObject
 {
     [Range(1, int.MaxValue)]
     public int PatientId { get; set; }
@@ -41,4 +44,43 @@ public abstract class VisitFormViewModel
     [StringLength(1000, ErrorMessage = "Action taken cannot exceed 1000 characters.")]
     [Display(Name = "Action taken")]
     public string ActionTaken { get; set; } = string.Empty;
+
+    public List<DispensedMedicineViewModel> DispensedMedicines { get; set; } = [];
+
+    [BindNever]
+    public IReadOnlyList<SelectListItem> MedicineOptions { get; set; } = [];
+
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+    {
+        if (DispensedMedicines is null)
+        {
+            yield break;
+        }
+
+        for (var index = 0; index < DispensedMedicines.Count; index++)
+        {
+            var item = DispensedMedicines[index];
+            if (item.MedicineId is null && item.Quantity is null)
+            {
+                continue;
+            }
+
+            var medicineField = $"{nameof(DispensedMedicines)}[{index}].{nameof(item.MedicineId)}";
+            var quantityField = $"{nameof(DispensedMedicines)}[{index}].{nameof(item.Quantity)}";
+
+            if (item.MedicineId is null or <= 0)
+            {
+                yield return new ValidationResult(DispensingMessages.ChooseMedicine, [medicineField]);
+            }
+
+            if (item.Quantity is null)
+            {
+                yield return new ValidationResult(DispensingMessages.EnterQuantity, [quantityField]);
+            }
+            else if (item.Quantity <= 0)
+            {
+                yield return new ValidationResult(DispensingMessages.PositiveQuantity, [quantityField]);
+            }
+        }
+    }
 }

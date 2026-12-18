@@ -1,0 +1,854 @@
+.auth-page {
+  --auth-ink: #000000;
+  --auth-navy: #0b1561;
+  --auth-blue: #0b3db2;
+  --auth-button: #1f2b8f;
+  --auth-header: #294667;
+  --auth-card: #fffdf9;
+  --auth-muted: #847a7a;
+  --auth-field-muted: #837e7e;
+  --auth-login-bg: #dbdff9;
+  --auth-register-bg: #dce0fa;
+  --auth-error: #b42318;
+  --auth-radius-card: 25px;
+  --auth-radius-input: 10px;
+  --auth-shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
+  min-width: 0;
+  min-height: 100vh;
+  margin: 0;
+  overflow-x: hidden;
+  font-family: "Albert Sans", Arial, sans-serif;
+  color: var(--auth-ink);
+  background: var(--auth-login-bg);
+}
+
+.auth-page * {
+  box-sizing: border-box;
+}
+
+:where(.auth-page) h1,
+:where(.auth-page) p {
+  margin: 0;
+}
+
+.auth-page a {
+  color: inherit;
+}
+
+.auth-page img,
+.auth-page svg {
+  display: block;
+  max-width: 100%;
+}
+
+.auth-header {
+  position: relative;
+  z-index: 20;
+  height: 74px;
+  background: var(--auth-header);
+}
+
+.auth-header-inner {
+  display: flex;
+  align-items: center;
+  height: 74px;
+  padding: 11px 27px;
+  gap: 10px;
+}
+
+.auth-header-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 60.26px;
+  height: 53.51px;
+}
+
+.auth-header-logo img {
+  width: 50.03px;
+  height: 38.74px;
+  transform: rotate(19.99deg);
+}
+
+.auth-brand {
+  font-family: "Montserrat", Arial, sans-serif;
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 0.956;
+  color: #fff;
+}
+
+.auth-loading {
+  position: relative;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--auth-login-bg);
+}
+
+.auth-loading-panel {
+  position: absolute;
+  left: 0;
+  top: calc(50% - 512px);
+  width: 1440px;
+  height: 1024.5px;
+  object-fit: cover;
+}
+
+.auth-loading-logo {
+  position: absolute;
+  left: calc(50% - 197px);
+  top: calc(50% - 153px);
+  width: 395px;
+  height: 306px;
+  object-fit: contain;
+  animation: auth-logo-pulse 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes auth-logo-pulse {
+  from { transform: scale(0.96); }
+  to { transform: scale(1); }
+}
+
+.auth-login {
+  position: relative;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--auth-login-bg);
+}
+
+.auth-login-panel {
+  position: absolute;
+  left: 0;
+  top: calc(50% - 516px);
+  width: 1022px;
+  height: 1032px;
+  object-fit: cover;
+}
+
+.auth-login-brand {
+  position: absolute;
+  z-index: 2;
+  left: 186px;
+  top: calc(50% - 270px);
+  width: 475px;
+  height: 420px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transform: rotate(19.42deg);
+}
+
+.auth-login-brand img {
+  width: 395.46px;
+  height: 306.24px;
+  object-fit: contain;
+}
+
+.auth-login-wordmark {
+  position: absolute;
+  z-index: 3;
+  left: 207px;
+  top: calc(50% + 122px);
+  width: 399px;
+  font-family: "Albert Sans", Arial, sans-serif;
+  font-size: 105.516px;
+  font-weight: 900;
+  line-height: normal;
+  color: #fff;
+}
+
+.auth-login-card {
+  position: absolute;
+  z-index: 4;
+  left: calc(50% + 108px);
+  top: calc(50% - 289px);
+  width: 506px;
+  min-height: 629px;
+  padding: 29px 25px 24px 24px;
+  border-radius: var(--auth-radius-card);
+  background: var(--auth-card);
+  box-shadow: var(--auth-shadow);
+}
+
+.auth-login-card h1 {
+  font-size: 38.333px;
+  font-weight: 700;
+  line-height: 46px;
+}
+
+.auth-login-subtitle {
+  margin-top: 0;
+  color: var(--auth-muted);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 19px;
+}
+
+.auth-login-form {
+  margin-top: 55px;
+}
+
+.auth-login-field {
+  margin-bottom: 37px;
+}
+
+.auth-login-field label,
+.auth-register-field label {
+  display: block;
+  font-size: 16px;
+  line-height: 19px;
+}
+
+.auth-login-field label {
+  margin-bottom: 0;
+  font-weight: 600;
+}
+
+.auth-register-field label {
+  margin-bottom: 2px;
+  font-weight: 500;
+}
+
+.auth-login-field input,
+.auth-register-field input {
+  width: 100%;
+  height: 61px;
+  padding: 0 14px;
+  border: 1px solid #000;
+  border-radius: var(--auth-radius-input);
+  background: #fff;
+  color: var(--auth-ink);
+  font-family: inherit;
+  font-size: 16px;
+  outline: none;
+}
+
+.auth-login-field input::placeholder,
+.auth-register-field input::placeholder {
+  color: var(--auth-field-muted);
+  opacity: 1;
+}
+
+.auth-login-field input:focus,
+.auth-register-field input:focus,
+.auth-login-button:focus,
+.auth-register-button:focus,
+.auth-link-button:focus {
+  border-color: var(--auth-blue);
+  box-shadow: 0 0 0 3px rgba(11, 61, 178, 0.22);
+}
+
+.auth-login-field input.input-validation-error,
+.auth-register-field input.input-validation-error {
+  border-color: var(--auth-error);
+}
+
+.auth-password-wrapper {
+  position: relative;
+}
+
+.auth-password-wrapper input {
+  padding-right: 48px;
+}
+
+.auth-password-wrapper:focus-within input {
+  border-color: var(--auth-blue);
+  box-shadow: 0 0 0 3px rgba(11, 61, 178, 0.22);
+}
+
+.auth-password-toggle {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  color: #6b7280;
+  z-index: 2;
+}
+
+.auth-password-toggle:hover {
+  color: var(--auth-ink);
+}
+
+.auth-password-toggle svg {
+  width: 20px;
+  height: 20px;
+}
+
+.auth-login-options {
+  display: flex;
+  align-items: center;
+  margin: 64px 0 13px;
+}
+
+.auth-login-options label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 16px;
+  font-weight: 400;
+}
+
+.auth-login-options input {
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  border: 1px solid #000;
+  border-radius: 0;
+  accent-color: var(--auth-blue);
+}
+
+.auth-login-button,
+.auth-register-button {
+  width: 100%;
+  height: 61px;
+  border: 0;
+  border-radius: var(--auth-radius-input);
+  background: var(--auth-blue);
+  color: #fff;
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.auth-login-button:hover,
+.auth-register-button:hover {
+  background: #092e8a;
+}
+
+.auth-login-register {
+  display: block;
+  margin-top: 13px;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 400;
+  text-decoration: none;
+}
+
+.auth-alert {
+  margin: 8px 0 12px;
+  padding: 8px 10px;
+  border: 1px solid #8ca1d4;
+  border-radius: 8px;
+  background: #edf1ff;
+  color: #17255a;
+  font-size: 14px;
+}
+
+.auth-validation-summary,
+.auth-field-error {
+  color: var(--auth-error);
+  font-size: 13px;
+}
+
+.auth-validation-summary {
+  margin: 0;
+}
+
+.auth-validation-summary ul {
+  margin: 4px 0 12px;
+  padding-left: 18px;
+}
+
+.auth-validation-summary ul:empty {
+  display: none;
+}
+
+.auth-field-error {
+  display: block;
+  margin-top: 3px;
+}
+
+.auth-field-error:empty {
+  display: none;
+}
+
+.auth-register {
+  position: relative;
+  min-height: calc(100vh - 74px);
+  overflow: hidden;
+  background: var(--auth-register-bg);
+}
+
+.auth-register::before,
+.auth-register::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  width: 444px;
+  height: 399px;
+  background: var(--auth-navy);
+}
+
+.auth-register::before {
+  left: -103.7px;
+  bottom: -55.4px;
+  transform: rotate(32.63deg);
+}
+
+.auth-register::after {
+  right: -40.2px;
+  top: -86px;
+  transform: rotate(-15.46deg);
+}
+
+.auth-register-professor::before {
+  left: -107.6px;
+  top: -154.2px;
+  bottom: auto;
+}
+
+.auth-register-professor::after {
+  right: -113.4px;
+  top: auto;
+  bottom: -132px;
+}
+
+.auth-register-card {
+  position: relative;
+  z-index: 2;
+  width: 615px;
+  min-height: 820px;
+  margin: 55px auto;
+  padding: 48px 38px 41px 35px;
+  border-radius: var(--auth-radius-card);
+  background: var(--auth-card);
+  box-shadow: var(--auth-shadow);
+}
+
+.auth-register-card-professor {
+  min-height: 0;
+  margin: 22px auto;
+  padding-bottom: 23px;
+}
+
+.auth-register-card h1 {
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 36px;
+}
+
+.auth-register-subtitle {
+  margin-top: 0;
+  color: var(--auth-muted);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 19px;
+}
+
+.auth-role-switch {
+  display: flex;
+  gap: 15px;
+  margin-top: 16px;
+}
+
+.auth-role-switch a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 161px;
+  height: 41px;
+  border: 1px solid #000;
+  border-radius: 40px;
+  color: var(--auth-button);
+  font-size: 16px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.auth-role-switch a.auth-role-active {
+  border-color: var(--auth-button);
+  background: var(--auth-button);
+  color: var(--auth-card);
+}
+
+.auth-register-form {
+  margin-top: 57px;
+}
+
+.auth-register-field {
+  margin-bottom: 28px;
+}
+
+.auth-register-field--hinted {
+  margin-bottom: 10px;
+}
+
+.auth-register-field input {
+  height: 47px;
+}
+
+.auth-register-hint {
+  display: block;
+  margin-top: 4px;
+  color: var(--auth-muted);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 14px;
+}
+
+.auth-register-button {
+  height: 47px;
+  margin-top: 8px;
+  background: var(--auth-button);
+  color: #fffefe;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.auth-register-login {
+  display: block;
+  margin-top: 10px;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 19px;
+  text-decoration: none;
+}
+
+.auth-registration {
+  position: relative;
+  min-height: calc(100vh - 74px);
+  overflow: hidden;
+  background: var(--auth-login-bg);
+}
+
+.auth-registration::before,
+.auth-registration::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  width: 444px;
+  height: 399px;
+  background: var(--auth-navy);
+}
+
+.auth-registration::before {
+  left: -101px;
+  top: -121px;
+  transform: rotate(-15.46deg);
+}
+
+.auth-registration::after {
+  right: -64.3px;
+  bottom: -111.5px;
+  border-radius: 77px;
+  transform: rotate(-15.46deg);
+}
+
+.auth-registration-content {
+  position: relative;
+  z-index: 2;
+  width: 615px;
+  margin: 0 auto;
+  padding-top: 286px;
+}
+
+.auth-registration-tagline {
+  margin-bottom: 18px;
+  text-align: center;
+  color: var(--auth-navy);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 24px;
+}
+
+.auth-registration-card {
+  min-height: 219px;
+  padding: 29px 35px 29px 49px;
+  border-radius: 15px;
+  background: var(--auth-card);
+}
+
+.auth-registration-card h1 {
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 48px;
+}
+
+.auth-registration-message {
+  margin-top: 4px;
+  color: var(--auth-muted);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 19px;
+}
+
+.auth-link-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(100% - 7px);
+  height: 47px;
+  margin-top: 24px;
+  margin-left: -3px;
+  border: 1px solid #000;
+  border-radius: var(--auth-radius-input);
+  color: #000;
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.auth-registration-footer {
+  width: 644px;
+  margin-top: 12px;
+  margin-left: -14.5px;
+  text-align: center;
+  color: var(--auth-muted);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 19px;
+}
+
+.auth-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.auth-grain-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.auth-register::before,
+.auth-register::after,
+.auth-registration::before,
+.auth-registration::after {
+  filter: url(#auth-grain);
+}
+
+/* Between 901px and 1227px the fixed card position (left: 50% + 108px,
+   width: 506px) would push the right edge past the viewport, clipping the
+   form. Anchor the card to the right edge instead so it always fits. */
+@media (min-width: 901px) and (max-width: 1227.98px) {
+  .auth-login-card {
+    left: auto;
+    right: 24px;
+  }
+}
+
+@media (max-width: 900px) {
+  .auth-login {
+    min-height: 100vh;
+    height: auto;
+  }
+  .auth-login-panel,
+  .auth-login-brand,
+  .auth-login-wordmark {
+    display: none;
+  }
+
+  .auth-login-card {
+    position: relative;
+    left: auto;
+    top: auto;
+    width: calc(100% - 32px);
+    max-width: 506px;
+    min-height: 0;
+    margin: 48px auto;
+  }
+
+  .auth-register-card {
+    width: calc(100% - 32px);
+  }
+
+  .auth-registration-content {
+    width: calc(100% - 32px);
+  }
+
+  .auth-registration-footer {
+    width: 100%;
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 375px) {
+  .auth-header-inner {
+    padding-left: 16px;
+  }
+
+  .auth-brand {
+    font-size: 28px;
+  }
+
+  .auth-login-card,
+  .auth-register-card,
+  .auth-registration-card {
+    border-radius: 16px;
+  }
+
+  .auth-login-card {
+    width: calc(100% - 24px);
+    padding: 24px 18px;
+  }
+
+  .auth-login-card h1 {
+    font-size: 34px;
+  }
+
+  .auth-login-form {
+    margin-top: 40px;
+  }
+
+  .auth-login-field input {
+    height: 56px;
+  }
+
+  .auth-register-card {
+    width: calc(100% - 24px);
+    margin: 32px auto;
+    padding: 32px 18px 24px;
+  }
+
+  .auth-role-switch {
+    gap: 8px;
+  }
+
+  .auth-role-switch a {
+    width: calc(50% - 4px);
+  }
+
+  .auth-register-form {
+    margin-top: 34px;
+  }
+
+  .auth-registration-content {
+    width: calc(100% - 24px);
+    padding-top: 64px;
+  }
+
+  .auth-registration-tagline {
+    font-size: 16px;
+  }
+
+  .auth-registration-card {
+    padding: 24px 18px;
+  }
+
+  .auth-registration-card h1 {
+    font-size: 30px;
+  }
+}
+
+/* ============================================================
+   RESPONSIVE PASS: additive overrides only
+   -----------------------------------------------------------
+   Matches the RESPONSIVE PASS block at the end of app.css. Uses
+   the file's existing breakpoints (375 / 900 / 1228) plus one
+   height query that cannot be expressed as a width breakpoint:
+   the login card is absolutely positioned against a 100vh stage,
+   so only a short-viewport rule can stop it from being clipped.
+   No new colours, fonts, shadows or gradients.
+   ============================================================ */
+
+/* --- Short viewports: let the login stage grow and scroll ---- */
+
+/* The card is absolutely positioned (top: 50% - 289px, min-height
+   629px), so any viewport shorter than ~680px clipped its bottom
+   with no way to scroll. Below that height the stage becomes a
+   normal flow container: the card joins the flow, the page scrolls,
+   and the decorative stage still fills the first screen. */
+@media (min-width: 901px) and (max-height: 679.98px) {
+  .auth-login {
+    height: auto;
+    min-height: 100vh;
+    min-height: 100svh;
+    overflow: visible;
+    overflow-x: clip;
+  }
+
+  .auth-login-card {
+    position: relative;
+    left: auto;
+    top: auto;
+    margin: 48px auto;
+  }
+}
+
+/* --- Short viewports: same treatment for the loading stage --- */
+
+/* Nothing on the loading page can scroll (a single centred logo), but
+   100vh is taller than the visible viewport whenever browser chrome is
+   showing, which pushed the centred logo below the fold. Anchor the
+   stage to the small viewport height instead. */
+.auth-page .auth-loading {
+  height: auto;
+  min-height: 100vh;
+  min-height: 100svh;
+}
+
+/* --- Register and registration-received stages use svh too --- */
+
+.auth-page .auth-register,
+.auth-page .auth-registration {
+  min-height: calc(100vh - 74px);
+  min-height: calc(100svh - 74px);
+}
+
+/* The footer strip is 644px wide inside a 615px content column, which
+   pushed the stage 29px past its box. Let it size to the column. */
+@media (max-width: 1227.98px) {
+  .auth-registration-footer {
+    width: 100%;
+    margin-left: 0;
+  }
+}
+
+/* --- 901-1227.98px band: keep the brand clear of the card ---- */
+
+/* Below 900px the card already joins the flow; anchor the stage to the
+   small viewport height as well so browser chrome cannot push the card
+   below the fold. */
+@media (max-width: 900px) {
+  .auth-login {
+    min-height: 100svh;
+  }
+}
+
+/* In this band the card is anchored to the right edge, so its left
+   edge sits at viewport-width - 530px. The brand block (475px wide,
+   left: 186px) and the 105px wordmark (399px wide, left: 207px) then
+   slide underneath the card and are cut off mid-letter. Shrink and
+   re-anchor both to the left edge so they stay fully visible. */
+@media (min-width: 901px) and (max-width: 1227.98px) {
+  .auth-login-brand {
+    left: 24px;
+    width: 300px;
+    height: 264px;
+    transform: rotate(19.42deg) scale(0.6);
+  }
+
+  .auth-login-brand img {
+    width: 237px;
+    height: 184px;
+  }
+
+  .auth-login-wordmark {
+    left: 24px;
+    top: calc(50% + 40px);
+    width: 240px;
+    font-size: 56px;
+  }
+}
+

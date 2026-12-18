@@ -1,0 +1,48 @@
+@model PupCms.Web.ViewModels.IssueCertificateViewModel
+@inject TimeProvider TimeProvider
+
+@{
+    ViewData["Title"] = "Issue medical certificate";
+    var today = TimeProvider.GetLocalNow().ToString("yyyy-MM-dd");
+}
+
+<h1 class="h3 mb-3">Issue medical certificate</h1>
+
+<dl class="row">
+    <dt class="col-sm-3">Patient</dt>
+    <dd class="col-sm-9">@Model.PatientName</dd>
+    <dt class="col-sm-3">ID number</dt>
+    <dd class="col-sm-9">@Model.IdNumber</dd>
+    <dt class="col-sm-3">College</dt>
+    <dd class="col-sm-9">@Model.College</dd>
+    <dt class="col-sm-3">Program</dt>
+    <dd class="col-sm-9">@Model.Program</dd>
+</dl>
+
+<form asp-action="Issue" method="post">
+    @Html.AntiForgeryToken()
+    <input asp-for="VisitId" type="hidden" />
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+    <div class="mb-3">
+        <label asp-for="ExcusedFrom" class="form-label">Excused from</label>
+        <input asp-for="ExcusedFrom" type="date" min="@today" class="form-control" />
+        <span asp-validation-for="ExcusedFrom" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="ExcusedTo" class="form-label">Excused to</label>
+        <input asp-for="ExcusedTo" type="date" min="@today" class="form-control" />
+        <span asp-validation-for="ExcusedTo" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Remarks" class="form-label">Remarks (optional)</label>
+        <textarea asp-for="Remarks" rows="3" class="form-control"></textarea>
+        <span asp-validation-for="Remarks" class="text-danger"></span>
+    </div>
+    <button type="submit" class="btn btn-primary">Issue certificate</button>
+    <a asp-controller="Visits" asp-action="Details" asp-route-id="@Model.VisitId"
+       class="btn btn-outline-secondary">Cancel</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

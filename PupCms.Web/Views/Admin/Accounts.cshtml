@@ -1,61 +1,139 @@
 @model IReadOnlyList<PupCms.Web.ViewModels.PendingAccountViewModel>
 
 @{
-    ViewData["Title"] = "Pending accounts";
+    ViewData["Title"] = "Account management";
 }
 
-<h1 class="h3 mb-3">Pending accounts</h1>
+<section class="ad-page" aria-labelledby="accounts-title">
+    <h1 id="accounts-title" class="ad-page-title">Account management</h1>
 
-@if (TempData["AccountMessage"] is string accountMessage)
-{
-    <div class="alert alert-info" role="alert">@accountMessage</div>
-}
+    @if (TempData["AccountMessage"] is string accountMessage)
+    {
+        <div class="ad-alert alert alert-info" role="alert">@accountMessage</div>
+    }
 
-@if (Model.Count == 0)
-{
-    <p>No accounts are waiting for approval.</p>
-}
-else
-{
-    <div class="table-responsive">
-        <table class="table table-striped align-middle">
-            <thead>
-                <tr>
-                    <th>Full name</th>
-                    <th>Email</th>
-                    <th>Role</th>
-                    <th>Student ID</th>
-                    <th>Registered</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var account in Model)
-                {
-                    <tr>
-                        <td>@account.FullName</td>
-                        <td>@account.Email</td>
-                        <td>@account.Role</td>
-                        <td>@account.StudentIdNumber</td>
-                        <td>@account.CreatedAt.ToLocalTime().ToString("g")</td>
-                        <td>
-                            <div class="d-flex gap-2">
-                                <form asp-controller="Admin" asp-action="Approve" method="post">
-                                    @Html.AntiForgeryToken()
-                                    <input type="hidden" name="id" value="@account.Id" />
-                                    <button type="submit" class="btn btn-sm btn-success">Approve</button>
-                                </form>
-                                <form asp-controller="Admin" asp-action="Reject" method="post"
-                                      onsubmit="return confirm('Reject this account?');">
-                                    @Html.AntiForgeryToken()
-                                    <input type="hidden" name="id" value="@account.Id" />
-                                    <button type="submit" class="btn btn-sm btn-danger">Reject</button>
-                                </form>
-                            </div>
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
+    <div class="ad-search-row">
+        <div class="ad-search">
+            <img src="~/images/app/search.svg" alt="" width="22" height="22" class="ad-search-icon" />
+            <input type="text" id="ad-account-search" class="ad-search-input" placeholder="Search by name, email, or student ID" autocomplete="off" />
+        </div>
+        <button type="button" id="ad-search-btn" class="ad-search-btn">Search</button>
     </div>
+
+    <section class="ad-card" aria-labelledby="accounts-heading">
+        <header class="ad-card-head">
+            <h2 id="accounts-heading">Accounts</h2>
+        </header>
+
+        @if (Model.Count == 0)
+        {
+            <div class="ad-empty">
+                <p class="ad-empty-text">No Student or Professor accounts have been registered.</p>
+            </div>
+        }
+        else
+        {
+            <div class="ad-table-wrap" data-page-size="7">
+                <table class="ad-table">
+                    <colgroup>
+                        <col class="ad-col-name" />
+                        <col class="ad-col-email" />
+                        <col class="ad-col-role" />
+                        <col class="ad-col-student-id" />
+                        <col class="ad-col-registered" />
+                        <col class="ad-col-status" />
+                        <col class="ad-col-actions" />
+                    </colgroup>
+                    <thead>
+                        <tr>
+                            <th>Full name</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Student ID</th>
+                            <th>Registered</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ad-accounts-body">
+                        @foreach (var account in Model)
+                        {
+                            <tr data-ad-name="@account.FullName" data-ad-email="@account.Email" data-ad-student-id="@account.StudentIdNumber">
+                                <td>@account.FullName</td>
+                                <td>@account.Email</td>
+                                <td>@account.Role</td>
+                                <td>@account.StudentIdNumber</td>
+                                <td>@account.CreatedAt.ToLocalTime().ToString("g")</td>
+                                <td>
+                                    @if (account.IsApproved)
+                                    {
+                                        <span class="ad-status ad-status--active">Active</span>
+                                    }
+                                    else if (account.IsDeactivated)
+                                    {
+                                        <span class="ad-status ad-status--deactivated">Deactivated</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="ad-status ad-status--pending">Pending approval</span>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="ad-actions">
+                                        @if (!account.IsApproved && !account.IsDeactivated)
+                                        {
+                                            <form asp-controller="Admin" asp-action="Approve" method="post">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@account.Id" />
+                                                <button type="submit" class="ad-btn ad-btn--approve">Approve</button>
+                                            </form>
+                                            <form asp-controller="Admin" asp-action="Reject" method="post"
+                                                  onsubmit="return confirm('Reject this account?');">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@account.Id" />
+                                                <button type="submit" class="ad-btn ad-btn--reject">Reject</button>
+                                            </form>
+                                        }
+                                        else if (account.IsApproved)
+                                        {
+                                            <form asp-controller="Admin" asp-action="Deactivate" method="post"
+                                                  onsubmit="return confirm('Deactivate this account?');">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@account.Id" />
+                                                <button type="submit" class="ad-btn ad-btn--deactivate">Deactivate</button>
+                                            </form>
+                                        }
+                                        else
+                                        {
+                                            <form asp-controller="Admin" asp-action="Activate" method="post">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@account.Id" />
+                                                <button type="submit" class="ad-btn ad-btn--activate">Activate</button>
+                                            </form>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                        <tr id="ad-no-results" class="ad-no-results" hidden>
+                            <td colspan="7">No accounts match your search.</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <nav class="ad-pager" aria-label="Account pages">
+                    <span class="ad-pager-summary">Showing 0 accounts</span>
+                    <span class="ad-pager-controls">
+                        <button type="button" class="ad-btn-clear ad-pager-btn ad-pager-prev" disabled>Previous</button>
+                        <span class="ad-pager-info" aria-live="polite">Page 1 of 1</span>
+                        <button type="button" class="ad-btn-clear ad-pager-btn ad-pager-next">Next</button>
+                    </span>
+                </nav>
+            </div>
+        }
+    </section>
+</section>
+
+@section Scripts {
+    <script src="~/js/table-pager.js" asp-append-version="true"></script>
+    <script src="~/js/accounts-search.js" asp-append-version="true"></script>
 }

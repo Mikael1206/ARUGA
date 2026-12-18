@@ -1,0 +1,105 @@
+@model PupCms.Web.ViewModels.AuditLogListViewModel
+
+@{
+    ViewData["Title"] = "Audit log";
+}
+
+<section class="ad-page" aria-labelledby="audit-title">
+    <h1 id="audit-title" class="ad-page-title">Audit log</h1>
+
+    <form asp-action="AuditLog" method="get" class="ad-filter-form">
+        <div class="ad-filter-row">
+            <div class="ad-filter-group ad-filter-group--user">
+                <label asp-for="UserId" class="ad-filter-label">User</label>
+                <select asp-for="UserId" class="ad-filter-select">
+                    <option value="">All users</option>
+                    @foreach (var user in Model.Users)
+                    {
+                        <option value="@user.UserId">@user.UserName</option>
+                    }
+                </select>
+            </div>
+            <div class="ad-filter-group ad-filter-group--date">
+                <label asp-for="From" class="ad-filter-label">From</label>
+                <div class="ad-filter-date-wrapper">
+                    <input asp-for="From" asp-format="{0:yyyy-MM-dd}" type="date" class="ad-filter-date" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                </div>
+                <span asp-validation-for="From" class="text-danger"></span>
+            </div>
+            <div class="ad-filter-group ad-filter-group--date">
+                <label asp-for="To" class="ad-filter-label">To</label>
+                <div class="ad-filter-date-wrapper">
+                    <input asp-for="To" asp-format="{0:yyyy-MM-dd}" type="date" class="ad-filter-date" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                </div>
+                <span asp-validation-for="To" class="text-danger"></span>
+            </div>
+        </div>
+        <div asp-validation-summary="All" class="text-danger"></div>
+        <div class="ad-filter-actions">
+            <button type="submit" class="ad-btn-apply">Apply filters</button>
+            <a asp-action="AuditLog" class="ad-btn-clear">Clear</a>
+        </div>
+    </form>
+
+    <section class="ad-card" aria-labelledby="audit-heading">
+        <header class="ad-card-head">
+            <h2 id="audit-heading">Audit events</h2>
+        </header>
+
+        @if (Model.Items.Count == 0)
+        {
+            <div class="ad-audit-empty">
+                <p class="ad-audit-empty-text">No audit entries match the selected filters.</p>
+            </div>
+        }
+        else
+        {
+            <div class="ad-table-wrap" data-page-size="7">
+                <table class="ad-table">
+                    <colgroup>
+                        <col class="ad-col-datetime" />
+                        <col class="ad-col-user" />
+                        <col class="ad-col-action" />
+                        <col class="ad-col-record" />
+                        <col class="ad-col-record-id" />
+                    </colgroup>
+                    <thead>
+                        <tr>
+                            <th>Date and time</th>
+                            <th>User</th>
+                            <th>Action</th>
+                            <th>Record</th>
+                            <th>Record ID</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (var i = 0; i < Model.Items.Count; i++)
+                        {
+                            var item = Model.Items[i];
+                            <tr@(i % 2 == 1 ? " class=\"ad-row-alt\"" : "")>
+                                <td>@item.Timestamp.ToLocalTime().ToString("MMM d, yyyy h:mm tt")</td>
+                                <td>@item.UserName</td>
+                                <td>@item.Action</td>
+                                <td>@item.EntityName</td>
+                                <td>@item.EntityId</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+                <nav class="ad-pager" aria-label="Audit log pages">
+                    <span class="ad-pager-summary">Showing @Model.Items.Count @(Model.Items.Count == 1 ? "event" : "events")</span>
+                    <span class="ad-pager-controls">
+                        <button type="button" class="ad-btn-clear ad-pager-btn ad-pager-prev" disabled>Previous</button>
+                        <span class="ad-pager-info" aria-live="polite">Page 1 of 1</span>
+                        <button type="button" class="ad-btn-clear ad-pager-btn ad-pager-next">Next</button>
+                    </span>
+                </nav>
+            </div>
+        }
+    </section>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/table-pager.js" asp-append-version="true"></script>
+}

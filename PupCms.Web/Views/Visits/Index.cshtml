@@ -1,60 +1,98 @@
-@model PupCms.Web.ViewModels.VisitListViewModel
+@model PupCms.Web.ViewModels.PatientVisitDirectoryViewModel
 
 @{
-    ViewData["Title"] = "Patient visits";
+    ViewData["Title"] = "Visits";
 }
 
-<h1 class="h3 mb-3">Visits for @Model.PatientName</h1>
+<section class="vs-page" aria-labelledby="visits-title">
+    <h1 class="vs-page-title" id="visits-title">Visits</h1>
 
-@if (TempData["SuccessMessage"] is string successMessage)
-{
-    <div class="alert alert-success" role="alert">@successMessage</div>
-}
-@if (TempData["ErrorMessage"] is string errorMessage)
-{
-    <div class="alert alert-danger" role="alert">@errorMessage</div>
-}
+    <form asp-action="Index" method="get" class="vs-directory-filters">
+        <div class="vs-directory-search">
+            <label asp-for="SearchTerm" class="visually-hidden">Search by name or ID number</label>
+            <img src="~/images/app/search.svg" alt="" width="22" height="22" class="vs-directory-search-icon" />
+            <input asp-for="SearchTerm" class="vs-directory-search-input" placeholder="Search by name or ID number" />
+        </div>
+        <div>
+            <label asp-for="College" class="visually-hidden">College</label>
+            <select asp-for="College" asp-items="Model.Colleges" class="vs-filter-select"
+                    onchange="this.form.requestSubmit()">
+                <option value="">College</option>
+            </select>
+        </div>
+        <div>
+            <label asp-for="YearLevel" class="visually-hidden">Year level</label>
+            <select asp-for="YearLevel" asp-items="Model.YearLevels" class="vs-filter-select"
+                    onchange="this.form.requestSubmit()">
+                <option value="">Year level</option>
+            </select>
+        </div>
+    </form>
 
-<div class="d-flex flex-wrap gap-2 mb-3">
-    <a asp-action="Create" asp-route-patientId="@Model.PatientId" class="btn btn-primary">Add Visit</a>
-    <a asp-controller="Patients" asp-action="Details" asp-route-id="@Model.PatientId" class="btn btn-outline-secondary">Back to patient</a>
-</div>
+    <section class="vs-card" aria-labelledby="visit-directory-title">
+        <div class="vs-card-head" id="visit-directory-title">Patient visit directory</div>
+        @if (Model.Patients.Count == 0)
+        {
+            <p class="vs-empty">No patients with visits match your search and filters.</p>
+        }
+        else
+        {
+            <div class="vs-table-wrap" data-page-size="5">
+                <table class="vs-table vs-directory-table">
+                    <colgroup>
+                        <col style="width: 14%" />
+                        <col style="width: 20%" />
+                        <col style="width: 14%" />
+                        <col style="width: 14%" />
+                        <col style="width: 8%" />
+                        <col style="width: 14%" />
+                        <col style="width: 16%" />
+                    </colgroup>
+                    <thead>
+                        <tr>
+                            <th scope="col">ID number</th>
+                            <th scope="col">Name</th>
+                            <th scope="col">College</th>
+                            <th scope="col">Program</th>
+                            <th scope="col">Year</th>
+                            <th scope="col">Last visit</th>
+                            <th scope="col">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var patient in Model.Patients)
+                        {
+                            <tr>
+                                <td>@patient.IdNumber</td>
+                                <td>@patient.FullName</td>
+                                <td>@patient.College</td>
+                                <td>@patient.Program</td>
+                                <td>@patient.YearLevel</td>
+                                <td>@patient.LastVisitDateText</td>
+                                <td>
+                                    <a class="vs-directory-link" asp-controller="Visits"
+                                       asp-action="Patient" asp-route-patientId="@patient.PatientId">View visits</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+                <nav class="ad-pager" aria-label="Visit pages">
+                    <span class="ad-pager-summary">Showing 0 patients</span>
+                    <span class="ad-pager-controls">
+                        <button type="button" class="ad-btn-clear ad-pager-btn ad-pager-prev" disabled>Previous</button>
+                        <span class="ad-pager-info" aria-live="polite">Page 1 of 1</span>
+                        <button type="button" class="ad-btn-clear ad-pager-btn ad-pager-next">Next</button>
+                    </span>
+                </nav>
+            </div>
+        }
+        <div class="vs-directory-footer">
+            Showing @Model.Patients.Count of @Model.TotalPatients patients
+        </div>
+    </section>
+</section>
 
-@if (Model.Visits.Count == 0)
-{
-    <p>No visits found for this patient.</p>
-}
-else
-{
-    <div class="table-responsive">
-        <table class="table table-striped align-middle">
-            <thead>
-                <tr>
-                    <th>Date</th>
-                    <th>Complaint</th>
-                    <th>Vital signs</th>
-                    <th>Assessment</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var visit in Model.Visits)
-                {
-                    <tr>
-                        <td>@visit.VisitDate.ToString("g")</td>
-                        <td>@visit.Complaint</td>
-                        <td>@($"{visit.Temperature:0.0} °C, {visit.BloodPressure}, {visit.PulseRate} bpm")</td>
-                        <td>@visit.Assessment</td>
-                        <td>
-                            <div class="d-flex flex-wrap gap-2">
-                                <a asp-action="Details" asp-route-id="@visit.VisitId" class="btn btn-sm btn-outline-primary">View visit</a>
-                                <a asp-controller="FollowUps" asp-action="Create" asp-route-visitId="@visit.VisitId"
-                                   class="btn btn-sm btn-outline-secondary">Schedule a follow-up</a>
-                            </div>
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
+@section Scripts {
+    <script src="~/js/table-pager.js" asp-append-version="true"></script>
 }

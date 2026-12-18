@@ -1,0 +1,122 @@
+@model PupCms.Web.ViewModels.ShareCertificateViewModel
+
+@{
+    ViewData["Title"] = "Choose a professor";
+}
+
+<section aria-labelledby="share-certificate-heading" class="st-page">
+    <div class="mb-4">
+        <h1 id="share-certificate-heading">Share certificate</h1>
+        <p class="mb-0">Manage professor sharing for certificate <strong>@Model.ReferenceNo</strong>.</p>
+    </div>
+
+    @if (TempData["SuccessMessage"] is string success)
+    {
+        <div class="alert alert-success" role="status">@success</div>
+    }
+    @if (TempData["ErrorMessage"] is string error)
+    {
+        <div class="alert alert-danger" role="alert">@error</div>
+    }
+
+    <h2 class="h4 mb-3 st-card-heading st-order-1">Shared to professors</h2>
+    @if (Model.SharedProfessors.Count == 0)
+    {
+        <div class="card border-0 shadow-sm mb-4 st-order-1">
+            <div class="card-body py-4">
+                <p class="mb-0">This certificate is not shared with any professor.</p>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive rounded bg-white shadow-sm mb-4 st-order-1">
+            <table class="table table-hover align-middle mb-0 student-table">
+                <caption class="visually-hidden">Professors currently sharing this certificate</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Professor name</th>
+                        <th scope="col">Date shared</th>
+                        <th scope="col"><span class="visually-hidden">Action</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var professor in Model.SharedProfessors)
+                    {
+                        <tr>
+                            <td data-label="Professor name" class="text-break">@professor.FullName</td>
+                            <td data-label="Date shared" class="text-nowrap st-sub-line st-no-label">@professor.SharedAt.ToString("MMM d, yyyy h:mm tt")</td>
+                            <td data-label="Actions" class="text-nowrap st-no-label">
+                                <form asp-action="Revoke" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="ShareId" value="@professor.ShareId" />
+                                    <button type="submit" class="btn btn-outline-danger btn-sm st-btn-revoke">Revoke</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    <h2 class="h4 mb-3 st-card-heading st-order-2">Share certificate</h2>
+    @if (Model.IsExpired)
+    {
+        <div class="alert alert-secondary">
+            This certificate is past its excused date and can no longer be shared. It is kept in your records.
+        </div>
+    }
+    else
+    {
+        <form asp-action="Share" method="get" class="mb-3 d-flex gap-2 st-search-row" role="search">
+            <input type="hidden" name="id" value="@Model.CertificateId" />
+            <label for="search" class="visually-hidden">Search professors by name</label>
+            <input id="search" name="search" value="@Model.Search" class="form-control"
+                   placeholder="Search by professor name" autocomplete="off" />
+            <button type="submit" class="btn btn-primary st-btn-search">Search</button>
+        </form>
+
+        @if (Model.Professors.Count == 0)
+        {
+            <div class="card border-0 shadow-sm mb-3 st-order-3">
+                <div class="card-body py-4">
+                    <h3 class="h5">No professors found</h3>
+                    <p class="mb-0">No approved professor is left to share with or matches your search.</p>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive rounded bg-white shadow-sm mb-3 st-order-3">
+                <table class="table table-hover align-middle mb-0 student-table">
+                    <caption class="visually-hidden">Approved professors available for certificate sharing</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Professor name</th>
+                            <th scope="col"><span class="visually-hidden">Action</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var professor in Model.Professors)
+                        {
+                            <tr>
+                                <td data-label="Professor name" class="text-break">@professor.FullName</td>
+                                <td data-label="Actions" class="text-nowrap st-no-label">
+                                    <form asp-action="Share" method="post">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="CertificateId" value="@Model.CertificateId" />
+                                        <input type="hidden" name="ProfessorId" value="@professor.ProfessorId" />
+                                        <button type="submit" class="btn btn-primary btn-sm st-btn-share">Share</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    }
+
+    <a asp-action="Certificates" class="btn btn-outline-secondary st-back-button st-order-4">Back to certificates</a>
+</section>

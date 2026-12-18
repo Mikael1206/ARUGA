@@ -1,0 +1,71 @@
+@model PupCms.Web.ViewModels.MedicineAlertsViewModel
+@using PupCms.Web.Messages
+
+@{
+    ViewData["Title"] = MedicineMessages.AlertsPageTitle;
+}
+
+<div class="md-alerts-page">
+    <div class="md-alerts-header">
+        <h1 class="md-page-title">Medicine alerts</h1>
+        <a asp-action="Index" class="md-btn md-btn--outline">Back to Medicines</a>
+    </div>
+
+    <div class="md-alert-card" aria-labelledby="low-stock-heading">
+        <div class="md-alert-card-head">
+            <h2 id="low-stock-heading">Low stock</h2>
+        </div>
+        @if (Model.LowStock.Count == 0)
+        {
+            <p class="md-alert-empty">@MedicineMessages.AllMedicinesWellStocked</p>
+        }
+        else
+        {
+            <ul class="md-alert-list">
+                @foreach (var medicine in Model.LowStock)
+                {
+                    <li class="md-alert-item">
+                        <div class="md-alert-item-left">
+                            <span class="md-alert-item-name">@medicine.Name</span>
+                            <span class="md-alert-item-detail">@medicine.StockQuantity @medicine.Unit left. Restock at @medicine.ReorderLevel.</span>
+                        </div>
+                        <div class="md-alert-item-right">
+                            <span class="md-status md-status--low-stock">Low stock</span>
+                            <a asp-action="Edit" asp-route-id="@medicine.MedicineId"
+                               class="md-btn md-btn--outline">Edit</a>
+                        </div>
+                    </li>
+                }
+            </ul>
+        }
+    </div>
+
+    <div class="md-alert-card" aria-labelledby="expiring-soon-heading">
+        <div class="md-alert-card-head">
+            <h2 id="expiring-soon-heading">Expiring soon</h2>
+        </div>
+        @if (Model.ExpiringSoon.Count == 0)
+        {
+            <p class="md-alert-empty">@MedicineMessages.NoMedicinesExpiringSoon</p>
+        }
+        else
+        {
+            <ul class="md-alert-list">
+                @foreach (var medicine in Model.ExpiringSoon)
+                {
+                    <li class="md-alert-item">
+                        <div class="md-alert-item-left">
+                            <span class="md-alert-item-name">@medicine.Name</span>
+                            <span class="md-alert-item-detail">Expires on @MedicineMessages.FormatDate(medicine.ExpiryDate).</span>
+                        </div>
+                        <div class="md-alert-item-right">
+                            <span class="md-status md-status--expiring-soon">Expiring soon</span>
+                            <a asp-action="Edit" asp-route-id="@medicine.MedicineId"
+                               class="md-btn md-btn--outline">Edit</a>
+                        </div>
+                    </li>
+                }
+            </ul>
+        }
+    </div>
+</div>

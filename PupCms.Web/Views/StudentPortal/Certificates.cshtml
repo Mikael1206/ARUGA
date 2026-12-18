@@ -1,0 +1,83 @@
+@model PupCms.Web.ViewModels.StudentCertificatesViewModel
+
+@{
+    ViewData["Title"] = "My certificates";
+}
+
+<section aria-labelledby="certificates-heading" class="st-page st-certs-page">
+    <div class="mb-4">
+        <h1 id="certificates-heading">My medical certificates</h1>
+        <p class="mb-0">View your clinic-issued certificates and manage professor sharing.</p>
+    </div>
+
+    @if (TempData["SuccessMessage"] is string success)
+    {
+        <div class="alert alert-success" role="status">@success</div>
+    }
+    @if (TempData["ErrorMessage"] is string error)
+    {
+        <div class="alert alert-danger" role="alert">@error</div>
+    }
+
+    @if (Model.Certificates.Count == 0)
+    {
+        <div class="card border-0 shadow-sm">
+            <div class="card-body py-4">
+                <h2 class="h5">No certificates yet</h2>
+                <p class="mb-0">Your clinic-issued medical certificates will appear here.</p>
+            </div>
+        </div>
+    }
+    else
+    {
+        <h2 class="st-card-heading d-sm-none">My Issued Medical Certificates</h2>
+
+        <div class="table-responsive rounded bg-white shadow-sm">
+            <table class="table table-hover align-middle mb-0 student-table">
+                <caption class="visually-hidden">Your medical certificates and sharing status</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Reference number</th>
+                        <th scope="col">Issued</th>
+                        <th scope="col">Excused from</th>
+                        <th scope="col">Excused to</th>
+                        <th scope="col">Share status</th>
+                        <th scope="col"><span class="visually-hidden">Action</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var certificate in Model.Certificates)
+                    {
+                        var isShared = certificate.ShareStatus.StartsWith("Shared", StringComparison.OrdinalIgnoreCase);
+                        <tr>
+                            <td data-label="Reference number" data-issued="@certificate.IssuedDate.ToString("MMM d, yyyy")" class="text-break">@certificate.ReferenceNo</td>
+                            <td data-label="Issued" class="text-nowrap">@certificate.IssuedDate.ToString("MMM d, yyyy")</td>
+                            <td data-label="Excused from" class="text-nowrap">@certificate.ExcusedFrom.ToString("MMM d, yyyy")</td>
+                            <td data-label="Excused to" class="text-nowrap">@certificate.ExcusedTo.ToString("MMM d, yyyy")</td>
+                            <td data-label="Share status"><span class="st-share st-share--@(isShared ? "shared" : "unshared")">@certificate.ShareStatus</span></td>
+                            <td data-label="Actions" class="text-nowrap">
+                                <a asp-action="CertificateDetails" asp-route-id="@certificate.CertificateId"
+                                   class="btn btn-outline-primary btn-sm me-1 st-btn-view">
+                                    <span class="d-none d-sm-inline">View details</span>
+                                    <span class="d-sm-none">View</span>
+                                </a>
+                                <a asp-action="DownloadCertificatePdf" asp-route-id="@certificate.CertificateId"
+                                   class="btn btn-outline-primary btn-sm me-1 st-btn-icon d-sm-none" aria-label="Download certificate PDF">
+                                    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"
+                                         fill="none" stroke="currentColor" stroke-width="2"
+                                         stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M12 3v12" />
+                                        <path d="m6 11 6 6 6-6" />
+                                        <path d="M5 21h14" />
+                                    </svg>
+                                </a>
+                                <a asp-action="Share" asp-route-id="@certificate.CertificateId"
+                                   class="btn btn-primary btn-sm">Manage shares</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

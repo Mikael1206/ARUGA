@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using PupCms.Web.Messages;
@@ -11,10 +12,12 @@ namespace PupCms.Web.Controllers;
 public sealed class MedicinesController : Controller
 {
     private readonly IMedicineService _medicineService;
+    private readonly IAuditService _auditService;
 
-    public MedicinesController(IMedicineService medicineService)
+    public MedicinesController(IMedicineService medicineService, IAuditService auditService)
     {
         _medicineService = medicineService;
+        _auditService = auditService;
     }
 
     [HttpGet]
@@ -27,6 +30,18 @@ public sealed class MedicinesController : Controller
             SearchText = searchText,
             SelectedFilter = selectedFilter,
             HasAnyMedicines = await _medicineService.HasAnyMedicinesAsync()
+        };
+
+        return View(model);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Alerts()
+    {
+        var model = new MedicineAlertsViewModel
+        {
+            LowStock = await _medicineService.GetLowStockAsync(),
+            ExpiringSoon = await _medicineService.GetExpiringSoonAsync()
         };
 
         return View(model);
@@ -62,6 +77,8 @@ public sealed class MedicinesController : Controller
         }
 
         TempData["SuccessMessage"] = MedicineMessages.MedicineAdded(result.MedicineName ?? model.Name);
+        await LogEntityAsync("Created", "Medicine", result.MedicineId?.ToString());
+
         return RedirectToAction(nameof(Index));
     }
 
@@ -101,6 +118,8 @@ public sealed class MedicinesController : Controller
         }
 
         TempData["SuccessMessage"] = MedicineMessages.SavedChanges;
+        await LogEntityAsync("Updated", "Medicine", result.MedicineId?.ToString());
+
         return RedirectToAction(nameof(Index));
     }
 
@@ -120,6 +139,7 @@ public sealed class MedicinesController : Controller
         }
 
         TempData["SuccessMessage"] = MedicineMessages.MedicineDeleted(result.MedicineName ?? "Medicine");
+        await LogEntityAsync("Deleted", "Medicine", result.MedicineId?.ToString());
         return RedirectToAction(nameof(Index));
     }
 
@@ -130,7 +150,7 @@ public sealed class MedicinesController : Controller
             string.Format(MedicineMessages.WholeNumber, "Stock quantity"));
         ReplaceConversionError(
             nameof(MedicineFormViewModel.ReorderLevel),
-            string.Format(MedicineMessages.WholeNumber, "Reorder level"));
+            string.Format(MedicineMessages.WholeNumber, "Restock level"));
         ReplaceConversionError(
             nameof(MedicineFormViewModel.ExpiryDate),
             MedicineMessages.ValidDate);
@@ -150,4 +170,13 @@ public sealed class MedicinesController : Controller
 
     private static string NormalizeFilter(string? filter) =>
         filter is "low-stock" or "expiring-soon" or "expired" ? filter : "all";
+
+    private async Task LogEntityAsync(string action, string entityName, string? entityId)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (!string.IsNullOrWhiteSpace(userId) && !string.IsNullOrWhiteSpace(entityId))
+        {
+            await _auditService.LogAsync(userId, action, entityName, entityId);
+        }
+    }
 }

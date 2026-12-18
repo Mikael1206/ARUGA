@@ -1,39 +1,86 @@
 @model PupCms.Web.ViewModels.LoginViewModel
 
 @{
-    Layout = "~/Views/Shared/_LayoutPublic.cshtml";
+    Layout = "~/Views/Shared/_LayoutAuth.cshtml";
     ViewData["Title"] = "Login";
 }
 
-<h1 class="h3 mb-3">Log in</h1>
+<main class="auth-login">
+    <img class="auth-login-panel" src="~/images/auth/login-panel.svg" alt="" />
 
-@if (TempData["RegistrationMessage"] is string registrationMessage)
-{
-    <div class="alert alert-info" role="alert">@registrationMessage</div>
-}
-@if (TempData["LoginMessage"] is string loginMessage)
-{
-    <div class="alert alert-info" role="alert">@loginMessage</div>
-}
-
-<form asp-controller="Account" asp-action="Login" method="post">
-    @Html.AntiForgeryToken()
-    <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
-
-    <div asp-validation-summary="All" class="text-danger"></div>
-
-    <div class="mb-3">
-        <label asp-for="Email" class="form-label"></label>
-        <input asp-for="Email" class="form-control" autocomplete="email" />
-        <span asp-validation-for="Email" class="text-danger"></span>
+    <div class="auth-login-brand" aria-hidden="true">
+        <img src="~/images/auth/aruga.png" alt="ARUGA" />
     </div>
+    <p class="auth-login-wordmark" aria-hidden="true">ARUGA</p>
 
-    <div class="mb-3">
-        <label asp-for="Password" class="form-label"></label>
-        <input asp-for="Password" class="form-control" autocomplete="current-password" />
-        <span asp-validation-for="Password" class="text-danger"></span>
-    </div>
+    <section class="auth-login-card" aria-label="Log in">
+        <h1>Log in</h1>
+        <p class="auth-login-subtitle">Use your PUP CMS account to continue.</p>
 
-    <button type="submit" class="btn btn-primary">Log in</button>
-    <a asp-controller="Account" asp-action="Register" class="btn btn-link">Register</a>
-</form>
+        @if (TempData["RegistrationMessage"] is string registrationMessage)
+        {
+            <div class="auth-alert" role="alert">@registrationMessage</div>
+        }
+        @if (TempData["LoginMessage"] is string loginMessage)
+        {
+            <div class="auth-alert" role="alert">@loginMessage</div>
+        }
+
+        <form asp-controller="Account" asp-action="Login" method="post" class="auth-login-form">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
+
+            <div asp-validation-summary="All" class="auth-validation-summary"></div>
+
+            <div class="auth-login-field">
+                <label asp-for="Email">Email</label>
+                <input asp-for="Email" autocomplete="email" />
+                <span asp-validation-for="Email" class="auth-field-error"></span>
+            </div>
+
+            <div class="auth-login-field">
+                <label asp-for="Password">Password</label>
+                <div class="auth-password-wrapper">
+                    <input asp-for="Password" autocomplete="current-password" />
+                    <button type="button" class="auth-password-toggle" aria-label="Toggle password visibility" aria-pressed="false">
+                        <svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                        <svg class="icon-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                    </button>
+                </div>
+                <span asp-validation-for="Password" class="auth-field-error"></span>
+            </div>
+
+            <div class="auth-login-options">
+                <label for="RememberMe">
+                    <input type="checkbox" id="RememberMe" name="RememberMe" />
+                    Remember Me
+                </label>
+            </div>
+
+            <button type="submit" class="auth-login-button">Log in</button>
+        </form>
+
+        <a asp-controller="Account" asp-action="Register" class="auth-login-register">New here? Create an account</a>
+    </section>
+</main>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        const passwordToggle = document.querySelectorAll(".auth-password-toggle");
+        passwordToggle.forEach((btn) => {
+            const wrapper = btn.closest(".auth-password-wrapper");
+            const input = wrapper.querySelector("input");
+            const eyeOn = btn.querySelector(".icon-eye");
+            const eyeOff = btn.querySelector(".icon-eye-off");
+
+            btn.addEventListener("click", () => {
+                const showing = input.type === "text";
+                input.type = showing ? "password" : "text";
+                btn.setAttribute("aria-pressed", String(!showing));
+                eyeOn.style.display = showing ? "" : "none";
+                eyeOff.style.display = showing ? "none" : "";
+            });
+        });
+    </script>
+}

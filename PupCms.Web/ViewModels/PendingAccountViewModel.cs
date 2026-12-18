@@ -8,4 +8,6 @@ public sealed class PendingAccountViewModel
     public string Role { get; init; } = string.Empty;
     public string? StudentIdNumber { get; init; }
     public DateTime CreatedAt { get; init; }
+    public bool IsApproved { get; init; }
+    public bool IsDeactivated { get; init; }
 }

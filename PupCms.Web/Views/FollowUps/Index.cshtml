@@ -5,7 +5,10 @@
     var filters = new[]
     {
         (Value: "all", Label: "All"),
+        (Value: "due-today", Label: "Due today"),
+        (Value: "next-seven-days", Label: "Next 7 days"),
         (Value: "Scheduled", Label: "Scheduled"),
+        (Value: "Ongoing", Label: "Ongoing"),
         (Value: "Completed", Label: "Completed"),
         (Value: "Missed", Label: "Missed"),
         (Value: "Rescheduled", Label: "Rescheduled"),
@@ -13,32 +16,33 @@
     };
 }
 
-<form asp-action="Index" method="get" class="d-flex flex-wrap gap-2 mb-3">
-    <div>
-        <label for="searchText" class="visually-hidden">Search by patient name or ID number</label>
-        <input id="searchText" name="searchText" value="@Model.SearchText"
-               class="form-control" placeholder="Search by patient name or ID number" />
-    </div>
-    <input type="hidden" name="filter" value="@Model.SelectedFilter" />
-    <button type="submit" class="btn btn-outline-primary">Search</button>
-</form>
-
-<h1 class="h3 mb-3">Follow-ups</h1>
+<h1 class="fu-page-title">Follow-ups</h1>
 
 @if (TempData["SuccessMessage"] is string successMessage)
 {
-    <div class="alert alert-success" role="alert">@successMessage</div>
+    <div class="alert alert-success fu-alert" role="alert">@successMessage</div>
 }
 @if (TempData["ErrorMessage"] is string errorMessage)
 {
-    <div class="alert alert-danger" role="alert">@errorMessage</div>
+    <div class="alert alert-danger fu-alert" role="alert">@errorMessage</div>
 }
 
-<nav class="d-flex flex-wrap gap-2 mb-3" aria-label="Follow-up status filters">
+<form asp-action="Index" method="get" class="fu-search-row">
+    <label for="searchText" class="visually-hidden">Search by patient name or ID</label>
+    <div class="fu-search">
+        <img src="~/images/app/search.svg" alt="" width="22" height="22" class="fu-search-icon" />
+        <input id="searchText" name="searchText" value="@Model.SearchText"
+               class="fu-search-input" placeholder="Search by patient name or ID" />
+    </div>
+    <input type="hidden" name="filter" value="@Model.SelectedFilter" />
+    <button type="submit" class="fu-btn fu-btn--outline">Search</button>
+</form>
+
+<nav class="fu-filters" aria-label="Follow-up status filters">
     @foreach (var filter in filters)
     {
         <a asp-action="Index" asp-route-searchText="@Model.SearchText" asp-route-filter="@filter.Value"
-           class="btn btn-sm @(Model.SelectedFilter == filter.Value ? "btn-primary" : "btn-outline-primary")"
+           class="fu-chip @(Model.SelectedFilter == filter.Value ? "fu-chip--active" : "")"
            aria-current="@(Model.SelectedFilter == filter.Value ? "page" : null)">
             @filter.Label
         </a>
@@ -47,54 +51,73 @@
 
 @if (Model.FollowUps.Count == 0)
 {
-    if (!string.IsNullOrWhiteSpace(Model.SearchText))
-    {
-        <p>No follow-ups found. Try a different patient name or ID number.</p>
-    }
-    else
-    {
-        <p>No follow-ups here yet.</p>
-    }
+    <div class="fu-card fu-empty">
+        @if (!string.IsNullOrWhiteSpace(Model.SearchText))
+        {
+            <p>No follow-ups found. Try a different patient name or ID number.</p>
+        }
+        else
+        {
+            <p>No follow-ups here yet.</p>
+        }
+    </div>
 }
 else
 {
-    <div class="table-responsive">
-        <table class="table table-striped align-middle">
-            <thead>
-                <tr>
-                    <th>Patient</th>
-                    <th>Reason</th>
-                    <th>Scheduled for</th>
-                    <th>Assigned to</th>
-                    <th>Status</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var followUp in Model.FollowUps)
-                {
-                    var statusClass = followUp.Status switch
-                    {
-                        "Scheduled" => "bg-primary",
-                        "Completed" => "bg-success",
-                        "Missed" => "bg-warning text-dark",
-                        "Cancelled" => "bg-danger",
-                        "Rescheduled" => "bg-secondary",
-                        _ => "bg-secondary"
-                    };
+    <div class="fu-card">
+        <div class="fu-table-wrap" data-page-size="7">
+            <table class="fu-table">
+                <colgroup>
+                    <col style="width:17%" />
+                    <col style="width:30%" />
+                    <col style="width:17%" />
+                    <col style="width:12%" />
+                    <col style="width:12%" />
+                    <col style="width:12%" />
+                </colgroup>
+                <thead>
                     <tr>
-                        <td>
-                            @followUp.PatientName
-                            <span class="d-block text-muted">@followUp.PatientIdNumber</span>
-                        </td>
-                        <td>@followUp.Reason</td>
-                        <td>@followUp.ScheduledDate.ToString("MMM d, yyyy h:mm tt")</td>
-                        <td>@followUp.AssignedClinicianName</td>
-                        <td><span class="badge @statusClass">@followUp.Status</span></td>
-                        <td><a asp-controller="Visits" asp-action="Details" asp-route-id="@followUp.VisitId" class="btn btn-sm btn-outline-primary">View visit</a></td>
+                        <th scope="col">Patient</th>
+                        <th scope="col">Reason</th>
+                        <th scope="col">Scheduled for</th>
+                        <th scope="col">Assigned to</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Actions</th>
                     </tr>
-                }
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                    @{ var fuRowIndex = 0; }
+                    @foreach (var followUp in Model.FollowUps)
+                    {
+                        var pillClass = followUp.Status.ToLowerInvariant();
+                        var isEven = fuRowIndex % 2 == 1;
+                        <tr class="@(isEven ? "fu-row--even" : "")">
+                            <td>
+                                <span class="fu-patient-name">@followUp.PatientName</span>
+                                <span class="fu-patient-id">@followUp.PatientIdNumber</span>
+                            </td>
+                            <td class="fu-reason-cell">@followUp.Reason</td>
+                            <td>@followUp.ScheduledDate.ToString("MMM d, yyyy h:mm tt")</td>
+                            <td>@followUp.AssignedClinicianName</td>
+                            <td><span class="fu-pill fu-pill--@pillClass">@followUp.Status</span></td>
+                            <td><a asp-controller="Visits" asp-action="Details" asp-route-id="@followUp.VisitId" class="fu-btn fu-btn--outline fu-btn--sm">View visit</a></td>
+                        </tr>
+                        fuRowIndex++;
+                    }
+                </tbody>
+            </table>
+            <nav class="ad-pager" aria-label="Follow-up pages">
+                <span class="ad-pager-summary">Showing 0 follow-ups</span>
+                <span class="ad-pager-controls">
+                    <button type="button" class="ad-btn-clear ad-pager-btn ad-pager-prev" disabled>Previous</button>
+                    <span class="ad-pager-info" aria-live="polite">Page 1 of 1</span>
+                    <button type="button" class="ad-btn-clear ad-pager-btn ad-pager-next">Next</button>
+                </span>
+            </nav>
+        </div>
     </div>
+}
+
+@section Scripts {
+    <script src="~/js/table-pager.js" asp-append-version="true"></script>
 }

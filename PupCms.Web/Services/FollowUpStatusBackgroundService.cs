@@ -1,7 +1,3 @@
-using Microsoft.EntityFrameworkCore;
-using PupCms.Web.Data;
-using PupCms.Web.Models.Enums;
-
 namespace PupCms.Web.Services;
 
 public sealed class FollowUpStatusBackgroundService : BackgroundService
@@ -24,14 +20,8 @@ public sealed class FollowUpStatusBackgroundService : BackgroundService
             try
             {
                 using var scope = _scopeFactory.CreateScope();
-                var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-                var now = DateTime.Now;
-                await db.FollowUps
-                    .Where(followUp => followUp.Status == FollowUpStatus.Scheduled
-                        && followUp.ScheduledDate < now)
-                    .ExecuteUpdateAsync(
-                        updates => updates.SetProperty(followUp => followUp.Status, FollowUpStatus.Missed),
-                        stoppingToken);
+                var followUpService = scope.ServiceProvider.GetRequiredService<IFollowUpService>();
+                await followUpService.UpdateElapsedStatusesAsync(stoppingToken);
             }
             catch (Exception exception) when (!stoppingToken.IsCancellationRequested)
             {

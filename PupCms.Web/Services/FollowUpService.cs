@@ -54,20 +54,12 @@ public sealed class FollowUpService : IFollowUpService
         return model;
     }
 
-    public async Task<FollowUpListViewModel> GetAllAsync(string? searchText = null, string? filter = null)
+    public async Task<FollowUpListViewModel> GetAllAsync(
+        string? searchText = null,
+        string? filter = null,
+        CancellationToken cancellationToken = default)
     {
-        var now = DateTime.Now;
-        var overdueFollowUps = await _db.FollowUps
-            .Where(followUp => followUp.Status == FollowUpStatus.Scheduled && followUp.ScheduledDate < now)
-            .ToListAsync();
-        foreach (var followUp in overdueFollowUps)
-        {
-            followUp.Status = FollowUpStatus.Missed;
-        }
-        if (overdueFollowUps.Count > 0)
-        {
-            await _db.SaveChangesAsync();
-        }
+        await UpdateElapsedStatusesAsync(cancellationToken);
 
         var query = _db.FollowUps.AsNoTracking();
         if (!string.IsNullOrWhiteSpace(searchText))
@@ -83,13 +75,27 @@ public sealed class FollowUpService : IFollowUpService
             }
         }
 
-        if (!string.IsNullOrWhiteSpace(filter) && filter != "all")
+        var today = DateTime.Today;
+        if (filter == "due-today")
+        {
+            query = query.Where(followUp =>
+                (followUp.Status == FollowUpStatus.Scheduled || followUp.Status == FollowUpStatus.Ongoing)
+                && followUp.ScheduledDate >= today && followUp.ScheduledDate < today.AddDays(1));
+        }
+        else if (filter == "next-seven-days")
+        {
+            query = query.Where(followUp =>
+                (followUp.Status == FollowUpStatus.Scheduled || followUp.Status == FollowUpStatus.Ongoing)
+                && followUp.ScheduledDate >= today.AddDays(1) && followUp.ScheduledDate < today.AddDays(8));
+        }
+        else if (!string.IsNullOrWhiteSpace(filter) && filter != "all")
         {
             query = query.Where(followUp => followUp.Status.ToString() == filter);
         }
 
         var followUps = await query
-            .OrderBy(followUp => followUp.ScheduledDate)
+            .OrderByDescending(followUp => followUp.CreatedAt)
+            .ThenByDescending(followUp => followUp.FollowUpId)
             .Select(followUp => new FollowUpListItemViewModel
             {
                 FollowUpId = followUp.FollowUpId,
@@ -103,7 +109,7 @@ public sealed class FollowUpService : IFollowUpService
                 AssignedClinicianName = followUp.AssignedClinician.FullName,
                 Status = followUp.Status.ToString()
             })
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
 
         return new FollowUpListViewModel
         {
@@ -111,6 +117,55 @@ public sealed class FollowUpService : IFollowUpService
             SearchText = searchText,
             SelectedFilter = filter ?? "all"
         };
+    }
+
+    public async Task<IReadOnlyList<StudentFollowUpListItemViewModel>> GetStudentFollowUpsAsync(string userId)
+    {
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            return Array.Empty<StudentFollowUpListItemViewModel>();
+        }
+
+        return await _db.FollowUps
+            .AsNoTracking()
+            .Where(followUp => followUp.Patient.UserId == userId)
+            .OrderBy(followUp => followUp.ScheduledDate)
+            .Select(followUp => new StudentFollowUpListItemViewModel
+            {
+                FollowUpId = followUp.FollowUpId,
+                ScheduledDate = followUp.ScheduledDate,
+                Status = followUp.Status.ToString(),
+                Reason = followUp.Reason,
+                Instructions = followUp.Instructions
+            })
+            .ToListAsync();
+    }
+
+    public async Task<StudentFollowUpDetailsViewModel?> GetStudentFollowUpDetailsAsync(int followUpId, string userId)
+    {
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            return null;
+        }
+
+        return await _db.FollowUps
+            .AsNoTracking()
+            .Where(followUp => followUp.FollowUpId == followUpId
+                && followUp.Patient.UserId == userId)
+            .Select(followUp => new StudentFollowUpDetailsViewModel
+            {
+                FollowUpId = followUp.FollowUpId,
+                ScheduledDate = followUp.ScheduledDate,
+                Status = followUp.Status.ToString(),
+                Reason = followUp.Reason,
+                Instructions = followUp.Instructions
+            })
+            .SingleOrDefaultAsync();
+    }
+
+    public Task UpdateElapsedStatusesAsync(CancellationToken cancellationToken = default)
+    {
+        return FollowUpStatusUpdater.UpdateAsync(_db, DateTime.Now, cancellationToken);
     }
 
     public async Task<FollowUpOperationResult> CreateAsync(FollowUpCreateViewModel model)
@@ -144,7 +199,7 @@ public sealed class FollowUpService : IFollowUpService
             return new FollowUpOperationResult(false, InvalidClinicianMessage);
         }
 
-        _db.FollowUps.Add(new FollowUp
+        var followUpToCreate = new FollowUp
         {
             VisitId = visit.VisitId,
             PatientId = visit.PatientId,
@@ -155,30 +210,49 @@ public sealed class FollowUpService : IFollowUpService
             Status = FollowUpStatus.Scheduled,
             Outcome = FollowUpOutcome.NotSet,
             CreatedAt = DateTime.UtcNow
-        });
+        };
+        _db.FollowUps.Add(followUpToCreate);
 
         await _db.SaveChangesAsync();
-        return new FollowUpOperationResult(true);
+        return new FollowUpOperationResult(true, FollowUpId: followUpToCreate.FollowUpId);
     }
 
     public async Task<FollowUpOperationResult> UpdateStatusAsync(
         int followUpId,
         FollowUpStatus status,
         FollowUpOutcome outcome,
-        string? outcomeNotes)
+        string? outcomeNotes,
+        string? cancellationReason,
+        DateTime? nextScheduledDate)
     {
-        if (!Enum.IsDefined(status) || status == FollowUpStatus.Rescheduled
-            || !Enum.IsDefined(outcome))
+        await UpdateElapsedStatusesAsync();
+
+        if (!Enum.IsDefined(status) || !Enum.IsDefined(outcome)
+            || status is not (FollowUpStatus.Completed or FollowUpStatus.Missed or FollowUpStatus.Cancelled))
         {
-            return new FollowUpOperationResult(false, "Choose a valid follow-up status.");
+            return new FollowUpOperationResult(false, "Choose Missed, Completed, or Cancelled.");
         }
         if (status == FollowUpStatus.Completed && outcome == FollowUpOutcome.NotSet)
         {
             return new FollowUpOperationResult(false, "Choose an outcome when completing a follow-up.");
         }
+        if (status == FollowUpStatus.Cancelled && string.IsNullOrWhiteSpace(cancellationReason))
+        {
+            return new FollowUpOperationResult(false, "Enter a reason for cancelling the follow-up.");
+        }
+        if (status == FollowUpStatus.Cancelled && cancellationReason!.Trim().Length > 1000)
+        {
+            return new FollowUpOperationResult(false, "Cancellation reason must be 1000 characters or fewer.");
+        }
         if (outcomeNotes?.Length > 2000)
         {
             return new FollowUpOperationResult(false, "Outcome notes must be 2000 characters or fewer.");
+        }
+        if (status == FollowUpStatus.Completed
+            && outcome == FollowUpOutcome.NeedsAnotherFollowUp
+            && (nextScheduledDate is null || nextScheduledDate.Value < DateTime.Now))
+        {
+            return new FollowUpOperationResult(false, "Choose a date and time today or later for the next follow-up.");
         }
 
         var followUp = await _db.FollowUps.SingleOrDefaultAsync(candidate => candidate.FollowUpId == followUpId);
@@ -187,14 +261,46 @@ public sealed class FollowUpService : IFollowUpService
             return new FollowUpOperationResult(false, "The follow-up could not be found.");
         }
 
+        if (status == FollowUpStatus.Missed)
+        {
+            if (followUp.Status != FollowUpStatus.Ongoing)
+            {
+                return new FollowUpOperationResult(false, "Only ongoing follow-ups can be marked missed during the grace period.");
+            }
+        }
+        else if (followUp.Status is not (FollowUpStatus.Scheduled or FollowUpStatus.Ongoing))
+        {
+            return new FollowUpOperationResult(false, "Only scheduled or ongoing follow-ups can be updated.");
+        }
+
         followUp.Status = status;
         followUp.CompletedAt = status == FollowUpStatus.Completed ? DateTime.UtcNow : null;
         followUp.Outcome = status == FollowUpStatus.Completed ? outcome : FollowUpOutcome.NotSet;
         followUp.OutcomeNotes = status == FollowUpStatus.Completed
             ? (string.IsNullOrWhiteSpace(outcomeNotes) ? null : outcomeNotes.Trim())
             : null;
+        followUp.CancellationReason = status == FollowUpStatus.Cancelled ? cancellationReason!.Trim() : null;
+
+        if (status == FollowUpStatus.Completed
+            && outcome == FollowUpOutcome.NeedsAnotherFollowUp)
+        {
+            _db.FollowUps.Add(new FollowUp
+            {
+                VisitId = followUp.VisitId,
+                PatientId = followUp.PatientId,
+                AssignedClinicianId = followUp.AssignedClinicianId,
+                ScheduledDate = nextScheduledDate!.Value,
+                Reason = followUp.Reason,
+                Instructions = followUp.Instructions,
+                Status = FollowUpStatus.Scheduled,
+                Outcome = FollowUpOutcome.NotSet,
+                PreviousFollowUpId = followUp.FollowUpId,
+                CreatedAt = DateTime.UtcNow
+            });
+        }
+
         await _db.SaveChangesAsync();
-        return new FollowUpOperationResult(true);
+        return new FollowUpOperationResult(true, FollowUpId: followUp.FollowUpId);
     }
 
     public async Task<FollowUpOperationResult> RescheduleAsync(int followUpId, DateTime scheduledDate)
@@ -209,13 +315,14 @@ public sealed class FollowUpService : IFollowUpService
         {
             return new FollowUpOperationResult(false, "The follow-up could not be found.");
         }
-        if (followUp.Status is not (FollowUpStatus.Scheduled or FollowUpStatus.Missed))
+        await UpdateElapsedStatusesAsync();
+        if (followUp.Status is not (FollowUpStatus.Scheduled or FollowUpStatus.Ongoing or FollowUpStatus.Missed))
         {
-            return new FollowUpOperationResult(false, "Only scheduled or missed follow-ups can be rescheduled.");
+            return new FollowUpOperationResult(false, "Only scheduled, ongoing, or missed follow-ups can be rescheduled.");
         }
 
         followUp.Status = FollowUpStatus.Rescheduled;
-        _db.FollowUps.Add(new FollowUp
+        var rescheduledFollowUp = new FollowUp
         {
             VisitId = followUp.VisitId,
             PatientId = followUp.PatientId,
@@ -227,10 +334,11 @@ public sealed class FollowUpService : IFollowUpService
             Outcome = FollowUpOutcome.NotSet,
             PreviousFollowUpId = followUp.FollowUpId,
             CreatedAt = DateTime.UtcNow
-        });
+        };
+        _db.FollowUps.Add(rescheduledFollowUp);
 
         await _db.SaveChangesAsync();
-        return new FollowUpOperationResult(true);
+        return new FollowUpOperationResult(true, FollowUpId: rescheduledFollowUp.FollowUpId);
     }
 
     private async Task PopulateCliniciansAsync(FollowUpCreateViewModel model)

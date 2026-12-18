@@ -2,49 +2,151 @@
 
 @{
     ViewData["Title"] = "Patient details";
+    var fullName = string.Join(" ", new[] { Model.FirstName, Model.MiddleName, Model.LastName }.Where(n => !string.IsNullOrWhiteSpace(n)));
 }
 
-<h1 class="h3 mb-3">Patient details</h1>
+<section class="app-page" aria-labelledby="patient-name">
+    <header class="app-page-head">
+        <div>
+            <h1 id="patient-name" class="app-page-title">@fullName</h1>
+            <p class="pt-details-subtitle">
+                @Model.IdNumber · @Model.Program, Year @Model.YearLevel · @Model.College
+            </p>
+        </div>
+        <div class="app-page-actions">
+            <a asp-action="Index" class="app-btn app-btn--outline">Back to patients</a>
+            <a asp-controller="Patients" asp-action="History" asp-route-id="@Model.PatientId" class="app-btn app-btn--outline">Visit history</a>
+            <a asp-action="History" asp-route-id="@Model.PatientId" class="app-btn app-btn--outline">History</a>
+            <a asp-action="Edit" asp-route-id="@Model.PatientId" class="app-btn app-btn--outline">Edit patient</a>
+            <a asp-controller="Visits" asp-action="Create" asp-route-patientId="@Model.PatientId" class="app-btn app-btn--solid">New visit</a>
+        </div>
+    </header>
 
-@if (TempData["SuccessMessage"] is string successMessage)
-{
-    <div class="alert alert-success" role="alert">@successMessage</div>
-}
-@if (TempData["ErrorMessage"] is string errorMessage)
-{
-    <div class="alert alert-danger" role="alert">@errorMessage</div>
-}
+    @if (TempData["SuccessMessage"] is string successMessage)
+    {
+        <div class="alert alert-success" role="alert">@successMessage</div>
+    }
+    @if (TempData["ErrorMessage"] is string errorMessage)
+    {
+        <div class="alert alert-danger" role="alert">@errorMessage</div>
+    }
 
-<dl class="row">
-    <dt class="col-sm-3">ID number</dt>
-    <dd class="col-sm-9">@Model.IdNumber</dd>
-    <dt class="col-sm-3">First name</dt>
-    <dd class="col-sm-9">@Model.FirstName</dd>
-    <dt class="col-sm-3">Middle name</dt>
-    <dd class="col-sm-9">@Model.MiddleName</dd>
-    <dt class="col-sm-3">Last name</dt>
-    <dd class="col-sm-9">@Model.LastName</dd>
-    <dt class="col-sm-3">Sex at birth</dt>
-    <dd class="col-sm-9">@Model.Sex</dd>
-    <dt class="col-sm-3">Date of birth</dt>
-    <dd class="col-sm-9">@Model.DateOfBirth.ToString("d")</dd>
-    <dt class="col-sm-3">College</dt>
-    <dd class="col-sm-9">@Model.College</dd>
-    <dt class="col-sm-3">Program</dt>
-    <dd class="col-sm-9">@Model.Program</dd>
-    <dt class="col-sm-3">Year level</dt>
-    <dd class="col-sm-9">@Model.YearLevel</dd>
-    <dt class="col-sm-3">Contact number</dt>
-    <dd class="col-sm-9">@Model.ContactNo</dd>
-    <dt class="col-sm-3">Emergency contact name</dt>
-    <dd class="col-sm-9">@Model.EmergencyContactName</dd>
-    <dt class="col-sm-3">Emergency contact number</dt>
-    <dd class="col-sm-9">@Model.EmergencyContactNo</dd>
-</dl>
+    <section class="pt-details-card" aria-labelledby="details-heading">
+        <header class="pt-details-card-head">
+            <h2 id="details-heading">Patient details</h2>
+        </header>
+        <div class="pt-details-body">
+            <div class="pt-details-group">
+                <h3 class="pt-details-group-title">Personal information</h3>
+                <dl class="pt-details-list">
+                    <div class="pt-details-row">
+                        <dt>First name</dt>
+                        <dd>@Model.FirstName</dd>
+                    </div>
+                    <div class="pt-details-row">
+                        <dt>Middle name</dt>
+                        <dd>@Model.MiddleName</dd>
+                    </div>
+                    <div class="pt-details-row">
+                        <dt>Last name</dt>
+                        <dd>@Model.LastName</dd>
+                    </div>
+                    <div class="pt-details-row">
+                        <dt>Sex at birth</dt>
+                        <dd>@Model.Sex</dd>
+                    </div>
+                    <div class="pt-details-row">
+                        <dt>Date of birth</dt>
+                        <dd>@Model.DateOfBirth.ToString("d")</dd>
+                    </div>
+                </dl>
+            </div>
+            <div class="pt-details-group">
+                <h3 class="pt-details-group-title">School details</h3>
+                <dl class="pt-details-list">
+                    <div class="pt-details-row">
+                        <dt>ID number</dt>
+                        <dd>@Model.IdNumber</dd>
+                    </div>
+                    <div class="pt-details-row">
+                        <dt>College</dt>
+                        <dd>@Model.College</dd>
+                    </div>
+                    <div class="pt-details-row">
+                        <dt>Program</dt>
+                        <dd>@Model.Program</dd>
+                    </div>
+                    <div class="pt-details-row">
+                        <dt>Year level</dt>
+                        <dd>@Model.YearLevel</dd>
+                    </div>
+                </dl>
+            </div>
+            <div class="pt-details-group">
+                <h3 class="pt-details-group-title">Contact details</h3>
+                <dl class="pt-details-list">
+                    <div class="pt-details-row">
+                        <dt>Contact number</dt>
+                        <dd>@Model.ContactNo</dd>
+                    </div>
+                    <div class="pt-details-row">
+                        <dt>Emergency contact name</dt>
+                        <dd>@Model.EmergencyContactName</dd>
+                    </div>
+                    <div class="pt-details-row">
+                        <dt>Emergency contact number</dt>
+                        <dd>@Model.EmergencyContactNo</dd>
+                    </div>
+                </dl>
+            </div>
+        </div>
+    </section>
 
-<div class="d-flex flex-wrap gap-2">
-    <a asp-controller="Visits" asp-action="Create" asp-route-patientId="@Model.PatientId" class="btn btn-primary">New visit</a>
-    <a asp-controller="Visits" asp-action="Index" asp-route-patientId="@Model.PatientId" class="btn btn-outline-primary">Visit history</a>
-    <a asp-action="Edit" asp-route-id="@Model.PatientId" class="btn btn-outline-secondary">Edit patient</a>
-    <a asp-action="Index" class="btn btn-outline-secondary">Back to patients</a>
-</div>
+    <section class="pt-section-card" aria-labelledby="visits-heading">
+        <header class="pt-section-card-head">
+            <h2 id="visits-heading">Visits</h2>
+        </header>
+        <div class="pt-section-card-body">
+            @if (Model.Visits.Any())
+            {
+                <p class="pt-section-empty">Visit records are shown in the Visit history page.</p>
+            }
+            else
+            {
+                <p class="pt-section-empty">No visits to display.</p>
+            }
+        </div>
+    </section>
+
+    <section class="pt-section-card" aria-labelledby="followups-heading">
+        <header class="pt-section-card-head">
+            <h2 id="followups-heading">Follow-ups</h2>
+        </header>
+        <div class="pt-section-card-body">
+            @if (Model.FollowUps.Any())
+            {
+                <p class="pt-section-empty">Follow-up records are shown in the Visit history page.</p>
+            }
+            else
+            {
+                <p class="pt-section-empty">No follow-ups to display.</p>
+            }
+        </div>
+    </section>
+
+    <section class="pt-section-card" aria-labelledby="certificates-heading">
+        <header class="pt-section-card-head">
+            <h2 id="certificates-heading">Certificates</h2>
+        </header>
+        <div class="pt-section-card-body">
+            @if (Model.MedicalCertificates.Any())
+            {
+                <p class="pt-section-empty">Certificate records are shown on the Medical Certificates page.</p>
+            }
+            else
+            {
+                <p class="pt-section-empty">No certificates to display.</p>
+            }
+        </div>
+    </section>
+</section>

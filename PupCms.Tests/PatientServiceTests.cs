@@ -9,26 +9,25 @@ namespace PupCms.Tests;
 
 public class PatientServiceTests
 {
-    [Theory]
-    [InlineData("2024-12345-MN-0", true)]
-    [InlineData("2024-1234-MN-0", false)]
-    [InlineData("2024-12345-XX-0", false)]
-    [InlineData("2024-12345-MN-1", false)]
-    [InlineData("0000-12345-MN-0", false)]
+    [TestCase("2024-12345-MN-0", true)]
+    [TestCase("2024-1234-MN-0", false)]
+    [TestCase("2024-12345-XX-0", false)]
+    [TestCase("2024-12345-MN-1", false)]
+    [TestCase("0000-12345-MN-0", false)]
     public void StudentIdNumberRules_ValidatesFormatAndYear(string idNumber, bool expected)
     {
-        Assert.Equal(expected, PupCms.Web.Models.StudentIdNumberRules.IsValid(idNumber));
+        Assert.AreEqual(expected, PupCms.Web.Models.StudentIdNumberRules.IsValid(idNumber));
     }
 
-    [Fact]
+    [Test]
     public void StudentIdNumberRules_RejectsNextCalendarYear()
     {
         var idNumber = $"{DateTime.Today.Year + 1}-12345-MN-0";
 
-        Assert.False(PupCms.Web.Models.StudentIdNumberRules.IsValid(idNumber));
+        Assert.IsFalse(PupCms.Web.Models.StudentIdNumberRules.IsValid(idNumber));
     }
 
-    [Fact]
+    [Test]
     public void PatientFormViewModel_RejectsMalformedStudentId()
     {
         var model = new PatientFormViewModel { IdNumber = "2024-12345-XX-0" };
@@ -36,10 +35,10 @@ public class PatientServiceTests
 
         Validator.TryValidateObject(model, new ValidationContext(model), results, validateAllProperties: true);
 
-        Assert.Contains(results, result => result.MemberNames.Contains(nameof(model.IdNumber)));
+        Assert.IsTrue(results.Any(result => result.MemberNames.Contains(nameof(model.IdNumber))));
     }
 
-    [Fact]
+    [Test]
     public void PatientFormViewModel_RejectsFutureDateOfBirth()
     {
         var model = new PatientFormViewModel
@@ -54,11 +53,11 @@ public class PatientServiceTests
             results,
             validateAllProperties: true);
 
-        Assert.False(isValid);
-        Assert.Contains(results, result => result.MemberNames.Contains(nameof(model.DateOfBirth)));
+        Assert.IsFalse(isValid);
+        Assert.IsTrue(results.Any(result => result.MemberNames.Contains(nameof(model.DateOfBirth))));
     }
 
-    [Fact]
+    [Test]
     public void PatientFormViewModel_AllowsDateOfBirthToday()
     {
         var model = new PatientFormViewModel
@@ -73,10 +72,10 @@ public class PatientServiceTests
             results,
             validateAllProperties: true);
 
-        Assert.DoesNotContain(results, result => result.MemberNames.Contains(nameof(model.DateOfBirth)));
+        Assert.IsFalse(results.Any(result => result.MemberNames.Contains(nameof(model.DateOfBirth))));
     }
 
-    [Fact]
+    [Test]
     public async Task CreateAsync_ReturnsIdOfCreatedPatient()
     {
         await using var connection = new SqliteConnection("Data Source=:memory:");
@@ -104,12 +103,12 @@ public class PatientServiceTests
         };
         var result = await service.CreateAsync(model);
 
-        Assert.True(result.Succeeded);
-        Assert.NotNull(result.PatientId);
-        Assert.True(await db.Patients.AnyAsync(patient => patient.PatientId == result.PatientId));
+        Assert.IsTrue(result.Succeeded);
+        Assert.IsNotNull(result.PatientId);
+        Assert.IsTrue(await db.Patients.AnyAsync(patient => patient.PatientId == result.PatientId));
 
         var duplicateResult = await service.CreateAsync(model);
-        Assert.False(duplicateResult.Succeeded);
-        Assert.Equal("This ID number is already registered.", duplicateResult.ErrorMessage);
+        Assert.IsFalse(duplicateResult.Succeeded);
+        Assert.AreEqual("This ID number is already registered.", duplicateResult.ErrorMessage);
     }
 }

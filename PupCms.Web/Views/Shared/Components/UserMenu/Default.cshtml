@@ -1,17 +1,10 @@
 @model PupCms.Web.ViewModels.UserMenuViewModel
 
-<div class="dropdown user-menu">
-    <button class="btn user-menu-toggle dropdown-toggle" type="button"
-            data-bs-toggle="dropdown" aria-expanded="false">
-        <span class="user-menu-name">@Model.FullName</span>
-        <span class="user-menu-role">@Model.RoleLabel</span>
-    </button>
-    <ul class="dropdown-menu dropdown-menu-end">
-        <li>
-            <form asp-controller="Account" asp-action="Logout" method="post">
-                @Html.AntiForgeryToken()
-                <button class="dropdown-item" type="submit">Log out</button>
-            </form>
-        </li>
-    </ul>
+<div class="app-user">
+    <span class="app-user-name">@Model.FullName</span>
+    <span class="app-user-role">@Model.RoleLabel</span>
+    <form asp-controller="Account" asp-action="Logout" method="post" class="app-user-form">
+        @Html.AntiForgeryToken()
+        <button class="app-user-logout" type="submit">Log out</button>
+    </form>
 </div>

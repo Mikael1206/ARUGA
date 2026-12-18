@@ -1,0 +1,89 @@
+@model PupCms.Web.ViewModels.FollowUpCompletionRateViewModel
+
+@{
+    ViewData["Title"] = "Follow-up completion rate";
+}
+
+<section class="report-page rp-page">
+    <header class="report-print-header d-none">
+        <h1>Follow-up completion rate</h1>
+        <p>Report period: @Model.Filter.PeriodLabel</p>
+        <p>Printed: @DateTime.Now.ToString("MMMM d, yyyy h:mm tt")</p>
+    </header>
+
+    <h1 class="rp-title">Follow-up completion rate</h1>
+
+    <form asp-action="CompletionRate" method="get" class="report-filter-form">
+        <div class="rp-filter-row">
+            <div class="rp-filter-group">
+                <label asp-for="Filter.From" class="rp-filter-label">From</label>
+                <div class="rp-filter-date-wrap">
+                    <input asp-for="Filter.From" asp-format="{0:yyyy-MM-dd}" type="date" class="rp-filter-date" name="from" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                </div>
+                <span asp-validation-for="Filter.From" class="text-danger"></span>
+            </div>
+            <div class="rp-filter-group">
+                <label asp-for="Filter.To" class="rp-filter-label">To</label>
+                <div class="rp-filter-date-wrap">
+                    <input asp-for="Filter.To" asp-format="{0:yyyy-MM-dd}" type="date" class="rp-filter-date" name="to" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                </div>
+                <span asp-validation-for="Filter.To" class="text-danger"></span>
+            </div>
+            <button type="submit" class="rp-btn rp-btn-primary">Generate report</button>
+        </div>
+    </form>
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    @if (Model.EligibleCount == 0)
+    {
+        <div class="rp-detail-card">
+            <p class="rp-empty">No data for this date range</p>
+        </div>
+    }
+    else
+    {
+        <div class="rp-summary">
+            <span class="rp-summary-label">Completion rate:</span>
+            <span class="rp-summary-value">@Model.CompletionPercentage.ToString("0.00")% (@Model.CompletedCount / @Model.EligibleCount)</span>
+        </div>
+
+        <div class="rp-detail-card">
+            <div class="rp-table-wrap">
+                <table class="rp-table">
+                    <colgroup>
+                        <col class="rp-col-status" />
+                        <col class="rp-col-count" />
+                    </colgroup>
+                    <thead>
+                        <tr>
+                            <th class="rp-th">Status</th>
+                            <th class="rp-th">Count</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.StatusCounts)
+                        {
+                            <tr>
+                                <td class="rp-td">@item.Status</td>
+                                <td class="rp-td">@item.Count</td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td class="rp-td rp-td-bold">Eligible total (excluding Cancelled)</td>
+                            <td class="rp-td rp-td-bold">@Model.EligibleCount</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    }
+
+    <div class="report-actions rp-actions">
+        <button type="button" class="rp-btn rp-btn-primary" onclick="window.print()">Print</button>
+        <a asp-action="Index" asp-route-from="@Model.Filter.From?.ToString("yyyy-MM-dd")"
+           asp-route-to="@Model.Filter.To?.ToString("yyyy-MM-dd")"
+           class="rp-btn rp-btn-outline">Back to reports</a>
+    </div>
+</section>

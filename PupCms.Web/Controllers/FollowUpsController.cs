@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using PupCms.Web.Models;
@@ -11,17 +12,19 @@ namespace PupCms.Web.Controllers;
 public sealed class FollowUpsController : Controller
 {
     private readonly IFollowUpService _followUpService;
+    private readonly IAuditService _auditService;
 
-    public FollowUpsController(IFollowUpService followUpService)
+    public FollowUpsController(IFollowUpService followUpService, IAuditService auditService)
     {
         _followUpService = followUpService;
+        _auditService = auditService;
     }
 
     [HttpGet]
     public async Task<IActionResult> Index(string? searchText, string? filter)
     {
         var selectedFilter = NormalizeFilter(filter);
-        return View(await _followUpService.GetAllAsync(searchText, selectedFilter));
+        return View(await _followUpService.GetAllAsync(searchText, selectedFilter, HttpContext.RequestAborted));
     }
 
     [HttpGet]
@@ -72,6 +75,7 @@ public sealed class FollowUpsController : Controller
         }
 
         TempData["SuccessMessage"] = $"Follow-up scheduled for {model.ScheduledDate!.Value.ToString("MMM d, yyyy h:mm tt")}.";
+        await LogEntityAsync("Created", "FollowUp", result.FollowUpId?.ToString());
         return RedirectToAction(nameof(Index));
     }
 
@@ -81,7 +85,9 @@ public sealed class FollowUpsController : Controller
         int visitId,
         string status,
         string? outcome,
-        string? outcomeNotes)
+        string? outcomeNotes,
+        string? cancellationReason,
+        DateTime? nextScheduledDate)
     {
         if (!Enum.TryParse<FollowUpStatus>(status, ignoreCase: false, out var parsedStatus)
             || !Enum.IsDefined(parsedStatus)
@@ -92,9 +98,14 @@ public sealed class FollowUpsController : Controller
             return RedirectToAction("Details", "Visits", new { id = visitId });
         }
 
-        var result = await _followUpService.UpdateStatusAsync(followUpId, parsedStatus, parsedOutcome, outcomeNotes);
+        var result = await _followUpService.UpdateStatusAsync(
+            followUpId, parsedStatus, parsedOutcome, outcomeNotes, cancellationReason, nextScheduledDate);
         TempData[result.Succeeded ? "SuccessMessage" : "ErrorMessage"] =
             result.Succeeded ? "Follow-up status updated." : result.ErrorMessage;
+        if (result.Succeeded)
+        {
+            await LogEntityAsync(status, "FollowUp", result.FollowUpId?.ToString());
+        }
         return RedirectToAction("Details", "Visits", new { id = visitId });
     }
 
@@ -105,6 +116,10 @@ public sealed class FollowUpsController : Controller
         TempData[result.Succeeded ? "SuccessMessage" : "ErrorMessage"] = result.Succeeded
             ? $"Follow-up rescheduled for {scheduledDate.ToString("MMM d, yyyy h:mm tt")}."
             : result.ErrorMessage;
+        if (result.Succeeded)
+        {
+            await LogEntityAsync("Rescheduled", "FollowUp", result.FollowUpId?.ToString());
+        }
         return RedirectToAction("Details", "Visits", new { id = visitId });
     }
 
@@ -126,6 +141,16 @@ public sealed class FollowUpsController : Controller
 
     private static string NormalizeFilter(string? filter) =>
         filter is "Scheduled" or "Completed" or "Missed" or "Rescheduled" or "Cancelled"
+            or "Ongoing" or "due-today" or "next-seven-days"
             ? filter
             : "all";
+
+    private async Task LogEntityAsync(string action, string entityName, string? entityId)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (!string.IsNullOrWhiteSpace(userId) && !string.IsNullOrWhiteSpace(entityId))
+        {
+            await _auditService.LogAsync(userId, action, entityName, entityId);
+        }
+    }
 }

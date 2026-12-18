@@ -1,37 +1,39 @@
 @model PupCms.Web.ViewModels.VisitFormViewModel
 
-<div class="mb-3">
-    <label asp-for="VisitDate" class="form-label"></label>
-    <input asp-for="VisitDate" class="form-control" />
+<div class="vs-form-row">
+    <label asp-for="VisitDate" class="vs-field-label">Visit date</label>
+    <input asp-for="VisitDate" class="vs-field-input" type="date" />
     <span asp-validation-for="VisitDate" class="text-danger"></span>
 </div>
-<div class="mb-3">
-    <label asp-for="Complaint" class="form-label"></label>
-    <textarea asp-for="Complaint" class="form-control" rows="3"></textarea>
+<div class="vs-form-row">
+    <label asp-for="Complaint" class="vs-field-label">Complaint</label>
+    <textarea asp-for="Complaint" class="vs-field-textarea" rows="3"></textarea>
     <span asp-validation-for="Complaint" class="text-danger"></span>
 </div>
-<div class="mb-3">
-    <label asp-for="Temperature" class="form-label"></label>
-    <input asp-for="Temperature" class="form-control" type="number" step="0.1" />
-    <span asp-validation-for="Temperature" class="text-danger"></span>
+<div class="vs-form-grid">
+    <div class="vs-form-row">
+        <label asp-for="Temperature" class="vs-field-label">Temperature (°C)</label>
+        <input asp-for="Temperature" class="vs-field-input" type="number" step="0.1" />
+        <span asp-validation-for="Temperature" class="text-danger"></span>
+    </div>
+    <div class="vs-form-row">
+        <label asp-for="BloodPressure" class="vs-field-label">Blood pressure</label>
+        <input asp-for="BloodPressure" class="vs-field-input" placeholder="120/80" />
+        <span asp-validation-for="BloodPressure" class="text-danger"></span>
+    </div>
+    <div class="vs-form-row">
+        <label asp-for="PulseRate" class="vs-field-label">Pulse rate (bpm)</label>
+        <input asp-for="PulseRate" class="vs-field-input" type="number" />
+        <span asp-validation-for="PulseRate" class="text-danger"></span>
+    </div>
 </div>
-<div class="mb-3">
-    <label asp-for="BloodPressure" class="form-label"></label>
-    <input asp-for="BloodPressure" class="form-control" placeholder="120/80" />
-    <span asp-validation-for="BloodPressure" class="text-danger"></span>
-</div>
-<div class="mb-3">
-    <label asp-for="PulseRate" class="form-label"></label>
-    <input asp-for="PulseRate" class="form-control" type="number" />
-    <span asp-validation-for="PulseRate" class="text-danger"></span>
-</div>
-<div class="mb-3">
-    <label asp-for="Assessment" class="form-label"></label>
-    <textarea asp-for="Assessment" class="form-control" rows="4"></textarea>
+<div class="vs-form-row">
+    <label asp-for="Assessment" class="vs-field-label">Assessment</label>
+    <textarea asp-for="Assessment" class="vs-field-textarea" rows="4"></textarea>
     <span asp-validation-for="Assessment" class="text-danger"></span>
 </div>
-<div class="mb-3">
-    <label asp-for="ActionTaken" class="form-label"></label>
-    <textarea asp-for="ActionTaken" class="form-control" rows="4"></textarea>
+<div class="vs-form-row">
+    <label asp-for="ActionTaken" class="vs-field-label">Action taken</label>
+    <textarea asp-for="ActionTaken" class="vs-field-textarea" rows="4"></textarea>
     <span asp-validation-for="ActionTaken" class="text-danger"></span>
 </div>

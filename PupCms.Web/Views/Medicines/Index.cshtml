@@ -12,98 +12,145 @@
     };
 }
 
-<h1>Medicines</h1>
+<div class="md-page">
+    <h1 class="md-page-title">Medicines</h1>
 
-@if (TempData["SuccessMessage"] is string successMessage)
-{
-    <div class="alert alert-success" role="alert">@successMessage</div>
-}
-@if (TempData["ErrorMessage"] is string errorMessage)
-{
-    <div class="alert alert-danger" role="alert">@errorMessage</div>
-}
+    @if (TempData["SuccessMessage"] is string successMessage)
+    {
+        <div class="md-alert md-alert--success" role="alert">@successMessage</div>
+    }
+    @if (TempData["ErrorMessage"] is string errorMessage)
+    {
+        <div class="md-alert md-alert--danger" role="alert">@errorMessage</div>
+    }
 
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
-    <form asp-action="Index" method="get" class="d-flex gap-2">
-        <div>
-            <label for="searchText" class="visually-hidden">@MedicineMessages.SearchPlaceholder</label>
-            <input id="searchText" name="searchText" value="@Model.SearchText"
-                   class="form-control" placeholder="@MedicineMessages.SearchPlaceholder" />
+    <div class="md-search-row">
+        <form asp-action="Index" method="get" class="md-search-form">
+            <div class="md-search">
+                <img src="~/images/app/search.svg" alt="" width="22" height="22" class="md-search-icon" />
+                <label for="searchText" class="visually-hidden">@MedicineMessages.SearchPlaceholder</label>
+                <input id="searchText" name="searchText" value="@Model.SearchText"
+                       class="md-search-input" placeholder="@MedicineMessages.SearchPlaceholder" />
+            </div>
+            <input type="hidden" name="filter" value="@Model.SelectedFilter" />
+            <button type="submit" class="md-search-btn">Search</button>
+        </form>
+        <div class="md-actions">
+            <a asp-action="Alerts" class="md-btn md-btn--amber">@MedicineMessages.ViewAlerts</a>
+            <a asp-action="Create" class="md-btn md-btn--navy">Add medicine</a>
         </div>
-        <input type="hidden" name="filter" value="@Model.SelectedFilter" />
-        <button type="submit" class="btn btn-outline-primary">Search</button>
-    </form>
-    <a asp-action="Create" class="btn btn-primary">Add medicine</a>
+    </div>
+
+    <nav class="md-chips" aria-label="Medicine stock filters">
+        @foreach (var filter in filters)
+        {
+            <a asp-action="Index" asp-route-searchText="@Model.SearchText" asp-route-filter="@filter.Value"
+               class="md-chip @(Model.SelectedFilter == filter.Value ? "md-chip--active" : "md-chip--outline")"
+               aria-current="@(Model.SelectedFilter == filter.Value ? "page" : null)">
+                @filter.Label
+            </a>
+        }
+    </nav>
+
+    @if (Model.Items.Count == 0 && !Model.HasAnyMedicines)
+    {
+        <div class="md-card">
+            <p class="md-empty-text">@MedicineMessages.EmptyList</p>
+        </div>
+    }
+    else if (Model.Items.Count == 0 && !string.IsNullOrWhiteSpace(Model.SearchText))
+    {
+        <div class="md-card">
+            <p class="md-empty-text">@string.Format(MedicineMessages.NoResults, Model.SearchText)</p>
+        </div>
+    }
+    else if (Model.Items.Count == 0)
+    {
+        <div class="md-card">
+            <p class="md-empty-text">No medicines match this filter.</p>
+        </div>
+    }
+    else
+    {
+        <div class="md-card">
+            <div class="md-card-head">
+                <h2>Medicine inventory</h2>
+            </div>
+            <div class="md-table-wrap" data-page-size="7">
+                <table class="md-table">
+                    <colgroup>
+                        <col class="md-col-name" />
+                        <col class="md-col-unit" />
+                        <col class="md-col-stock" />
+                        <col class="md-col-restock" />
+                        <col class="md-col-expiry" />
+                        <col class="md-col-status" />
+                        <col class="md-col-actions" />
+                    </colgroup>
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Unit</th>
+                            <th>In stock</th>
+                            <th>Restock level</th>
+                            <th>Expiry date</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var medicine in Model.Items)
+                        {
+                            <tr>
+                                <td class="md-table-name">@medicine.Name</td>
+                                <td>@medicine.Unit</td>
+                                <td>@medicine.StockQuantity</td>
+                                <td>@medicine.ReorderLevel</td>
+                                <td>@MedicineMessages.FormatDate(medicine.ExpiryDate)</td>
+                                <td>
+                                    @{
+                                        var statusClass = medicine.Status switch
+                                        {
+                                            "In stock" => "md-status--in-stock",
+                                            "Low stock" => "md-status--low-stock",
+                                            "Expiring soon" => "md-status--expiring-soon",
+                                            "Expired" => "md-status--expired",
+                                            "Out of stock" => "md-status--out-of-stock",
+                                            _ => "md-status--unknown"
+                                        };
+                                    }
+                                    <span class="md-status @statusClass">@medicine.Status</span>
+                                </td>
+                                <td>
+                                    <div class="md-actions-cell">
+                                        <a asp-action="Edit" asp-route-id="@medicine.MedicineId"
+                                           class="md-btn md-btn--outline">Edit</a>
+                                        <button type="button" class="md-btn md-btn--red-outline"
+                                                data-bs-toggle="modal" data-bs-target="#deleteMedicineModal"
+                                                data-medicine-id="@medicine.MedicineId"
+                                                data-medicine-name="@medicine.Name">
+                                            Delete
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+                <nav class="ad-pager" aria-label="Medicine pages">
+                    <span class="ad-pager-summary">Showing 0 medicines</span>
+                    <span class="ad-pager-controls">
+                        <button type="button" class="ad-btn-clear ad-pager-btn ad-pager-prev" disabled>Previous</button>
+                        <span class="ad-pager-info" aria-live="polite">Page 1 of 1</span>
+                        <button type="button" class="ad-btn-clear ad-pager-btn ad-pager-next">Next</button>
+                    </span>
+                </nav>
+            </div>
+        </div>
+    }
 </div>
 
-<nav class="d-flex flex-wrap gap-2 mb-3" aria-label="Medicine stock filters">
-    @foreach (var filter in filters)
-    {
-        <a asp-action="Index" asp-route-searchText="@Model.SearchText" asp-route-filter="@filter.Value"
-           class="btn btn-sm @(Model.SelectedFilter == filter.Value ? "btn-primary" : "btn-outline-primary")"
-           aria-current="@(Model.SelectedFilter == filter.Value ? "page" : null)">
-            @filter.Label
-        </a>
-    }
-</nav>
-
-@if (Model.Items.Count == 0 && !Model.HasAnyMedicines)
-{
-    <p>@MedicineMessages.EmptyList</p>
-}
-else if (Model.Items.Count == 0 && !string.IsNullOrWhiteSpace(Model.SearchText))
-{
-    <p>@string.Format(MedicineMessages.NoResults, Model.SearchText)</p>
-}
-else if (Model.Items.Count == 0)
-{
-    <p>No medicines match this filter.</p>
-}
-else
-{
-    <div class="table-responsive">
-        <table class="table table-striped align-middle">
-            <thead>
-                <tr>
-                    <th>Name</th>
-                    <th>Unit</th>
-                    <th>In stock</th>
-                    <th>Reorder level</th>
-                    <th>Expiry date</th>
-                    <th>Status</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var medicine in Model.Items)
-                {
-                    <tr>
-                        <td>@medicine.Name</td>
-                        <td>@medicine.Unit</td>
-                        <td>@medicine.StockQuantity</td>
-                        <td>@medicine.ReorderLevel</td>
-                        <td>@MedicineMessages.FormatDate(medicine.ExpiryDate)</td>
-                        <td><span class="badge @medicine.StatusClass">@medicine.Status</span></td>
-                        <td>
-                            <div class="d-flex flex-wrap gap-2">
-                                <a asp-action="Edit" asp-route-id="@medicine.MedicineId"
-                                   class="btn btn-sm btn-outline-secondary">Edit</a>
-                                <button type="button" class="btn btn-sm btn-outline-danger"
-                                        data-bs-toggle="modal" data-bs-target="#deleteMedicineModal"
-                                        data-medicine-id="@medicine.MedicineId"
-                                        data-medicine-name="@medicine.Name">
-                                    Delete
-                                </button>
-                            </div>
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
-}
-
-<div class="modal fade" id="deleteMedicineModal" tabindex="-1"
+<div class="modal fade md-modal" id="deleteMedicineModal" tabindex="-1"
      aria-labelledby="deleteMedicineTitle" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
@@ -116,7 +163,7 @@ else
                 <p id="deleteMedicineName" class="fw-semibold"></p>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="md-btn md-btn--outline" data-bs-dismiss="modal">Cancel</button>
                 <form asp-action="Delete" method="post">
                     @Html.AntiForgeryToken()
                     <input type="hidden" name="id" id="deleteMedicineId" />
@@ -137,3 +184,4 @@ else
         });
     })();
 </script>
+<script src="~/js/table-pager.js" asp-append-version="true"></script>

@@ -1,7 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using PupCms.Web.Data;
 using PupCms.Web.Models;
-using PupCms.Web.Models.Enums;
 using PupCms.Web.ViewModels;
 
 namespace PupCms.Web.Services;
@@ -44,22 +43,91 @@ public sealed class PatientService : IPatientService
             .SingleOrDefaultAsync(patient => patient.PatientId == patientId);
     }
 
+    public async Task<PatientHistoryViewModel?> GetPatientHistoryAsync(int patientId)
+    {
+        var history = await _db.Patients
+            .AsNoTracking()
+            .Where(patient => patient.PatientId == patientId)
+            .Select(patient => new PatientHistoryViewModel
+            {
+                PatientId = patient.PatientId,
+                IdNumber = patient.IdNumber,
+                FullName = patient.FirstName
+                    + (patient.MiddleName == null || patient.MiddleName == ""
+                        ? " "
+                        : " " + patient.MiddleName + " ")
+                    + patient.LastName,
+                Sex = patient.Sex,
+                DateOfBirth = patient.DateOfBirth,
+                College = patient.College,
+                Program = patient.Program,
+                YearLevel = patient.YearLevel,
+                ContactNo = patient.ContactNo
+            })
+            .SingleOrDefaultAsync();
+
+        if (history is null)
+        {
+            return null;
+        }
+
+        history.Visits = await _db.Visits
+            .AsNoTracking()
+            .Where(visit => visit.PatientId == patientId)
+            .OrderByDescending(visit => visit.VisitDate)
+            .Select(visit => new VisitHistoryItem
+            {
+                VisitId = visit.VisitId,
+                VisitDate = visit.VisitDate,
+                Complaint = visit.Complaint,
+                Temperature = visit.Temperature,
+                BloodPressure = visit.BloodPressure,
+                PulseRate = visit.PulseRate,
+                Assessment = visit.Assessment,
+                ActionTaken = visit.ActionTaken
+            })
+            .ToListAsync();
+
+        history.FollowUps = await _db.FollowUps
+            .AsNoTracking()
+            .Where(followUp => followUp.PatientId == patientId)
+            .OrderBy(followUp => followUp.ScheduledDate)
+            .Select(followUp => new FollowUpHistoryItem
+            {
+                FollowUpId = followUp.FollowUpId,
+                VisitId = followUp.VisitId,
+                VisitDate = followUp.Visit.VisitDate,
+                ScheduledDate = followUp.ScheduledDate,
+                Reason = followUp.Reason,
+                Status = followUp.Status,
+                Outcome = followUp.Outcome,
+                PreviousFollowUpId = followUp.PreviousFollowUpId,
+                PreviousFollowUpScheduledDate = followUp.PreviousFollowUp == null
+                    ? null
+                    : followUp.PreviousFollowUp.ScheduledDate
+            })
+            .ToListAsync();
+
+        history.Certificates = await _db.MedicalCertificates
+            .AsNoTracking()
+            .Where(certificate => certificate.PatientId == patientId)
+            .OrderByDescending(certificate => certificate.IssuedDate)
+            .Select(certificate => new CertificateHistoryItem
+            {
+                CertificateId = certificate.CertificateId,
+                ReferenceNo = certificate.ReferenceNo,
+                IssuedDate = certificate.IssuedDate,
+                ExcusedFrom = certificate.ExcusedFrom,
+                ExcusedTo = certificate.ExcusedTo
+            })
+            .ToListAsync();
+
+        return history;
+    }
+
     public async Task<IReadOnlyList<PatientFollowUpViewModel>> GetFollowUpsAsync(int patientId)
     {
-        var now = DateTime.Now;
-        var overdue = await _db.FollowUps
-            .Where(followUp => followUp.PatientId == patientId
-                && followUp.Status == FollowUpStatus.Scheduled
-                && followUp.ScheduledDate < now)
-            .ToListAsync();
-        foreach (var followUp in overdue)
-        {
-            followUp.Status = FollowUpStatus.Missed;
-        }
-        if (overdue.Count > 0)
-        {
-            await _db.SaveChangesAsync();
-        }
+        await FollowUpStatusUpdater.UpdateAsync(_db, DateTime.Now);
 
         return await _db.FollowUps
             .AsNoTracking()

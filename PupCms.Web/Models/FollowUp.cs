@@ -33,6 +33,9 @@ public class FollowUp
     [StringLength(2000)]
     public string? OutcomeNotes { get; set; }
 
+    [StringLength(1000)]
+    public string? CancellationReason { get; set; }
+
     public DateTime? CompletedAt { get; set; }
 
     public int? PreviousFollowUpId { get; set; }

@@ -1,3 +1,4 @@
+using System.Data;
 using Microsoft.EntityFrameworkCore;
 using PupCms.Web.Data;
 using PupCms.Web.Messages;
@@ -40,6 +41,42 @@ public sealed class MedicineService : IMedicineService
             .ToList();
     }
 
+    public async Task<IReadOnlyList<MedicineListItemViewModel>> GetLowStockAsync()
+    {
+        var today = DateTime.Today;
+        var medicines = await _db.Medicines
+            .AsNoTracking()
+            .Where(medicine => medicine.StockQuantity <= medicine.ReorderLevel)
+            .OrderBy(medicine => medicine.StockQuantity)
+            .ThenBy(medicine => medicine.Name)
+            .ToListAsync();
+
+        return medicines
+            .Select(medicine => ToListItem(medicine, today))
+            .ToList();
+    }
+
+    public async Task<IReadOnlyList<MedicineListItemViewModel>> GetExpiringSoonAsync(
+        DateTime? asOfDate = null)
+    {
+        var today = (asOfDate ?? DateTime.Today).Date;
+        var throughDate = today.AddDays(30);
+        var medicines = await _db.Medicines
+            .AsNoTracking()
+            // Deliberately omit a lower bound so expired medicines remain visible.
+            .Where(medicine => medicine.ExpiryDate.Date <= throughDate)
+            .OrderBy(medicine => medicine.ExpiryDate.Date)
+            .ThenBy(medicine => medicine.Name)
+            .ToListAsync();
+
+        return medicines
+            .Select(medicine => ToListItem(medicine, today))
+            .ToList();
+    }
+
+    public Task<int> GetLowStockCountAsync() =>
+        _db.Medicines.CountAsync(medicine => medicine.StockQuantity <= medicine.ReorderLevel);
+
     public Task<bool> HasAnyMedicinesAsync() => _db.Medicines.AnyAsync();
 
     public Task<MedicineFormViewModel?> GetByIdAsync(int medicineId)
@@ -59,6 +96,210 @@ public sealed class MedicineService : IMedicineService
             .SingleOrDefaultAsync();
     }
 
+    public async Task<MedicineDispensingResult> SaveDispensedMedicinesAsync(
+        int visitId,
+        IReadOnlyList<DispensedMedicineViewModel> items)
+    {
+        await using var transaction = _db.Database.CurrentTransaction is null
+            ? await _db.Database.BeginTransactionAsync(IsolationLevel.Serializable)
+            : null;
+
+        try
+        {
+            if (!await _db.Visits.AnyAsync(visit => visit.VisitId == visitId))
+            {
+                if (transaction is not null)
+                {
+                    await transaction.RollbackAsync();
+                }
+
+                return new MedicineDispensingResult(
+                    false,
+                    [],
+                    DispensingMessages.VisitNotFound);
+            }
+
+            var errors = new List<MedicineDispensingError>();
+            var requestedRows = new List<(int RowIndex, int MedicineId, int Quantity)>();
+            for (var index = 0; index < items.Count; index++)
+            {
+                var item = items[index];
+                if (item.MedicineId is null && item.Quantity is null)
+                {
+                    continue;
+                }
+
+                if (item.MedicineId is null or <= 0)
+                {
+                    errors.Add(new MedicineDispensingError(
+                        index,
+                        nameof(item.MedicineId),
+                        DispensingMessages.ChooseMedicine));
+                }
+
+                if (item.Quantity is null)
+                {
+                    errors.Add(new MedicineDispensingError(
+                        index,
+                        nameof(item.Quantity),
+                        DispensingMessages.EnterQuantity));
+                }
+                else if (item.Quantity <= 0)
+                {
+                    errors.Add(new MedicineDispensingError(
+                        index,
+                        nameof(item.Quantity),
+                        DispensingMessages.PositiveQuantity));
+                }
+
+                if (item.MedicineId is > 0 && item.Quantity is > 0)
+                {
+                    requestedRows.Add((index, item.MedicineId.Value, item.Quantity.Value));
+                }
+            }
+
+            if (errors.Count > 0)
+            {
+                if (transaction is not null)
+                {
+                    await transaction.RollbackAsync();
+                }
+
+                return new MedicineDispensingResult(false, errors);
+            }
+
+            var existingRows = await _db.MedicineDispensed
+                .Where(item => item.VisitId == visitId)
+                .ToListAsync();
+            var existingTotals = existingRows
+                .GroupBy(item => item.MedicineId)
+                .ToDictionary(group => group.Key, group => group.Sum(item => (long)item.Quantity));
+            var requestedTotals = requestedRows
+                .GroupBy(item => item.MedicineId)
+                .ToDictionary(group => group.Key, group => group.Sum(item => (long)item.Quantity));
+            var medicineIds = existingTotals.Keys
+                .Union(requestedTotals.Keys)
+                .ToArray();
+            var medicines = await _db.Medicines
+                .Where(medicine => medicineIds.Contains(medicine.MedicineId))
+                .ToDictionaryAsync(medicine => medicine.MedicineId);
+
+            foreach (var requestedGroup in requestedRows.GroupBy(row => row.MedicineId))
+            {
+                if (medicines.ContainsKey(requestedGroup.Key))
+                {
+                    continue;
+                }
+
+                errors.AddRange(requestedGroup.Select(row => new MedicineDispensingError(
+                    row.RowIndex,
+                    nameof(DispensedMedicineViewModel.MedicineId),
+                    DispensingMessages.ChooseMedicine)));
+            }
+
+            if (errors.Count > 0)
+            {
+                if (transaction is not null)
+                {
+                    await transaction.RollbackAsync();
+                }
+
+                return new MedicineDispensingResult(false, errors);
+            }
+
+            var today = DateTime.Today;
+            foreach (var medicineId in medicineIds)
+            {
+                if (!medicines.TryGetValue(medicineId, out var medicine))
+                {
+                    throw new InvalidOperationException(
+                        $"A dispensed medicine record references missing medicine {medicineId}.");
+                }
+
+                var previousQuantity = existingTotals.GetValueOrDefault(medicineId);
+                var requestedQuantity = requestedTotals.GetValueOrDefault(medicineId);
+                var quantityChange = requestedQuantity - previousQuantity;
+                if (quantityChange <= 0)
+                {
+                    continue;
+                }
+
+                if (medicine.ExpiryDate.Date < today)
+                {
+                    errors.AddRange(requestedRows
+                        .Where(row => row.MedicineId == medicineId)
+                        .Select(row => new MedicineDispensingError(
+                            row.RowIndex,
+                            nameof(DispensedMedicineViewModel.MedicineId),
+                            DispensingMessages.ExpiredMedicine(medicine.Name))));
+                }
+                else if (quantityChange > medicine.StockQuantity)
+                {
+                    errors.AddRange(requestedRows
+                        .Where(row => row.MedicineId == medicineId)
+                        .Select(row => new MedicineDispensingError(
+                            row.RowIndex,
+                            nameof(DispensedMedicineViewModel.Quantity),
+                            DispensingMessages.InsufficientStock(
+                                medicine.StockQuantity,
+                                medicine.Unit,
+                                medicine.Name))));
+                }
+            }
+
+            if (errors.Count > 0)
+            {
+                if (transaction is not null)
+                {
+                    await transaction.RollbackAsync();
+                }
+
+                return new MedicineDispensingResult(false, errors);
+            }
+
+            foreach (var medicineId in medicineIds)
+            {
+                var medicine = medicines[medicineId];
+                var quantityChange =
+                    requestedTotals.GetValueOrDefault(medicineId)
+                    - existingTotals.GetValueOrDefault(medicineId);
+                var updatedStock = medicine.StockQuantity - quantityChange;
+                if (updatedStock is < 0 or > int.MaxValue)
+                {
+                    throw new InvalidOperationException(
+                        $"Stock for {medicine.Name} would be outside the supported range.");
+                }
+
+                medicine.StockQuantity = (int)updatedStock;
+            }
+
+            _db.MedicineDispensed.RemoveRange(existingRows);
+            _db.MedicineDispensed.AddRange(requestedRows.Select(row => new MedicineDispensed
+            {
+                VisitId = visitId,
+                MedicineId = row.MedicineId,
+                Quantity = row.Quantity
+            }));
+
+            await _db.SaveChangesAsync();
+            if (transaction is not null)
+            {
+                await transaction.CommitAsync();
+            }
+
+            return new MedicineDispensingResult(true, []);
+        }
+        catch
+        {
+            if (transaction is not null)
+            {
+                await transaction.RollbackAsync();
+            }
+
+            throw;
+        }
+    }
+
     public async Task<MedicineOperationResult> CreateAsync(MedicineFormViewModel model)
     {
         if (!IsValid(model))
@@ -71,7 +312,7 @@ public sealed class MedicineService : IMedicineService
         _db.Medicines.Add(medicine);
         await _db.SaveChangesAsync();
 
-        return new MedicineOperationResult(true, MedicineName: medicine.Name);
+        return new MedicineOperationResult(true, MedicineName: medicine.Name, MedicineId: medicine.MedicineId);
     }
 
     public async Task<MedicineOperationResult> UpdateAsync(MedicineFormViewModel model)
@@ -90,7 +331,7 @@ public sealed class MedicineService : IMedicineService
 
         ApplyForm(medicine, model);
         await _db.SaveChangesAsync();
-        return new MedicineOperationResult(true, MedicineName: medicine.Name);
+        return new MedicineOperationResult(true, MedicineName: medicine.Name, MedicineId: medicine.MedicineId);
     }
 
     public async Task<MedicineOperationResult> DeleteAsync(int medicineId)
@@ -111,7 +352,7 @@ public sealed class MedicineService : IMedicineService
 
         _db.Medicines.Remove(medicine);
         await _db.SaveChangesAsync();
-        return new MedicineOperationResult(true, MedicineName: medicine.Name);
+        return new MedicineOperationResult(true, MedicineName: medicine.Name, MedicineId: medicine.MedicineId);
     }
 
     private static MedicineListItemViewModel ToListItem(Medicine medicine, DateTime today)

@@ -1,0 +1,73 @@
+@model PupCms.Web.ViewModels.VisitListViewModel
+@using PupCms.Web.Helpers
+
+@{
+    ViewData["Title"] = $"Visits for {Model.PatientName}";
+}
+
+<section class="vs-page">
+    <header class="vs-page-head">
+        <h1 class="vs-page-title">Visits for @Model.PatientName</h1>
+        <div class="vs-page-actions">
+            <a asp-action="Create" asp-route-patientId="@Model.PatientId" class="vs-btn vs-btn--navy">Add Visit</a>
+            <a asp-controller="Patients" asp-action="Details" asp-route-id="@Model.PatientId" class="vs-btn vs-btn--outline">Back to patient</a>
+        </div>
+    </header>
+
+    @if (TempData["SuccessMessage"] is string successMessage)
+    {
+        <div class="vs-alert vs-alert--success" role="alert">@successMessage</div>
+    }
+    @if (TempData["ErrorMessage"] is string errorMessage)
+    {
+        <div class="vs-alert vs-alert--error" role="alert">@errorMessage</div>
+    }
+
+    <section class="vs-card" aria-labelledby="visit-history-title">
+        <div class="vs-card-head" id="visit-history-title">Visit history</div>
+        @if (Model.Visits.Count == 0)
+        {
+            <p class="vs-empty">No visits recorded yet.</p>
+        }
+        else
+        {
+            <div class="vs-table-wrap">
+                <table class="vs-table">
+                    <colgroup>
+                        <col style="width: 17%" />
+                        <col style="width: 17%" />
+                        <col style="width: 22%" />
+                        <col style="width: 22%" />
+                        <col style="width: 22%" />
+                    </colgroup>
+                    <thead>
+                        <tr>
+                            <th scope="col">Date</th>
+                            <th scope="col">Complaint</th>
+                            <th scope="col">Vital signs</th>
+                            <th scope="col">Assessment</th>
+                            <th scope="col">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var visit in Model.Visits)
+                        {
+                            <tr>
+                                <td>@DisplayFormatters.FormatDateTime(visit.VisitDate)</td>
+                                <td>@(string.IsNullOrWhiteSpace(visit.Complaint) ? "–" : visit.Complaint)</td>
+                                <td>@($"{visit.Temperature:0.0} °C, {visit.BloodPressure}, {visit.PulseRate} bpm")</td>
+                                <td>@(string.IsNullOrWhiteSpace(visit.Assessment) ? "–" : visit.Assessment)</td>
+                                <td>
+                                    <div class="vs-actions-cell">
+                                        <a asp-action="Details" asp-route-id="@visit.VisitId" class="vs-btn vs-btn--blue-outline">View</a>
+                                        <a asp-controller="FollowUps" asp-action="Create" asp-route-visitId="@visit.VisitId" class="vs-btn vs-btn--outline">Schedule a follow-up</a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+</section>

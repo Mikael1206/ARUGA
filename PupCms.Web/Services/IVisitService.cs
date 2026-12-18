@@ -6,10 +6,18 @@ public sealed record VisitOperationResult(
     bool Succeeded,
     string? ErrorMessage = null,
     int? PatientId = null,
-    int? VisitId = null);
+    int? VisitId = null,
+    IReadOnlyList<VisitFieldError>? FieldErrors = null,
+    string? PatientName = null);
+
+public sealed record VisitFieldError(string Field, string Message);
 
 public interface IVisitService
 {
+    Task<PatientVisitDirectoryViewModel> GetPatientVisitDirectoryAsync(
+        string? searchTerm,
+        string? college,
+        int? yearLevel);
     Task<VisitListViewModel?> GetVisitsByPatientAsync(int patientId);
     Task<VisitDetailsViewModel?> GetVisitByIdAsync(int id);
     Task<VisitEditViewModel?> GetVisitForEditAsync(int id);

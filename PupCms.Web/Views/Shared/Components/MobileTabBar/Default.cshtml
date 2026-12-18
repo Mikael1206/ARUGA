@@ -1,0 +1,58 @@
+@model IEnumerable<PupCms.Web.ViewModels.NavigationMenuItemViewModel>
+
+<nav class="app-tabbar d-sm-none d-print-none" aria-label="Portal navigation">
+    <ul class="app-tabbar-list">
+        @foreach (var item in Model)
+        {
+            var icon = IconFor(item);
+            <li class="app-tabbar-item@(item.IsActive ? " app-tabbar-item--active" : string.Empty)">
+                <a class="app-tabbar-link@(item.IsActive ? " active" : string.Empty)"
+                   asp-controller="@item.Controller" asp-action="@item.Action"
+                   aria-current="@(item.IsActive ? "page" : null)">
+                    <span class="app-nav-icon app-nav-icon--@icon" aria-hidden="true"></span>
+                    <span class="app-tabbar-label">@item.Text</span>
+                </a>
+            </li>
+        }
+    </ul>
+</nav>
+
+@functions {
+    // Same icon mapping as NavMenu/Default.cshtml: slugs map to
+    // wwwroot/images/app/nav-{slug}.svg and NavigationService stays the
+    // single source of truth for items and their order.
+    private static string IconFor(PupCms.Web.ViewModels.NavigationMenuItemViewModel item)
+    {
+        var route = $"{item.Controller}/{item.Action}".ToLowerInvariant();
+        return route switch
+        {
+            "home/index" => "dashboard",
+            "admin/accounts" => "accounts",
+            "admin/adminusers" => "admin-users",
+            "patients/index" => "patients",
+            "visits/index" => "visits",
+            "certificates/index" => "certificates",
+            "followups/index" => "follow-ups",
+            "medicines/index" => "medicines",
+            "reports/index" => "reports",
+            "admin/auditlog" => "audit-log",
+            _ => IconForLabel(item.Text)
+        };
+    }
+
+    private static string IconForLabel(string text)
+    {
+        var label = text.ToLowerInvariant();
+        if (label.Contains("follow"))
+        {
+            return "follow-ups";
+        }
+
+        if (label.Contains("certificate"))
+        {
+            return "certificates";
+        }
+
+        return "reports";
+    }
+}
