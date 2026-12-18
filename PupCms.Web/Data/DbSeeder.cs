@@ -7,7 +7,8 @@ namespace PupCms.Web.Data;
 
 public static class DbSeeder
 {
-    // Demo password, demo only: PupCmsDemo!2026
+    // IT Administrator credentials
+    private const string AdminPassword = "ArugaAdmin@2026!";
     private const string DemoPassword = "PupCmsDemo!2026";
 
     public static async Task SeedAsync(IServiceProvider services)
@@ -62,7 +63,7 @@ public static class DbSeeder
             }
         }
 
-        var admin = await EnsureUserAsync(userManager, "admin@pupcms.demo", "Demo Admin", "Admin");
+        var admin = await EnsureAdminUserAsync(userManager, "admin@aruga-clinic.com", "System Administrator", "Admin", AdminPassword);
         await EnsureUserAsync(userManager, "professor1@pupcms.demo", "Demo Professor One", "Professor");
         await EnsureUserAsync(userManager, "professor2@pupcms.demo", "Demo Professor Two", "Professor");
         var students = new ApplicationUser[5];
@@ -267,6 +268,16 @@ public static class DbSeeder
         string fullName,
         string role)
     {
+        return await EnsureUserAsync(userManager, email, fullName, role, DemoPassword);
+    }
+
+    private static async Task<ApplicationUser> EnsureUserAsync(
+        UserManager<ApplicationUser> userManager,
+        string email,
+        string fullName,
+        string role,
+        string password)
+    {
         var user = await userManager.FindByEmailAsync(email);
         if (user is null)
         {
@@ -280,7 +291,7 @@ public static class DbSeeder
                 LockoutEnabled = true,
                 CreatedAt = DateTime.UtcNow
             };
-            var createResult = await userManager.CreateAsync(user, DemoPassword);
+            var createResult = await userManager.CreateAsync(user, password);
             EnsureSucceeded(createResult, $"creating demo account {email}");
         }
 
@@ -291,6 +302,16 @@ public static class DbSeeder
         }
 
         return user;
+    }
+
+    private static async Task<ApplicationUser> EnsureAdminUserAsync(
+        UserManager<ApplicationUser> userManager,
+        string email,
+        string fullName,
+        string role,
+        string password)
+    {
+        return await EnsureUserAsync(userManager, email, fullName, role, password);
     }
 
     private static async Task<FollowUp> EnsureFollowUpAsync(ApplicationDbContext db, FollowUp followUp)
