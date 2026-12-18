@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./PupCms.Web/wwwroot/favicon.ico" alt="ARUGA app icon" width="112">
+  <img style="border-radius:15px" src="./PupCms.Web/wwwroot/favicon.ico" alt="ARUGA app icon" width="112">
 </p>
 
 <h1 align="center">ARUGA</h1>
@@ -34,14 +34,34 @@ Its Patient Follow-Up Monitoring and Management module lets clinic personnel sch
 - Track follow-ups from scheduling through outcome so patients needing another visit are not overlooked.
 - Improve administrative efficiency with automated reports, controlled certificate sharing, role-based access, and audit logging.
 
-## Screenshots
+
+<h2>Screenshots</h2>
 
 <p align="center">
-  <img src="./PupCms.Web/wwwroot/images/aruga-login-page.png" alt="ARUGA login screen" width="500" height="220">
-  <img src="./PupCms.Web/wwwroot/images/aruga-dashboard.png" alt="ARUGA dashboard" width="500" height="220">
-  <img src="./PupCms.Web/wwwroot/images/aruga-medicines.png" alt="ARUGA medicines page" width="500" height="220">
-  <img src="./PupCms.Web/wwwroot/images/aruga-certificates.png" alt="ARUGA certificates page" width="500" height="220">
+
+  <img src="./PupCms.Web/wwwroot/images/aruga-login-page.png"
+       alt="ARUGA Login Screen"
+       width="85%">
+
+  <br>
+
+  <img src="./PupCms.Web/wwwroot/images/aruga-dashboard.png"
+       alt="ARUGA Dashboard"
+       width="85%">
+
+  <br>
+
+  <img src="./PupCms.Web/wwwroot/images/aruga-medicines.png"
+       alt="ARUGA Medicines Page"
+       width="85%">
+
+  <br>
+
+  <img src="./PupCms.Web/wwwroot/images/aruga-certificates.png"
+       alt="ARUGA Certificates Page"
+       width="85%">
 </p>
+
 
 ## Features
 
@@ -92,7 +112,7 @@ Its Patient Follow-Up Monitoring and Management module lets clinic personnel sch
 | Data access | Entity Framework Core with the Code-First approach |
 | Database | Microsoft SQL Server |
 | Authentication | ASP.NET Core Identity with role-based authorization |
-| Testing | xUnit service tests |
+| Testing | NUnit service tests |
 
 ## Quick start
 
@@ -179,4 +199,4 @@ Open a pull request into `develop`, link the related issue, and include relevant
 
 ---
 
-Academic project for COMP 019. ARUGA is intended to support clinic workflows; it is not a substitute for professional medical judgment or emergency services.
+ARUGA was developed as an academic project in partial fulfillment of the requirements for COMP 019. Its documented implementation and testing do not, on their own, establish readiness for deployment with real patient information. Any operational use would require appropriate institutional approval, privacy and security review, and further validation.
