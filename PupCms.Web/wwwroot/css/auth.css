@@ -81,7 +81,6 @@
 
 .auth-loading {
   position: relative;
-  min-height: 1024px;
   height: 100vh;
   overflow: hidden;
   background: var(--auth-login-bg);
@@ -90,7 +89,7 @@
 .auth-loading-panel {
   position: absolute;
   left: 0;
-  top: 0;
+  top: calc(50% - 512px);
   width: 1440px;
   height: 1024.5px;
   object-fit: cover;
@@ -113,7 +112,6 @@
 
 .auth-login {
   position: relative;
-  min-height: 1024px;
   height: 100vh;
   overflow: hidden;
   background: var(--auth-login-bg);
@@ -122,7 +120,7 @@
 .auth-login-panel {
   position: absolute;
   left: 0;
-  top: -4px;
+  top: calc(50% - 516px);
   width: 1022px;
   height: 1032px;
   object-fit: cover;
@@ -132,7 +130,7 @@
   position: absolute;
   z-index: 2;
   left: 186px;
-  top: 242px;
+  top: calc(50% - 270px);
   width: 475px;
   height: 420px;
   display: flex;
@@ -152,7 +150,7 @@
   position: absolute;
   z-index: 3;
   left: 207px;
-  top: 634px;
+  top: calc(50% + 122px);
   width: 399px;
   font-family: "Albert Sans", Arial, sans-serif;
   font-size: 105.516px;
