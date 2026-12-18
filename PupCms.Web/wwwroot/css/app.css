@@ -5637,3 +5637,21 @@ table.ad-audit-paged tbody tr.ad-row-alt td {
     width: 100%;
   }
 }
+
+/* --- Area 5: portals (student, professor) ------------------- */
+
+@media screen and (max-width: 399.98px) {
+  /* Professor search form: stack input and button on the smallest phones. */
+  form.d-flex.gap-2 {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  form.d-flex.gap-2 .form-control {
+    width: 100%;
+  }
+
+  form.d-flex.gap-2 .btn {
+    width: 100%;
+  }
+}
