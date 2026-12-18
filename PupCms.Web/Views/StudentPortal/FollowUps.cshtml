@@ -2,12 +2,25 @@
 
 @{
     ViewData["Title"] = "My follow-ups";
+
+    // Phone-only "Next follow-up" card (Figma 430:4080): the earliest
+    // future follow-up that is still scheduled. Derived in the view so
+    // ViewModels and services stay untouched; the matching list row is
+    // hidden on phones via d-none d-sm-table-row.
+    var nextFollowUp = Model.FollowUps
+        .Where(item => string.Equals(item.Status, PupCms.Web.Models.Enums.FollowUpStatus.Scheduled.ToString(), StringComparison.OrdinalIgnoreCase)
+            && item.ScheduledDate > DateTime.Now)
+        .OrderBy(item => item.ScheduledDate)
+        .FirstOrDefault();
 }
 
-<section aria-labelledby="follow-ups-heading">
+<section aria-labelledby="follow-ups-heading" class="st-page">
     <div class="mb-4">
         <h1 id="follow-ups-heading">My follow-ups</h1>
-        <p class="mb-0">Review your scheduled follow-ups and clinic instructions.</p>
+        <p class="mb-0 st-subtitle">
+            <span class="d-none d-sm-inline">Review your scheduled follow-ups and clinic instructions.</span>
+            <span class="d-sm-none">Your return visits to the PUP clinic.</span>
+        </p>
     </div>
 
     @if (Model.FollowUps.Count == 0)
@@ -21,6 +34,22 @@
     }
     else
     {
+        @if (nextFollowUp is not null)
+        {
+            <div class="st-next-card d-sm-none" aria-label="Next follow-up">
+                <p class="st-next-label">Next Follow-up</p>
+                <p class="st-next-date">@nextFollowUp.ScheduledDate.ToString("MMM d, yyyy - h:mm tt")</p>
+                <p class="st-next-line">Reason: @nextFollowUp.Reason</p>
+                <p class="st-next-line">Instructions: @nextFollowUp.Instructions</p>
+            </div>
+
+            <p class="st-arrival-note d-sm-none">
+                Please arrive on time. If you cannot come, visit the clinic to move your follow-up.
+            </p>
+        }
+
+        <h2 class="st-card-heading d-sm-none">Past follow ups</h2>
+
         <div class="table-responsive rounded bg-white shadow-sm">
             <table class="table table-hover align-middle mb-0 student-table">
                 <caption class="visually-hidden">Your follow-up appointments</caption>
@@ -36,13 +65,14 @@
                 <tbody>
                     @foreach (var followUp in Model.FollowUps)
                     {
-                        <tr>
-                            <td data-label="Date" class="text-nowrap">@followUp.ScheduledDate.ToString("MMM d, yyyy h:mm tt")</td>
-                            <td data-label="Status">@followUp.Status</td>
+                        var hideOnPhone = nextFollowUp is not null && followUp.FollowUpId == nextFollowUp.FollowUpId;
+                        <tr class="@(hideOnPhone ? "d-none d-sm-table-row" : string.Empty)">
+                            <td data-label="Date" data-reason="@followUp.Reason" class="text-nowrap">@followUp.ScheduledDate.ToString("MMM d, yyyy h:mm tt")</td>
+                            <td data-label="Status" class="st-status st-status--@followUp.Status.ToLowerInvariant()">@followUp.Status</td>
                             <td data-label="Reason" class="text-break">@followUp.Reason</td>
                             <td data-label="Instructions" class="text-break">@followUp.Instructions</td>
                             <td data-label="Actions" class="text-nowrap">
-                                <a asp-action="FollowUpDetails" asp-route-id="@followUp.FollowUpId">
+                                <a asp-action="FollowUpDetails" asp-route-id="@followUp.FollowUpId" class="st-btn-navy">
                                     View details
                                 </a>
                             </td>
