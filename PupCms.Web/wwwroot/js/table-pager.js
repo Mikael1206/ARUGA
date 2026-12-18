@@ -1,9 +1,14 @@
 // Generic client-side table pager.
 // Attaches to any table wrapper that carries a data-page-size attribute.
-// Paginates <tbody> rows and renders a <nav class="ad-pager"> with
+// Paginates rows and renders a <nav class="ad-pager"> with
 // Previous/Next buttons, item summary, and page indicator.
-// Respects existing [hidden] attributes set by search/filter scripts
+// Respects data-search-hidden attributes set by search/filter scripts
 // and recalculates pagination when rows are shown/hidden externally.
+//
+// Supports both <table> layouts and div-based row layouts.
+// By default, looks for <table> and then tbody > tr rows.
+// Use data-row-container to override the row container selector.
+// Use data-row-selector to override the row selector (default: "tr" or ".pt-row").
 
 (function () {
   "use strict";
@@ -13,10 +18,14 @@
     var pageSize = parseInt(pageSizeAttr, 10);
     if (!pageSize || pageSize < 1) return;
 
-    var table = wrap.querySelector("table");
-    if (!table) return;
+    // Determine row container and row selector
+    var rowContainerSelector = wrap.getAttribute("data-row-container") || "tbody";
+    var rowSelector = wrap.getAttribute("data-row-selector") || "tr";
 
-    var rows = Array.prototype.slice.call(table.querySelectorAll("tbody > tr"));
+    var rowContainer = wrap.querySelector(rowContainerSelector);
+    if (!rowContainer) return;
+
+    var rows = Array.prototype.slice.call(rowContainer.querySelectorAll(rowSelector));
     var total = rows.length;
     if (total === 0) return;
 
@@ -33,7 +42,7 @@
 
     function getVisibleRows() {
       return rows.filter(function (row) {
-        return !row.hasAttribute("hidden");
+        return !row.hasAttribute("data-search-hidden");
       });
     }
 
@@ -45,6 +54,10 @@
         if (summary) summary.textContent = "No results";
         if (prevBtn) prevBtn.disabled = true;
         if (nextBtn) nextBtn.disabled = true;
+        // Hide all rows
+        for (var h = 0; h < rows.length; h++) {
+          rows[h].setAttribute("hidden", "");
+        }
         return;
       }
 
@@ -54,16 +67,17 @@
       var visibleStart = (currentPage - 1) * pageSize;
       var visibleEnd = Math.min(visibleStart + pageSize, vTotal);
 
-      // Hide all rows first, then show the current page slice
+      // Build a set of rows to show on this page
       var shownSet = new Set();
       for (var i = visibleStart; i < visibleEnd; i++) {
         shownSet.add(visible[i]);
       }
 
+      // Apply hidden attribute: search-hidden rows stay hidden,
+      // shown rows are visible, others are hidden by pager
       for (var j = 0; j < rows.length; j++) {
         var row = rows[j];
-        // If the row is search-hidden, keep it hidden
-        if (row.getAttribute("data-search-hidden") === "true") {
+        if (row.hasAttribute("data-search-hidden")) {
           row.setAttribute("hidden", "");
         } else if (shownSet.has(row)) {
           row.removeAttribute("hidden");
@@ -72,7 +86,7 @@
         }
       }
 
-      // Alternating row classes
+      // Alternating row classes (ad-row-alt)
       var vIdx = 0;
       for (var k = visibleStart; k < visibleEnd; k++) {
         if (vIdx % 2 === 1) {
@@ -134,7 +148,7 @@
     render();
   }
 
-  // Attach to all table wrappers with data-page-size
+  // Attach to all wrappers with data-page-size
   var wrappers = document.querySelectorAll("[data-page-size]");
   for (var i = 0; i < wrappers.length; i++) {
     initPager(wrappers[i]);

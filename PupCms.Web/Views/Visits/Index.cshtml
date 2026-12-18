@@ -37,7 +37,7 @@
         }
         else
         {
-            <div class="vs-table-wrap">
+            <div class="vs-table-wrap" data-page-size="5">
                 <table class="vs-table vs-directory-table">
                     <colgroup>
                         <col style="width: 14%" />
@@ -77,6 +77,14 @@
                         }
                     </tbody>
                 </table>
+                <nav class="ad-pager" aria-label="Visit pages">
+                    <span class="ad-pager-summary">Showing 0 patients</span>
+                    <span class="ad-pager-controls">
+                        <button type="button" class="ad-btn-clear ad-pager-btn ad-pager-prev" disabled>Previous</button>
+                        <span class="ad-pager-info" aria-live="polite">Page 1 of 1</span>
+                        <button type="button" class="ad-btn-clear ad-pager-btn ad-pager-next">Next</button>
+                    </span>
+                </nav>
             </div>
         }
         <div class="vs-directory-footer">
@@ -84,3 +92,7 @@
         </div>
     </section>
 </section>
+
+@section Scripts {
+    <script src="~/js/table-pager.js" asp-append-version="true"></script>
+}
