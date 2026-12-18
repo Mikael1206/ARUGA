@@ -38,30 +38,40 @@ Its Patient Follow-Up Monitoring and Management module lets clinic personnel sch
 
 <h2>Screenshots</h2>
 
-<p align="center">
-
-  <img src="./PupCms.Web/wwwroot/images/aruga-login-page.png"
-       alt="ARUGA Login Screen"
-       width="85%">
-
-  <br>
-
-  <img src="./PupCms.Web/wwwroot/images/aruga-dashboard.png"
-       alt="ARUGA Dashboard"
-       width="85%">
-
-  <br>
-
-  <img src="./PupCms.Web/wwwroot/images/aruga-medicines.png"
-       alt="ARUGA Medicines Page"
-       width="85%">
-
-  <br>
-
-  <img src="./PupCms.Web/wwwroot/images/aruga-certificates.png"
-       alt="ARUGA Certificates Page"
-       width="85%">
-</p>
+<table>
+  <tr>
+    <td align="center"><img src="./PupCms.Web/wwwroot/images/aruga-login-page.png" alt="ARUGA login screen" width="100%"><br><b>Login</b></td>
+    <td align="center"><img src="./PupCms.Web/wwwroot/images/aruga-create-account.png" alt="ARUGA registration screen" width="100%"><br><b>Create your account</b></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="./PupCms.Web/wwwroot/images/aruga-dashboard.png" alt="ARUGA admin dashboard" width="100%"><br><b>Admin dashboard</b></td>
+    <td align="center"><img src="./PupCms.Web/wwwroot/images/aruga-patients-page.png" alt="ARUGA patients page" width="100%"><br><b>Patients</b></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="./PupCms.Web/wwwroot/images/aruga-visits-page.png" alt="ARUGA visits page" width="100%"><br><b>Visits</b></td>
+    <td align="center"><img src="./PupCms.Web/wwwroot/images/aruga-follow-ups-page.png" alt="ARUGA follow-ups page" width="100%"><br><b>Follow-up monitoring</b></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="./PupCms.Web/wwwroot/images/aruga-medcert-page.png" alt="ARUGA medical certificates page" width="100%"><br><b>Medical certificates</b></td>
+    <td align="center"><img src="./PupCms.Web/wwwroot/images/aruga-medicines-page.png" alt="ARUGA medicines page" width="100%"><br><b>Medicines</b></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="./PupCms.Web/wwwroot/images/aruga-accounts-page.png" alt="ARUGA account management page" width="100%"><br><b>Account management</b></td>
+    <td align="center"><img src="./PupCms.Web/wwwroot/images/aruga-admin-users-page.png" alt="ARUGA admin accounts page" width="100%"><br><b>Admin users</b></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="./PupCms.Web/wwwroot/images/aruga-reports-page.png" alt="ARUGA reports page" width="100%"><br><b>Reports</b></td>
+    <td align="center"><img src="./PupCms.Web/wwwroot/images/aruga-audit-log-page.png" alt="ARUGA audit log page" width="100%"><br><b>Audit log</b></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="./PupCms.Web/wwwroot/images/aruga-student-follow-up.png" alt="ARUGA student portal: my follow-ups" width="45%"><br><b>Student portal — My follow-ups</b></td>
+    <td align="center"><img src="./PupCms.Web/wwwroot/images/aruga-student-medcert.png" alt="ARUGA student portal: my medical certificates" width="45%"><br><b>Student portal — My certificates</b></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="./PupCms.Web/wwwroot/images/aruga-professor-shared-medcert.png" alt="ARUGA professor portal: shared certificates" width="45%"><br><b>Professor portal — Shared certificates</b></td>
+    <td></td>
+  </tr>
+</table>
 
 
 ## Features
