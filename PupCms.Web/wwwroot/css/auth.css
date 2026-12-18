@@ -638,12 +638,21 @@
   filter: url(#auth-grain);
 }
 
+/* Between 901px and 1227px the fixed card position (left: 50% + 108px,
+   width: 506px) would push the right edge past the viewport, clipping the
+   form. Anchor the card to the right edge instead so it always fits. */
+@media (min-width: 901px) and (max-width: 1227.98px) {
+  .auth-login-card {
+    left: auto;
+    right: 24px;
+  }
+}
+
 @media (max-width: 900px) {
   .auth-login {
     min-height: 100vh;
     height: auto;
   }
-
   .auth-login-panel,
   .auth-login-brand,
   .auth-login-wordmark {
