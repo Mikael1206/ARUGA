@@ -5612,3 +5612,28 @@ table.ad-audit-paged tbody tr.ad-row-alt td {
     line-height: 22px;
   }
 }
+
+/* --- Area 4: reports and certificates ----------------------- */
+
+@media screen and (max-width: 767.98px) {
+  /* Report preview pairs: stack the two side-by-side tables on phones. */
+  .rp-preview-pair {
+    flex-direction: column;
+  }
+}
+
+@media screen and (max-width: 575.98px) {
+  /* Report filter groups: full width on phones instead of clamp. */
+  .rp-filter-group {
+    width: 100%;
+  }
+
+  /* Report actions row: buttons full width. */
+  .rp-actions {
+    flex-direction: column;
+  }
+
+  .rp-actions .rp-btn {
+    width: 100%;
+  }
+}
