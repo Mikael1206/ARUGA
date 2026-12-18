@@ -120,12 +120,27 @@ Its Patient Follow-Up Monitoring and Management module lets clinic personnel sch
 
 - Visual Studio 2022 with the **ASP.NET and web development** workload
 - .NET SDK compatible with the project
-- SQL Server LocalDB (included with Visual Studio) and Git
+- SQL Server (LocalDB included with Visual Studio, or a SQL Server container) and Git
+
+### SQL Server setup
+
+The development configuration in `appsettings.Development.json` expects SQL Server at `localhost,1433`. Either point it at LocalDB (`(localdb)\MSSQLLocalDB`) as described below, or start a container that matches the checked-in connection string:
+
+```bash
+docker run -e "ACCEPT_EULA=Y" -e "MSSQL_SA_PASSWORD=YourStrong@Password123" -p 1433:1433 -d mcr.microsoft.com/mssql/server:2022-latest
+```
+
+### Database provider
+
+The application selects its database provider from the `DatabaseProvider` setting:
+
+- **Development and grading demos** use `appsettings.Development.json`, which defaults to **SQL Server** (`PupCmsDb` on `localhost,1433`) — data persists in SQL Server and can be inspected in SSMS.
+- The default `appsettings.json` falls back to **SQLite** (`PupCms.db`) only so the Render cloud demo deployment starts without a SQL Server instance.
 
 ### Run locally
 
 1. Clone the repository and open `PupCms.Web/PupCms.Web.csproj` in Visual Studio.
-2. Configure the development connection string in `PupCms.Web/appsettings.Development.json` to use LocalDB (`(localdb)\MSSQLLocalDB`). Keep credentials and secrets out of source control.
+2. Configure the development connection string in `PupCms.Web/appsettings.Development.json` — see [SQL Server setup](#sql-server-setup) for the LocalDB and container options. Keep credentials and secrets out of source control.
 3. In Visual Studio's **Package Manager Console**, select `PupCms.Web` as the default project and run:
 
    ```powershell
@@ -160,7 +175,7 @@ PupCms.Web/
   ViewModels/    form and page models
   Views/         Razor views
   wwwroot/       CSS, JavaScript, fonts, and static assets
-PupCms.Tests/    xUnit tests
+PupCms.Tests/    NUnit tests
 ```
 
 ## Development workflow
