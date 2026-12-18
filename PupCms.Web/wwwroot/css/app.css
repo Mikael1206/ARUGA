@@ -3885,11 +3885,6 @@ table.ad-audit-paged tbody tr.ad-row-alt td {
   max-width: 280px;
 }
 
-.rp-filter-btn-group {
-  flex: 0 0 auto;
-  max-width: none;
-}
-
 .rp-filter-label {
   color: var(--app-ink);
   font-family: var(--app-font-ui);
@@ -3897,12 +3892,6 @@ table.ad-audit-paged tbody tr.ad-row-alt td {
   font-weight: 500;
   line-height: 23px;
   height: 23px;
-}
-
-.rp-filter-spacer {
-  visibility: hidden;
-  user-select: none;
-  pointer-events: none;
 }
 
 .rp-filter-date {
@@ -3930,7 +3919,13 @@ table.ad-audit-paged tbody tr.ad-row-alt td {
   color: #516078;
 }
 
-/* Filter submit button — aligned directly with date inputs */
+/* Filter submit button — sits on the same line as the date inputs.
+   The offset drops it below the label row: 23px label height plus the
+   8px label-to-input gap inside .rp-filter-group. */
+.rp-filter-row > .rp-btn {
+  margin-top: 31px; /* .rp-filter-label height + .rp-filter-group gap */
+}
+
 .rp-filter-btn {
   height: 50px;
   flex-shrink: 0;
@@ -5628,6 +5623,12 @@ table.ad-audit-paged tbody tr.ad-row-alt td {
 @media screen and (max-width: 575.98px) {
   /* Report filter groups: full width on phones instead of clamp. */
   .rp-filter-group {
+    width: 100%;
+  }
+
+  /* Report filter submit: full width under the stacked fields. */
+  .rp-filter-row > .rp-btn {
+    margin-top: 0;
     width: 100%;
   }
 
