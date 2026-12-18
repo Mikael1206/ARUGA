@@ -3857,6 +3857,15 @@ table.ad-audit-paged tbody tr.ad-row-alt td {
   gap: 12px;
 }
 
+/* Hide empty validation containers so they don't reserve dead space
+   between the filter row and the report cards. jQuery/server validation
+   swaps these classes to *-error / *-errors when validation fails,
+   which makes them visible again. */
+.rp-page .validation-summary-valid,
+.rp-page .field-validation-valid {
+  display: none;
+}
+
 .rp-title {
   margin: 0;
   color: var(--app-ink);
