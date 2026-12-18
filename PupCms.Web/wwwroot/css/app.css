@@ -3871,7 +3871,7 @@ table.ad-audit-paged tbody tr.ad-row-alt td {
   display: flex;
   flex-wrap: wrap;
   gap: 16px;
-  align-items: flex-end;
+  align-items: flex-start;
   width: 100%;
   max-width: 900px;
 }
@@ -3885,12 +3885,24 @@ table.ad-audit-paged tbody tr.ad-row-alt td {
   max-width: 280px;
 }
 
+.rp-filter-btn-group {
+  flex: 0 0 auto;
+  max-width: none;
+}
+
 .rp-filter-label {
   color: var(--app-ink);
   font-family: var(--app-font-ui);
   font-size: 18px;
   font-weight: 500;
   line-height: 23px;
+  height: 23px;
+}
+
+.rp-filter-spacer {
+  visibility: hidden;
+  user-select: none;
+  pointer-events: none;
 }
 
 .rp-filter-date {
@@ -3921,7 +3933,6 @@ table.ad-audit-paged tbody tr.ad-row-alt td {
 /* Filter submit button — aligned directly with date inputs */
 .rp-filter-btn {
   height: 50px;
-  align-self: flex-end;
   flex-shrink: 0;
   padding: 0 24px;
 }
