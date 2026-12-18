@@ -40,9 +40,14 @@
 
             <div class="auth-login-field">
                 <label asp-for="Password">Password</label>
-                <input asp-for="Password" autocomplete="current-password" />
+                <div class="auth-password-wrapper">
+                    <input asp-for="Password" autocomplete="current-password" />
+                    <button type="button" class="auth-password-toggle" aria-label="Toggle password visibility" aria-pressed="false">
+                        <svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                        <svg class="icon-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                    </button>
+                </div>
                 <span asp-validation-for="Password" class="auth-field-error"></span>
-                <button type="button" class="auth-show-password" id="auth-show-password" aria-controls="Password" aria-pressed="false">Show Password</button>
             </div>
 
             <div class="auth-login-options">
@@ -62,14 +67,20 @@
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
     <script>
-        const passwordInput = document.getElementById("Password");
-        const passwordToggle = document.getElementById("auth-show-password");
+        const passwordToggle = document.querySelectorAll(".auth-password-toggle");
+        passwordToggle.forEach((btn) => {
+            const wrapper = btn.closest(".auth-password-wrapper");
+            const input = wrapper.querySelector("input");
+            const eyeOn = btn.querySelector(".icon-eye");
+            const eyeOff = btn.querySelector(".icon-eye-off");
 
-        passwordToggle?.addEventListener("click", () => {
-            const showing = passwordInput.type === "text";
-            passwordInput.type = showing ? "password" : "text";
-            passwordToggle.setAttribute("aria-pressed", String(!showing));
-            passwordToggle.textContent = showing ? "Show Password" : "Hide Password";
+            btn.addEventListener("click", () => {
+                const showing = input.type === "text";
+                input.type = showing ? "password" : "text";
+                btn.setAttribute("aria-pressed", String(!showing));
+                eyeOn.style.display = showing ? "" : "none";
+                eyeOff.style.display = showing ? "none" : "";
+            });
         });
     </script>
 }
