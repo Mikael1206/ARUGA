@@ -183,6 +183,18 @@ body.app-shell {
   text-decoration: none;
 }
 
+/* The brand doubles as the "back to dashboard" link in the header, so it
+   gets a subtle hover affordance without competing with the wordmark. */
+.app-brand:hover,
+.app-brand:focus {
+  text-decoration: none;
+}
+
+.app-brand:hover .app-brand-name,
+.app-brand:focus .app-brand-name {
+  color: var(--app-strip-blue-light);
+}
+
 .app-brand-mark {
   display: flex;
   align-items: center;
@@ -486,20 +498,29 @@ body.app-shell {
 }
 
 .app-user-logout {
-  margin-top: 2px;
-  padding: 0;
+  margin-top: 8px;
+  padding: 10px 18px;
   color: var(--app-on-navy);
-  background: none;
-  border: 0;
-  font-size: var(--app-font-size-small);
+  background: transparent;
+  border: 1px solid var(--app-on-navy);
+  border-radius: var(--app-radius-button);
+  font-size: var(--app-font-size-body);
   font-weight: 600;
   line-height: 0.956;
+  cursor: pointer;
+  transition: background 0.15s ease;
 }
 
 .app-user-logout:hover,
 .app-user-logout:focus {
   color: var(--app-on-navy);
-  text-decoration: underline;
+  background: rgba(255, 255, 255, 0.12);
+  text-decoration: none;
+}
+
+.app-user-logout:focus-visible {
+  outline: 2px solid var(--app-on-navy);
+  outline-offset: 2px;
 }
 
 .app-sidebar-note {
