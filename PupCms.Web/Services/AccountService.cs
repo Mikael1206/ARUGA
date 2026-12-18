@@ -243,6 +243,14 @@ public sealed class AccountService : IAccountService
             });
         }
 
+        accounts.Sort((a, b) =>
+        {
+            var aPending = !a.IsApproved && !a.IsDeactivated;
+            var bPending = !b.IsApproved && !b.IsDeactivated;
+            if (aPending != bPending) return aPending ? -1 : 1;
+            return b.CreatedAt.CompareTo(a.CreatedAt);
+        });
+
         return accounts;
     }
 
