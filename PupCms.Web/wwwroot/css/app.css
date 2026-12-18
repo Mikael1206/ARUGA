@@ -3935,10 +3935,6 @@ table.ad-audit-paged tbody tr.ad-row-alt td {
   cursor: pointer;
 }
 
-.rp-filter-date::-moz-calendar-picker-indicator {
-  display: none;
-}
-
 /* Custom calendar icon on the right side of the input */
 .rp-filter-date-wrap::after {
   content: "";
@@ -3952,6 +3948,16 @@ table.ad-audit-paged tbody tr.ad-row-alt td {
   background-size: contain;
   background-repeat: no-repeat;
   pointer-events: none;
+}
+
+/* Firefox: hide native calendar icon */
+@supports (-moz-appearance: meterbar) {
+  .rp-filter-date {
+    background-image: none !important;
+  }
+  .rp-filter-date::-moz-focus-inner {
+    border: 0;
+  }
 }
 
 .rp-filter-date::placeholder {
