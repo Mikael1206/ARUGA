@@ -4012,6 +4012,14 @@ table.ad-audit-paged tbody tr.ad-row-alt td {
   justify-content: flex-end;
 }
 
+/* Print and Back to reports share the same height on desktop; on phones
+   the tap-target rule later in this file sets both to 44px. */
+@media screen and (min-width: 576px) {
+  .rp-actions .rp-btn {
+    height: 42px; /* match .rp-btn-outline */
+  }
+}
+
 /* Summary line above detail card (completion rate) */
 .rp-summary {
   display: flex;
