@@ -5789,3 +5789,12 @@ table.ad-audit-paged tbody tr.ad-row-alt td {
   }
 }
 
+@media screen and (max-width: 575.98px) {
+  /* Narrow count columns ellipsize the "Count" header on phones;
+     widen them just enough for the full word. */
+  .rp-preview-count,
+  .rp-preview-ccount {
+    width: 64px;
+  }
+}
+
