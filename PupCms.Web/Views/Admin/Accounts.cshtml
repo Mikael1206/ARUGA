@@ -33,7 +33,7 @@
         }
         else
         {
-            <div class="ad-table-wrap">
+            <div class="ad-table-wrap" data-page-size="7">
                 <table class="ad-table">
                     <colgroup>
                         <col class="ad-col-name" />
@@ -120,11 +120,20 @@
                         </tr>
                     </tbody>
                 </table>
+                <nav class="ad-pager" aria-label="Account pages">
+                    <span class="ad-pager-summary">Showing 0 accounts</span>
+                    <span class="ad-pager-controls">
+                        <button type="button" class="ad-btn-clear ad-pager-btn ad-pager-prev" disabled>Previous</button>
+                        <span class="ad-pager-info" aria-live="polite">Page 1 of 1</span>
+                        <button type="button" class="ad-btn-clear ad-pager-btn ad-pager-next">Next</button>
+                    </span>
+                </nav>
             </div>
         }
     </section>
 </section>
 
 @section Scripts {
+    <script src="~/js/table-pager.js" asp-append-version="true"></script>
     <script src="~/js/accounts-search.js" asp-append-version="true"></script>
 }

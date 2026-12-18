@@ -55,7 +55,7 @@
         else
         {
             <div class="ad-table-wrap" data-page-size="7">
-                <table class="ad-table ad-audit-paged">
+                <table class="ad-table">
                     <colgroup>
                         <col class="ad-col-datetime" />
                         <col class="ad-col-user" />
@@ -86,20 +86,20 @@
                         }
                     </tbody>
                 </table>
+                <nav class="ad-pager" aria-label="Audit log pages">
+                    <span class="ad-pager-summary">Showing @Model.Items.Count @(Model.Items.Count == 1 ? "event" : "events")</span>
+                    <span class="ad-pager-controls">
+                        <button type="button" class="ad-btn-clear ad-pager-btn ad-pager-prev" disabled>Previous</button>
+                        <span class="ad-pager-info" aria-live="polite">Page 1 of 1</span>
+                        <button type="button" class="ad-btn-clear ad-pager-btn ad-pager-next">Next</button>
+                    </span>
+                </nav>
             </div>
-            <nav class="ad-pager" aria-label="Audit log pages">
-                <span class="ad-pager-summary">Showing @Model.Items.Count @(Model.Items.Count == 1 ? "event" : "events")</span>
-                <span class="ad-pager-controls">
-                    <button type="button" class="ad-btn-clear ad-pager-btn ad-pager-prev" disabled>Previous</button>
-                    <span class="ad-pager-info" aria-live="polite">Page 1 of 1</span>
-                    <button type="button" class="ad-btn-clear ad-pager-btn ad-pager-next">Next</button>
-                </span>
-            </nav>
         }
     </section>
 </section>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
-    <script src="~/js/audit-pager.js"></script>
+    <script src="~/js/table-pager.js" asp-append-version="true"></script>
 }
