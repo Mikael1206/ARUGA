@@ -5592,9 +5592,44 @@ table.ad-audit-paged tbody tr.ad-row-alt td {
   }
 }
 
-/* --- Area 3: detail pages (patient history, certificate) ---- */
+/* --- Area: admin dashboard (metric tiles + panel row) -------- */
+
+/* Phones keep the two-column tile grid; the base stylesheet's single
+   column rule is overridden here (later in the file, same weight). An
+   odd trailing tile spans the full row so the grid never shows a
+   half-empty last line. */
+@media screen and (max-width: 991.98px) {
+  .app-tile:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
 
 @media screen and (max-width: 575.98px) {
+  .app-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .app-tile:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Tablet band 641-1100px (and up to the 1199.98px edge): the medical
+   alerts rail is narrower than ~340px whenever the panels sit side by
+   side below 1200px, so stack them. The alerts panel carries the
+   low-stock action, so it moves above the long due-today list instead
+   of being pushed below it. */
+@media screen and (max-width: 1199.98px) {
+  .app-panel-row {
+    grid-template-columns: 1fr;
+  }
+
+  .app-panel--alerts {
+    order: -1;
+  }
+}
+
+/* --- Area 3: detail pages (patient history, certificate) ---- */@media screen and (max-width: 575.98px) {
   /* Patient history info grid: 4 cols -> 2 at tablet -> 1 on phones. */
   .pt-history-patient-info {
     grid-template-columns: 1fr;
