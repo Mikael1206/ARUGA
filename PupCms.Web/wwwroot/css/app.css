@@ -6653,5 +6653,324 @@ table.ad-audit-paged tbody tr.ad-row-alt td {
   .app-shell--portal .st-detail-card dd.col-sm-9 .mb-0 {
     text-align: right;
   }
+
+  /* --- 8. S3: my medical certificates ----------------------------- */
+
+  /* Reference + issued merge into one stack; the Issued cell is
+     carried into the Reference cell through data-issued. */
+  .app-shell--portal .student-table td[data-label="Reference number"] {
+    padding-bottom: 2px;
+  }
+
+  .app-shell--portal .student-table td[data-label="Reference number"]::before {
+    content: "Reference No. / Issued";
+  }
+
+  .app-shell--portal .student-table td[data-label="Reference number"]::after {
+    content: attr(data-issued);
+    display: block;
+    margin-top: 2px;
+    font-size: 13px;
+    line-height: 1.35;
+  }
+
+  .app-shell--portal .student-table td[data-label="Issued"],
+  .app-shell--portal .student-table td[data-label="Excused from"],
+  .app-shell--portal .student-table td[data-label="Excused to"] {
+    display: none;
+  }
+
+  .app-shell--portal .student-table td[data-label="Share status"]::before {
+    content: "Shared status";
+  }
+
+  /* Share pills reuse the cx-pill token family. */
+  .app-shell--portal .student-table td.st-share {
+    display: inline-block;
+    width: auto;
+    max-width: 100%;
+    padding: 4px 12px;
+    border: 1px solid transparent;
+    border-radius: var(--app-radius-pill);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.4;
+  }
+
+  .app-shell--portal .student-table td.st-share::before {
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .app-shell--portal .st-share--shared {
+    background: #e0f3e6;
+    border-color: #196c43;
+    color: #196c43;
+  }
+
+  .app-shell--portal .st-share--unshared {
+    background: #eaeff3;
+    border-color: #516078;
+    color: #516078;
+  }
+
+  /* Action row: icon download button + View + Manage shares. */
+  .app-shell--portal .student-table td[data-label="Actions"] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .app-shell--portal .student-table td[data-label="Actions"]::before {
+    display: none;
+  }
+
+  .app-shell--portal .student-table td[data-label="Actions"] .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    margin: 0;
+    padding: 0 14px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .app-shell--portal .student-table td[data-label="Actions"] .btn-primary {
+    color: var(--app-on-navy);
+    background: var(--app-navy-header);
+    border-color: var(--app-navy-header);
+  }
+
+  .app-shell--portal .student-table td[data-label="Actions"] .btn-primary:hover,
+  .app-shell--portal .student-table td[data-label="Actions"] .btn-primary:focus {
+    color: var(--app-on-navy);
+    background: var(--app-navy);
+    border-color: var(--app-navy);
+  }
+
+  .app-shell--portal .student-table td[data-label="Actions"] .btn-outline-primary {
+    color: var(--app-navy);
+    background: var(--app-surface);
+    border-color: var(--app-navy-header);
+  }
+
+  .app-shell--portal .student-table td[data-label="Actions"] .btn-outline-primary:hover,
+  .app-shell--portal .student-table td[data-label="Actions"] .btn-outline-primary:focus {
+    color: var(--app-navy);
+    background: rgba(20, 35, 63, 0.06);
+    border-color: var(--app-navy-header);
+  }
+
+  .app-shell--portal .st-btn-icon {
+    width: 44px;
+    padding: 0;
+  }
+
+  /* --- 9. S5/S6: manage shares ------------------------------------ */
+
+  /* Search input + Search button stay on ONE row (overrides the
+     global phone stacking rule for form.d-flex.gap-2). */
+  .app-shell--portal .st-page form.d-flex.gap-2 {
+    flex-direction: row;
+    align-items: stretch;
+    margin-bottom: 16px;
+  }
+
+  .app-shell--portal .st-page form.d-flex.gap-2 .form-control {
+    flex: 1 1 auto;
+    width: auto;
+    min-height: 44px;
+    border: 2px solid var(--app-navy);
+    border-radius: 12px;
+  }
+
+  .app-shell--portal .st-page form.d-flex.gap-2 .btn {
+    flex: 0 0 auto;
+    width: auto;
+    min-width: 84px;
+    min-height: 44px;
+    margin: 0;
+    padding: 0 16px;
+    border-radius: 12px;
+  }
+
+  /* Muted sub-line (shared date under the professor name). */
+  .app-shell--portal .student-table td.st-sub-line {
+    color: #747a87;
+    font-size: 13px;
+    line-height: 1.35;
+  }
+
+  /* Suppress generated column labels where the stack is self-evident. */
+  .app-shell--portal .student-table td.st-no-label::before {
+    content: none;
+  }
+
+  /* Revoke = red, Share = navy (existing token palette). */
+  .app-shell--portal .st-btn-revoke {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    margin-top: 4px;
+    padding: 0 16px;
+    color: var(--app-status-on-color);
+    background: var(--app-status-overdue);
+    border: 0;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .app-shell--portal .st-btn-revoke:hover,
+  .app-shell--portal .st-btn-revoke:focus {
+    color: var(--app-status-on-color);
+    background: #a73636;
+  }
+
+  .app-shell--portal .st-btn-share {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    margin-top: 4px;
+    padding: 0 16px;
+    color: var(--app-on-navy);
+    background: var(--app-navy-header);
+    border: 0;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .app-shell--portal .st-btn-share:hover,
+  .app-shell--portal .st-btn-share:focus {
+    color: var(--app-on-navy);
+    background: var(--app-navy);
+  }
+
+  /* Figma order: page title, shared-to-professors card, search row,
+     share card, back button. */
+  .app-shell--portal .st-page > .alert {
+    order: 1;
+  }
+
+  .app-shell--portal .st-page > .st-order-1 {
+    order: 2;
+  }
+
+  .app-shell--portal .st-page > .st-search-row {
+    order: 3;
+  }
+
+  .app-shell--portal .st-page > .st-order-2 {
+    order: 4;
+  }
+
+  .app-shell--portal .st-page > .st-order-3 {
+    order: 5;
+  }
+
+  .app-shell--portal .st-page > .st-order-4 {
+    order: 6;
+    align-self: flex-start;
+  }
+
+  .app-shell--portal .st-page > .st-back-button {
+    min-height: 44px;
+    padding: 0 16px;
+    color: var(--app-navy);
+    border: 2px solid var(--app-navy-header);
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .app-shell--portal .st-page > .st-back-button:hover,
+  .app-shell--portal .st-page > .st-back-button:focus {
+    color: var(--app-navy);
+    background: rgba(20, 35, 63, 0.06);
+    border-color: var(--app-navy-header);
+  }
+
+  /* --- 10. S4/P2: certificate sheet + toolbar under the sheet ------ */
+
+  .app-shell--portal .cx-view-page {
+    gap: 12px;
+  }
+
+  /* Sheet first, toolbar buttons below it (CSS order only). */
+  .app-shell--portal .cx-view-page > .cx-sheet {
+    order: 1;
+  }
+
+  .app-shell--portal .cx-view-page > .cx-view-toolbar {
+    order: 2;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .app-shell--portal .cx-view-toolbar .cx-back-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    color: var(--app-navy);
+    background: var(--app-surface);
+    border: 2px solid var(--app-navy-header);
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .app-shell--portal .cx-view-toolbar .cx-back-link:hover,
+  .app-shell--portal .cx-view-toolbar .cx-back-link:focus {
+    color: var(--app-navy);
+    background: rgba(20, 35, 63, 0.06);
+    text-decoration: none;
+  }
+
+  .app-shell--portal .cx-view-toolbar .cx-toolbar-actions {
+    display: flex;
+    gap: 10px;
+  }
+
+  .app-shell--portal .cx-view-toolbar .cx-toolbar-actions .cx-btn {
+    flex: 1 1 50%;
+    min-height: 44px;
+  }
+
+  /* Sheet fills the canvas between 16px gutters; body text >= 14px. */
+  .app-shell--portal .cx-view-page .cx-sheet {
+    max-width: none;
+    min-height: auto;
+    padding: 24px 16px;
+    border-radius: 20px;
+  }
+
+  .app-shell--portal .cx-sheet-ref {
+    font-size: 14px;
+  }
+
+  .app-shell--portal .cx-sheet-clinician-label {
+    font-size: 14px;
+  }
+
+  .app-shell--portal .cx-sheet-footer p {
+    font-size: 14px;
+  }
+
+  /* Professor confidentiality note (mobile-only markup, P2). */
+  .app-shell--portal .cx-confidentiality {
+    margin: 0;
+    color: #747a87;
+    font-size: 14px;
+    line-height: 1.45;
+  }
 }
 

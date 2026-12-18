@@ -4,7 +4,7 @@
     ViewData["Title"] = "Choose a professor";
 }
 
-<section aria-labelledby="share-certificate-heading">
+<section aria-labelledby="share-certificate-heading" class="st-page">
     <div class="mb-4">
         <h1 id="share-certificate-heading">Share certificate</h1>
         <p class="mb-0">Manage professor sharing for certificate <strong>@Model.ReferenceNo</strong>.</p>
@@ -19,10 +19,10 @@
         <div class="alert alert-danger" role="alert">@error</div>
     }
 
-    <h2 class="h4 mb-3">Shared to professors</h2>
+    <h2 class="h4 mb-3 st-card-heading st-order-1">Shared to professors</h2>
     @if (Model.SharedProfessors.Count == 0)
     {
-        <div class="card border-0 shadow-sm mb-4">
+        <div class="card border-0 shadow-sm mb-4 st-order-1">
             <div class="card-body py-4">
                 <p class="mb-0">This certificate is not shared with any professor.</p>
             </div>
@@ -30,8 +30,8 @@
     }
     else
     {
-        <div class="table-responsive rounded bg-white shadow-sm mb-4">
-            <table class="table table-hover align-middle mb-0">
+        <div class="table-responsive rounded bg-white shadow-sm mb-4 st-order-1">
+            <table class="table table-hover align-middle mb-0 student-table">
                 <caption class="visually-hidden">Professors currently sharing this certificate</caption>
                 <thead>
                     <tr>
@@ -44,13 +44,13 @@
                     @foreach (var professor in Model.SharedProfessors)
                     {
                         <tr>
-                            <td>@professor.FullName</td>
-                            <td class="text-nowrap">@professor.SharedAt.ToString("MMM d, yyyy h:mm tt")</td>
-                            <td class="text-nowrap">
+                            <td data-label="Professor name" class="text-break">@professor.FullName</td>
+                            <td data-label="Date shared" class="text-nowrap st-sub-line st-no-label">@professor.SharedAt.ToString("MMM d, yyyy h:mm tt")</td>
+                            <td data-label="Actions" class="text-nowrap st-no-label">
                                 <form asp-action="Revoke" method="post">
                                     @Html.AntiForgeryToken()
                                     <input type="hidden" name="ShareId" value="@professor.ShareId" />
-                                    <button type="submit" class="btn btn-outline-danger btn-sm">Revoke</button>
+                                    <button type="submit" class="btn btn-outline-danger btn-sm st-btn-revoke">Revoke</button>
                                 </form>
                             </td>
                         </tr>
@@ -60,7 +60,7 @@
         </div>
     }
 
-    <h2 class="h4 mb-3">Share certificate</h2>
+    <h2 class="h4 mb-3 st-card-heading st-order-2">Share certificate</h2>
     @if (Model.IsExpired)
     {
         <div class="alert alert-secondary">
@@ -69,17 +69,17 @@
     }
     else
     {
-        <form asp-action="Share" method="get" class="mb-3 d-flex gap-2" role="search">
+        <form asp-action="Share" method="get" class="mb-3 d-flex gap-2 st-search-row" role="search">
             <input type="hidden" name="id" value="@Model.CertificateId" />
             <label for="search" class="visually-hidden">Search professors by name</label>
             <input id="search" name="search" value="@Model.Search" class="form-control"
                    placeholder="Search by professor name" autocomplete="off" />
-            <button type="submit" class="btn btn-primary">Search</button>
+            <button type="submit" class="btn btn-primary st-btn-search">Search</button>
         </form>
 
         @if (Model.Professors.Count == 0)
         {
-            <div class="card border-0 shadow-sm mb-3">
+            <div class="card border-0 shadow-sm mb-3 st-order-3">
                 <div class="card-body py-4">
                     <h3 class="h5">No professors found</h3>
                     <p class="mb-0">No approved professor is left to share with or matches your search.</p>
@@ -88,8 +88,8 @@
         }
         else
         {
-            <div class="table-responsive rounded bg-white shadow-sm mb-3">
-                <table class="table table-hover align-middle mb-0">
+            <div class="table-responsive rounded bg-white shadow-sm mb-3 st-order-3">
+                <table class="table table-hover align-middle mb-0 student-table">
                     <caption class="visually-hidden">Approved professors available for certificate sharing</caption>
                     <thead>
                         <tr>
@@ -101,13 +101,13 @@
                         @foreach (var professor in Model.Professors)
                         {
                             <tr>
-                                <td>@professor.FullName</td>
-                                <td class="text-nowrap">
+                                <td data-label="Professor name" class="text-break">@professor.FullName</td>
+                                <td data-label="Actions" class="text-nowrap st-no-label">
                                     <form asp-action="Share" method="post">
                                         @Html.AntiForgeryToken()
                                         <input type="hidden" name="CertificateId" value="@Model.CertificateId" />
                                         <input type="hidden" name="ProfessorId" value="@professor.ProfessorId" />
-                                        <button type="submit" class="btn btn-primary btn-sm">Share</button>
+                                        <button type="submit" class="btn btn-primary btn-sm st-btn-share">Share</button>
                                     </form>
                                 </td>
                             </tr>
@@ -118,5 +118,5 @@
         }
     }
 
-    <a asp-action="Certificates" class="btn btn-outline-secondary">Back to certificates</a>
+    <a asp-action="Certificates" class="btn btn-outline-secondary st-back-button st-order-4">Back to certificates</a>
 </section>

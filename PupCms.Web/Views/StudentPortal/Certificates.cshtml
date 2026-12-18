@@ -4,7 +4,7 @@
     ViewData["Title"] = "My certificates";
 }
 
-<section aria-labelledby="certificates-heading">
+<section aria-labelledby="certificates-heading" class="st-page">
     <div class="mb-4">
         <h1 id="certificates-heading">My medical certificates</h1>
         <p class="mb-0">View your clinic-issued certificates and manage professor sharing.</p>
@@ -30,6 +30,8 @@
     }
     else
     {
+        <h2 class="st-card-heading d-sm-none">My Issued Medical Certificates</h2>
+
         <div class="table-responsive rounded bg-white shadow-sm">
             <table class="table table-hover align-middle mb-0 student-table">
                 <caption class="visually-hidden">Your medical certificates and sharing status</caption>
@@ -46,15 +48,29 @@
                 <tbody>
                     @foreach (var certificate in Model.Certificates)
                     {
+                        var isShared = certificate.ShareStatus.StartsWith("Shared", StringComparison.OrdinalIgnoreCase);
                         <tr>
-                            <td data-label="Reference number" class="text-break">@certificate.ReferenceNo</td>
+                            <td data-label="Reference number" data-issued="@certificate.IssuedDate.ToString("MMM d, yyyy")" class="text-break">@certificate.ReferenceNo</td>
                             <td data-label="Issued" class="text-nowrap">@certificate.IssuedDate.ToString("MMM d, yyyy")</td>
                             <td data-label="Excused from" class="text-nowrap">@certificate.ExcusedFrom.ToString("MMM d, yyyy")</td>
                             <td data-label="Excused to" class="text-nowrap">@certificate.ExcusedTo.ToString("MMM d, yyyy")</td>
-                            <td data-label="Share status">@certificate.ShareStatus</td>
+                            <td data-label="Share status" class="st-share st-share--@(isShared ? "shared" : "unshared")">@certificate.ShareStatus</td>
                             <td data-label="Actions" class="text-nowrap">
                                 <a asp-action="CertificateDetails" asp-route-id="@certificate.CertificateId"
-                                   class="btn btn-outline-primary btn-sm me-1">View details</a>
+                                   class="btn btn-outline-primary btn-sm me-1 st-btn-view">
+                                    <span class="d-none d-sm-inline">View details</span>
+                                    <span class="d-sm-none">View</span>
+                                </a>
+                                <a asp-action="DownloadCertificatePdf" asp-route-id="@certificate.CertificateId"
+                                   class="btn btn-outline-primary btn-sm me-1 st-btn-icon d-sm-none" aria-label="Download certificate PDF">
+                                    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"
+                                         fill="none" stroke="currentColor" stroke-width="2"
+                                         stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M12 3v12" />
+                                        <path d="m6 11 6 6 6-6" />
+                                        <path d="M5 21h14" />
+                                    </svg>
+                                </a>
                                 <a asp-action="Share" asp-route-id="@certificate.CertificateId"
                                    class="btn btn-primary btn-sm">Manage shares</a>
                             </td>
