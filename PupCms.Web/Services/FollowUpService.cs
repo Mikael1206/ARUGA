@@ -94,7 +94,8 @@ public sealed class FollowUpService : IFollowUpService
         }
 
         var followUps = await query
-            .OrderBy(followUp => followUp.ScheduledDate)
+            .OrderByDescending(followUp => followUp.CreatedAt)
+            .ThenByDescending(followUp => followUp.FollowUpId)
             .Select(followUp => new FollowUpListItemViewModel
             {
                 FollowUpId = followUp.FollowUpId,
