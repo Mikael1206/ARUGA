@@ -19,6 +19,7 @@ A C# ASP.NET Core MVC web application with patient follow-up monitoring and mana
   <a href="#overview">Overview</a> ·
   <a href="#features">Features</a> ·
   <a href="#quick-start">Quick start</a> ·
+  <a href="#demo-accounts">Demo accounts</a> ·
   <a href="#team">Team</a>
 </p>
 
@@ -151,6 +152,34 @@ The application selects its database provider from the `DatabaseProvider` settin
 4. Set `PupCms.Web` as the startup project and run the application (F5).
 
 The database seeder is intended for fictitious development/demo data. Do not use real clinic records in a development environment.
+
+### Demo accounts
+
+The seeder creates these ready-to-use accounts (all data is fictitious):
+
+| Role | Email | Password | What it can do |
+| :-- | :-- | :-- | :-- |
+| Admin (System Administrator) | `admin@aruga-clinic.com` | `ArugaAdmin@2026!` | Everything: accounts, patients, visits, medicines, follow-ups, certificates, reports, audit log |
+| Professor | `professor1@pupcms.demo` | `PupCmsDemo!2026` | Certificates shared with them |
+| Professor | `professor2@pupcms.demo` | `PupCmsDemo!2026` | Certificates shared with them |
+| Student | `student1@pupcms.demo` … `student5@pupcms.demo` | `PupCmsDemo!2026` | Own follow-ups and certificates, certificate sharing |
+
+Each student account is linked to its patient record by ID number (`2024-00001-MN-0` through `2024-00005-MN-0`), so signing in as `student1@pupcms.demo` shows the follow-ups and certificates of patient `2024-00001-MN-0`.
+
+### Managing the system
+
+A short walkthrough that exercises every module with the seeded data:
+
+1. **Log in as the Admin** (`admin@aruga-clinic.com`) and open the dashboard — it shows due-today, upcoming, overdue follow-ups, low-stock medicines, and pending account approvals.
+2. **Approve accounts (Admin):** when a new user registers, approve or reject the account, and activate or deactivate existing ones, from the account management page.
+3. **Manage patients (Admin):** add, search (by name or ID number), edit, and delete patient records under Patients.
+4. **Record a visit (Admin):** open a patient, document the complaint, vital signs, assessment, and action taken, then dispense medicines — stock is deducted automatically.
+5. **Schedule a follow-up (Admin):** from the visit, schedule a follow-up with date, reason, instructions, and clinician. Record outcomes (recovered / needs another follow-up), reschedule, or cancel with a reason. Follow-ups past their date are marked **Missed** automatically.
+6. **Issue a certificate (Admin):** from the visit, issue a medical certificate with a reference number and excused dates, then open its printable view.
+7. **Manage medicines (Admin):** add or edit medicines; the dashboard flags low-stock (at or below reorder level) and near-expiry items.
+8. **Reports and audit log (Admin):** review follow-up completion and missed-follow-up reports, visits per college, and top complaints; check who viewed or changed records in the audit log.
+9. **Log in as a Student** (`student1@pupcms.demo`) and open **My follow-ups** to see scheduled appointments and instructions, then open **My certificates** and share one with `professor1@pupcms.demo` — or revoke the share.
+10. **Log in as a Professor** (`professor1@pupcms.demo`) to see only the certificates shared with that professor, searchable by student name, each marked *Issued by PUP Clinic*.
 
 ## Architecture and data
 
