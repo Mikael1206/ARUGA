@@ -29,7 +29,10 @@
                 </div>
                 <span asp-validation-for="Filter.To" class="text-danger"></span>
             </div>
-            <button type="submit" class="rp-btn rp-btn-primary">Update date range</button>
+            <div class="rp-filter-group rp-filter-actions">
+                <span class="rp-filter-label rp-filter-label-spacer" aria-hidden="true">&nbsp;</span>
+                <button type="submit" class="rp-btn rp-btn-primary">Update date range</button>
+            </div>
         </div>
     </form>
     <div asp-validation-summary="All" class="text-danger mb-3"></div>

@@ -3872,6 +3872,8 @@ table.ad-audit-paged tbody tr.ad-row-alt td {
   flex-wrap: wrap;
   gap: 16px;
   align-items: flex-end;
+  width: 100%;
+  max-width: 780px;
 }
 
 .rp-filter-group {
@@ -3879,7 +3881,15 @@ table.ad-audit-paged tbody tr.ad-row-alt td {
   flex-direction: column;
   gap: 8px;
   min-width: 0;
-  width: clamp(14rem, 22vw, 19rem);
+  flex: 1 1 0;
+  max-width: 260px;
+}
+
+.rp-filter-actions {
+  flex: 0 0 auto;
+  max-width: none;
+  min-width: 0;
+  width: auto;
 }
 
 .rp-filter-label {
@@ -3888,6 +3898,12 @@ table.ad-audit-paged tbody tr.ad-row-alt td {
   font-size: 18px;
   font-weight: 500;
   line-height: 23px;
+}
+
+.rp-filter-label-spacer {
+  visibility: hidden;
+  user-select: none;
+  pointer-events: none;
 }
 
 .rp-filter-date-wrap {
@@ -3954,7 +3970,7 @@ table.ad-audit-paged tbody tr.ad-row-alt td {
 }
 
 .rp-btn-primary {
-  height: 42px;
+  height: 50px;
   background: #075cd8;
   border-color: #075cd8;
   color: #ffffff;
