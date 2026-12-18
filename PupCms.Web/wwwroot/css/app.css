@@ -6194,3 +6194,199 @@ table.ad-audit-paged tbody tr.ad-row-alt td {
   }
 }
 
+/* ==================================================================
+   MOBILE PORTAL PASS: student + professor
+   Every rule below lives inside `@media screen and (max-width:
+   575.98px)` and is scoped with `.app-shell--portal`, a body class
+   only Student and Professor users get (_Layout.cshtml). Nothing
+   here can affect admin/clinician pages, and nothing applies at
+   >= 576px, so desktop/tablet output is unchanged. Existing rules
+   were not edited; conflicts with earlier phone rules (search-form
+   stacking, .student-table stacking) are overridden here with higher
+   specificity inside this block only.
+   ================================================================== */
+
+@media screen and (max-width: 575.98px) {
+
+  /* --- 1. Shell: compact header ---------------------------------- */
+
+  .app-shell--portal .app-header,
+  .app-shell--portal .app-header .navbar {
+    height: 56px;
+    min-height: 56px;
+  }
+
+  .app-shell--portal .app-header-inner {
+    padding: 0 12px 0 16px;
+  }
+
+  /* Figma has no hamburger on the portal phones; navigation moves to
+     the fixed bottom tab bar, log out to the account dropdown. */
+  .app-shell--portal .app-mobile-menu {
+    display: none;
+  }
+
+  .app-shell--portal .app-brand {
+    gap: 8px;
+  }
+
+  .app-shell--portal .app-brand-mark {
+    width: 44px;
+    height: 40px;
+  }
+
+  .app-shell--portal .app-brand-logo {
+    width: 36px;
+    height: 28px;
+  }
+
+  .app-shell--portal .app-brand-name {
+    font-size: 24px;
+  }
+
+  /* --- 2. Header account menu (Figma gap: log out) --------------- */
+
+  .app-shell--portal .app-header-end {
+    display: flex;
+    align-items: center;
+  }
+
+  .app-shell--portal .app-account-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    color: var(--app-on-navy);
+    background: transparent;
+    border: 0;
+    border-radius: 50%;
+  }
+
+  .app-shell--portal .app-account-btn:hover,
+  .app-shell--portal .app-account-btn:focus {
+    color: var(--app-on-navy);
+    background: rgba(255, 255, 255, 0.12);
+  }
+
+  .app-shell--portal .app-account-menu {
+    min-width: 230px;
+    padding: 14px 16px 16px;
+    border-radius: var(--app-radius-button);
+  }
+
+  .app-shell--portal .app-account-menu .app-user-name {
+    color: var(--app-ink);
+  }
+
+  .app-shell--portal .app-account-menu .app-user-role {
+    color: #516078;
+  }
+
+  .app-shell--portal .app-account-menu .app-user-logout {
+    min-height: 44px;
+    margin-top: 10px;
+    color: var(--app-navy);
+    border-color: var(--app-navy);
+  }
+
+  .app-shell--portal .app-account-menu .app-user-logout:hover,
+  .app-shell--portal .app-account-menu .app-user-logout:focus {
+    color: var(--app-navy);
+    background: rgba(20, 35, 63, 0.08);
+  }
+
+  /* --- 3. Fixed bottom tab bar (role-based, 1-2 tabs) ------------- */
+
+  .app-shell--portal .app-tabbar {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 1030;
+    display: flex;
+    justify-content: center;
+    height: 76px;
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+    background: var(--app-surface);
+    box-shadow: 0 -3px 4px rgba(0, 0, 0, 0.25);
+  }
+
+  .app-shell--portal .app-tabbar-list {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .app-shell--portal .app-tabbar-item {
+    margin: 0;
+  }
+
+  .app-shell--portal .app-tabbar-link {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    width: 92px;
+    height: 56px;
+    padding: 4px 0;
+    color: var(--app-navy);
+    border-radius: 10px;
+    text-decoration: none;
+  }
+
+  .app-shell--portal .app-tabbar-link:hover,
+  .app-shell--portal .app-tabbar-link:focus {
+    color: var(--app-navy);
+    background: rgba(20, 35, 63, 0.08);
+  }
+
+  .app-shell--portal .app-tabbar-link .app-nav-icon {
+    background-color: var(--app-navy);
+  }
+
+  .app-shell--portal .app-tabbar-label {
+    color: var(--app-navy);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.1;
+  }
+
+  .app-shell--portal .app-tabbar-link.active {
+    color: var(--app-on-navy);
+    background: var(--app-navy-header);
+  }
+
+  .app-shell--portal .app-tabbar-link.active .app-nav-icon {
+    background-color: var(--app-on-navy);
+  }
+
+  .app-shell--portal .app-tabbar-link.active .app-tabbar-label {
+    color: var(--app-on-navy);
+  }
+
+  /* --- 4. Main canvas + institution footer ------------------------ */
+
+  /* Bottom padding clears the fixed tab bar (76px) plus the home
+     indicator safe area so no content hides behind the bar. */
+  .app-shell--portal .app-main {
+    padding: 16px 16px calc(92px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .app-shell--portal .app-portal-footer {
+    margin-top: 28px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(20, 35, 63, 0.15);
+  }
+
+  .app-shell--portal .app-portal-footer-text {
+    margin: 0;
+    color: #516078;
+    font-size: var(--app-font-size-small);
+    line-height: 1.35;
+  }
+}
+

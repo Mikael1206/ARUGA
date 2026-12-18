@@ -1,4 +1,10 @@
 <!DOCTYPE html>
+@{
+    // Portal-only mobile shell extras (bottom tab bar, header account
+    // menu, institution footer) are rendered for Student/Professor
+    // users; admin and clinician pages keep the exact previous markup.
+    var isPortalUser = User.IsInRole(AppRoles.Student) || User.IsInRole(AppRoles.Professor);
+}
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -9,7 +15,7 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/app.css" asp-append-version="true" />
 </head>
-<body class="clinic-layout app-shell app-shell--expanded">
+<body class="clinic-layout app-shell app-shell--expanded@(isPortalUser ? " app-shell--portal" : string.Empty)">
     <header class="clinic-header app-header d-print-none">
         <nav class="navbar app-navbar" aria-label="Application header">
             <div class="app-header-inner">
@@ -28,6 +34,24 @@
                         <span class="app-brand-name">ARUGA</span>
                     </a>
                 </div>
+                @if (isPortalUser)
+                {
+                    <div class="app-header-end d-sm-none d-print-none">
+                        <button class="app-account-btn" type="button"
+                                data-bs-toggle="dropdown" data-bs-auto-close="true"
+                                aria-expanded="false" aria-label="Open account menu">
+                            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"
+                                 fill="none" stroke="currentColor" stroke-width="2"
+                                 stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="8" r="4" />
+                                <path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5" />
+                            </svg>
+                        </button>
+                        <div class="dropdown-menu dropdown-menu-end app-account-menu">
+                            @await Component.InvokeAsync("UserMenu")
+                        </div>
+                    </div>
+                }
             </div>
         </nav>
     </header>
@@ -58,9 +82,20 @@
             </aside>
             <main id="main-content" class="clinic-main app-main">
                 @RenderBody()
+                @if (isPortalUser)
+                {
+                    <footer class="app-portal-footer d-sm-none d-print-none">
+                        <p class="app-portal-footer-text">Polytechnic University of the Philippines - Manila. Medical Services</p>
+                    </footer>
+                }
             </main>
         </div>
     </div>
+
+    @if (isPortalUser)
+    {
+        @await Component.InvokeAsync("MobileTabBar")
+    }
 
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/app-shell.js" asp-append-version="true"></script>
