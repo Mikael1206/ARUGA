@@ -3854,7 +3854,7 @@ table.ad-audit-paged tbody tr.ad-row-alt td {
 .rp-page {
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: 12px;
 }
 
 .rp-title {
@@ -3864,11 +3864,6 @@ table.ad-audit-paged tbody tr.ad-row-alt td {
   font-size: 40px;
   font-weight: 700;
   line-height: 0.956;
-}
-
-/* Pull the report cards closer to the filter row */
-.rp-grid {
-  margin-top: -6px;
 }
 
 /* Filter row */
