@@ -19,6 +19,7 @@ A C# ASP.NET Core MVC web application with patient follow-up monitoring and mana
   <a href="#overview">Overview</a> ·
   <a href="#features">Features</a> ·
   <a href="#quick-start">Quick start</a> ·
+  <a href="#demo-accounts">Demo accounts</a> ·
   <a href="#team">Team</a>
 </p>
 
@@ -37,30 +38,40 @@ Its Patient Follow-Up Monitoring and Management module lets clinic personnel sch
 
 <h2>Screenshots</h2>
 
-<p align="center">
-
-  <img src="./PupCms.Web/wwwroot/images/aruga-login-page.png"
-       alt="ARUGA Login Screen"
-       width="85%">
-
-  <br>
-
-  <img src="./PupCms.Web/wwwroot/images/aruga-dashboard.png"
-       alt="ARUGA Dashboard"
-       width="85%">
-
-  <br>
-
-  <img src="./PupCms.Web/wwwroot/images/aruga-medicines.png"
-       alt="ARUGA Medicines Page"
-       width="85%">
-
-  <br>
-
-  <img src="./PupCms.Web/wwwroot/images/aruga-certificates.png"
-       alt="ARUGA Certificates Page"
-       width="85%">
-</p>
+<table>
+  <tr>
+    <td align="center"><img src="./PupCms.Web/wwwroot/images/aruga-login-page.png" alt="ARUGA login screen" width="100%"><br><b>Login</b></td>
+    <td align="center"><img src="./PupCms.Web/wwwroot/images/aruga-create-account.png" alt="ARUGA registration screen" width="100%"><br><b>Create your account</b></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="./PupCms.Web/wwwroot/images/aruga-dashboard.png" alt="ARUGA admin dashboard" width="100%"><br><b>Admin dashboard</b></td>
+    <td align="center"><img src="./PupCms.Web/wwwroot/images/aruga-patients-page.png" alt="ARUGA patients page" width="100%"><br><b>Patients</b></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="./PupCms.Web/wwwroot/images/aruga-visits-page.png" alt="ARUGA visits page" width="100%"><br><b>Visits</b></td>
+    <td align="center"><img src="./PupCms.Web/wwwroot/images/aruga-follow-ups-page.png" alt="ARUGA follow-ups page" width="100%"><br><b>Follow-up monitoring</b></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="./PupCms.Web/wwwroot/images/aruga-medcert-page.png" alt="ARUGA medical certificates page" width="100%"><br><b>Medical certificates</b></td>
+    <td align="center"><img src="./PupCms.Web/wwwroot/images/aruga-medicines-page.png" alt="ARUGA medicines page" width="100%"><br><b>Medicines</b></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="./PupCms.Web/wwwroot/images/aruga-accounts-page.png" alt="ARUGA account management page" width="100%"><br><b>Account management</b></td>
+    <td align="center"><img src="./PupCms.Web/wwwroot/images/aruga-admin-users-page.png" alt="ARUGA admin accounts page" width="100%"><br><b>Admin users</b></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="./PupCms.Web/wwwroot/images/aruga-reports-page.png" alt="ARUGA reports page" width="100%"><br><b>Reports</b></td>
+    <td align="center"><img src="./PupCms.Web/wwwroot/images/aruga-audit-log-page.png" alt="ARUGA audit log page" width="100%"><br><b>Audit log</b></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="./PupCms.Web/wwwroot/images/aruga-student-follow-up.png" alt="ARUGA student portal: my follow-ups" width="45%"><br><b>Student portal — My follow-ups</b></td>
+    <td align="center"><img src="./PupCms.Web/wwwroot/images/aruga-student-medcert.png" alt="ARUGA student portal: my medical certificates" width="45%"><br><b>Student portal — My certificates</b></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="./PupCms.Web/wwwroot/images/aruga-professor-shared-medcert.png" alt="ARUGA professor portal: shared certificates" width="45%"><br><b>Professor portal — Shared certificates</b></td>
+    <td></td>
+  </tr>
+</table>
 
 
 ## Features
@@ -120,12 +131,27 @@ Its Patient Follow-Up Monitoring and Management module lets clinic personnel sch
 
 - Visual Studio 2022 with the **ASP.NET and web development** workload
 - .NET SDK compatible with the project
-- SQL Server LocalDB (included with Visual Studio) and Git
+- SQL Server (LocalDB included with Visual Studio, or a SQL Server container) and Git
+
+### SQL Server setup
+
+The development configuration in `appsettings.Development.json` expects SQL Server at `localhost,1433`. Either point it at LocalDB (`(localdb)\MSSQLLocalDB`) as described below, or start a container that matches the checked-in connection string:
+
+```bash
+docker run -e "ACCEPT_EULA=Y" -e "MSSQL_SA_PASSWORD=YourStrong@Password123" -p 1433:1433 -d mcr.microsoft.com/mssql/server:2022-latest
+```
+
+### Database provider
+
+The application selects its database provider from the `DatabaseProvider` setting:
+
+- **Development and grading demos** use `appsettings.Development.json`, which defaults to **SQL Server** (`PupCmsDb` on `localhost,1433`) — data persists in SQL Server and can be inspected in SSMS.
+- The default `appsettings.json` falls back to **SQLite** (`PupCms.db`) only so the Render cloud demo deployment starts without a SQL Server instance.
 
 ### Run locally
 
 1. Clone the repository and open `PupCms.Web/PupCms.Web.csproj` in Visual Studio.
-2. Configure the development connection string in `PupCms.Web/appsettings.Development.json` to use LocalDB (`(localdb)\MSSQLLocalDB`). Keep credentials and secrets out of source control.
+2. Configure the development connection string in `PupCms.Web/appsettings.Development.json` — see [SQL Server setup](#sql-server-setup) for the LocalDB and container options. Keep credentials and secrets out of source control.
 3. In Visual Studio's **Package Manager Console**, select `PupCms.Web` as the default project and run:
 
    ```powershell
@@ -136,6 +162,34 @@ Its Patient Follow-Up Monitoring and Management module lets clinic personnel sch
 4. Set `PupCms.Web` as the startup project and run the application (F5).
 
 The database seeder is intended for fictitious development/demo data. Do not use real clinic records in a development environment.
+
+### Demo accounts
+
+The seeder creates these ready-to-use accounts (all data is fictitious):
+
+| Role | Email | Password | What it can do |
+| :-- | :-- | :-- | :-- |
+| Admin (System Administrator) | `admin@aruga-clinic.com` | `ArugaAdmin@2026!` | Everything: accounts, patients, visits, medicines, follow-ups, certificates, reports, audit log |
+| Professor | `professor1@pupcms.demo` | `PupCmsDemo!2026` | Certificates shared with them |
+| Professor | `professor2@pupcms.demo` | `PupCmsDemo!2026` | Certificates shared with them |
+| Student | `student1@pupcms.demo` … `student5@pupcms.demo` | `PupCmsDemo!2026` | Own follow-ups and certificates, certificate sharing |
+
+Each student account is linked to its patient record by ID number (`2024-00001-MN-0` through `2024-00005-MN-0`), so signing in as `student1@pupcms.demo` shows the follow-ups and certificates of patient `2024-00001-MN-0`.
+
+### Managing the system
+
+A short walkthrough that exercises every module with the seeded data:
+
+1. **Log in as the Admin** (`admin@aruga-clinic.com`) and open the dashboard — it shows due-today, upcoming, overdue follow-ups, low-stock medicines, and pending account approvals.
+2. **Approve accounts (Admin):** when a new user registers, approve or reject the account, and activate or deactivate existing ones, from the account management page.
+3. **Manage patients (Admin):** add, search (by name or ID number), edit, and delete patient records under Patients.
+4. **Record a visit (Admin):** open a patient, document the complaint, vital signs, assessment, and action taken, then dispense medicines — stock is deducted automatically.
+5. **Schedule a follow-up (Admin):** from the visit, schedule a follow-up with date, reason, instructions, and clinician. Record outcomes (recovered / needs another follow-up), reschedule, or cancel with a reason. Follow-ups past their date are marked **Missed** automatically.
+6. **Issue a certificate (Admin):** from the visit, issue a medical certificate with a reference number and excused dates, then open its printable view.
+7. **Manage medicines (Admin):** add or edit medicines; the dashboard flags low-stock (at or below reorder level) and near-expiry items.
+8. **Reports and audit log (Admin):** review follow-up completion and missed-follow-up reports, visits per college, and top complaints; check who viewed or changed records in the audit log.
+9. **Log in as a Student** (`student1@pupcms.demo`) and open **My follow-ups** to see scheduled appointments and instructions, then open **My certificates** and share one with `professor1@pupcms.demo` — or revoke the share.
+10. **Log in as a Professor** (`professor1@pupcms.demo`) to see only the certificates shared with that professor, searchable by student name, each marked *Issued by PUP Clinic*.
 
 ## Architecture and data
 
@@ -160,7 +214,7 @@ PupCms.Web/
   ViewModels/    form and page models
   Views/         Razor views
   wwwroot/       CSS, JavaScript, fonts, and static assets
-PupCms.Tests/    xUnit tests
+PupCms.Tests/    NUnit tests
 ```
 
 ## Development workflow
