@@ -5718,3 +5718,74 @@ table.ad-audit-paged tbody tr.ad-row-alt td {
     flex-wrap: wrap;
   }
 }
+
+/* --- Area: student portal Bootstrap tables ------------------ */
+
+@media screen and (max-width: 575.98px) {
+  /* Wide student tables (My follow-ups, My certificates) stack into
+     one record card per row so no column is crushed or pushed behind
+     a horizontal scroll on phones. */
+  .student-table thead {
+    display: none;
+  }
+
+  .student-table,
+  .student-table tbody,
+  .student-table tr,
+  .student-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .student-table tbody {
+    padding: 4px 0 0;
+  }
+
+  .student-table tr {
+    margin: 0 0 12px;
+    border: 1px solid #dee2e6;
+    border-radius: 10px;
+    background: #fff;
+    overflow: hidden;
+  }
+
+  .student-table tr:last-child {
+    margin-bottom: 0;
+  }
+
+  .student-table td {
+    padding: 8px 14px;
+    border: 0;
+    white-space: normal;
+    text-align: left;
+  }
+
+  .student-table td + td {
+    border-top: 1px solid #f1f5f9;
+  }
+
+  /* Column name shown above each value. */
+  .student-table td::before {
+    display: block;
+    margin-bottom: 2px;
+    font-family: var(--app-font-ui, inherit);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 16px;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    color: #64748b;
+    content: attr(data-label);
+  }
+
+  /* Certificate action buttons stay tappable and wrap instead of
+     being clipped by the record card edge. */
+  .student-table td .btn {
+    margin-top: 2px;
+  }
+
+  .student-table td .btn + .btn {
+    margin-left: 0;
+  }
+}
+

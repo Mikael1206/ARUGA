@@ -22,7 +22,7 @@
     else
     {
         <div class="table-responsive rounded bg-white shadow-sm">
-            <table class="table table-hover align-middle mb-0">
+            <table class="table table-hover align-middle mb-0 student-table">
                 <caption class="visually-hidden">Your follow-up appointments</caption>
                 <thead>
                     <tr>
@@ -37,11 +37,11 @@
                     @foreach (var followUp in Model.FollowUps)
                     {
                         <tr>
-                            <td class="text-nowrap">@followUp.ScheduledDate.ToString("MMM d, yyyy h:mm tt")</td>
-                            <td>@followUp.Status</td>
-                            <td class="text-break">@followUp.Reason</td>
-                            <td class="text-break">@followUp.Instructions</td>
-                            <td class="text-nowrap">
+                            <td data-label="Date" class="text-nowrap">@followUp.ScheduledDate.ToString("MMM d, yyyy h:mm tt")</td>
+                            <td data-label="Status">@followUp.Status</td>
+                            <td data-label="Reason" class="text-break">@followUp.Reason</td>
+                            <td data-label="Instructions" class="text-break">@followUp.Instructions</td>
+                            <td data-label="Actions" class="text-nowrap">
                                 <a asp-action="FollowUpDetails" asp-route-id="@followUp.FollowUpId">
                                     View details
                                 </a>

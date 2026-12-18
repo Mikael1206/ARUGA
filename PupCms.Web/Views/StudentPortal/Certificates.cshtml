@@ -31,7 +31,7 @@
     else
     {
         <div class="table-responsive rounded bg-white shadow-sm">
-            <table class="table table-hover align-middle mb-0">
+            <table class="table table-hover align-middle mb-0 student-table">
                 <caption class="visually-hidden">Your medical certificates and sharing status</caption>
                 <thead>
                     <tr>
@@ -47,12 +47,12 @@
                     @foreach (var certificate in Model.Certificates)
                     {
                         <tr>
-                            <td class="text-break">@certificate.ReferenceNo</td>
-                            <td class="text-nowrap">@certificate.IssuedDate.ToString("MMM d, yyyy")</td>
-                            <td class="text-nowrap">@certificate.ExcusedFrom.ToString("MMM d, yyyy")</td>
-                            <td class="text-nowrap">@certificate.ExcusedTo.ToString("MMM d, yyyy")</td>
-                            <td>@certificate.ShareStatus</td>
-                            <td class="text-nowrap">
+                            <td data-label="Reference number" class="text-break">@certificate.ReferenceNo</td>
+                            <td data-label="Issued" class="text-nowrap">@certificate.IssuedDate.ToString("MMM d, yyyy")</td>
+                            <td data-label="Excused from" class="text-nowrap">@certificate.ExcusedFrom.ToString("MMM d, yyyy")</td>
+                            <td data-label="Excused to" class="text-nowrap">@certificate.ExcusedTo.ToString("MMM d, yyyy")</td>
+                            <td data-label="Share status">@certificate.ShareStatus</td>
+                            <td data-label="Actions" class="text-nowrap">
                                 <a asp-action="CertificateDetails" asp-route-id="@certificate.CertificateId"
                                    class="btn btn-outline-primary btn-sm me-1">View details</a>
                                 <a asp-action="Share" asp-route-id="@certificate.CertificateId"
