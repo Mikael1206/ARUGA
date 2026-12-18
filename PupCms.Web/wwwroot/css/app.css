@@ -5336,3 +5336,157 @@ table.ad-audit-paged tbody tr.ad-row-alt td {
   }
 }
 
+
+/* ============================================================
+   RESPONSIVE PASS: additive overrides only
+   -----------------------------------------------------------
+   Every rule below sits inside a @media screen query at one of
+   the approved breakpoints (1199.98 / 991.98 / 767.98 / 575.98 /
+   399.98). Nothing applies at 1200px and wider, so the approved
+   desktop design is never altered. No !important, no inline
+   styles, no print rules (site.css keeps those).
+   ============================================================ */
+
+/* --- Area 1: shell, header, sidebar offcanvas, page titles -- */
+
+@media screen and (max-width: 991.98px) {
+  /* Offcanvas uses 100dvh (with 100vh fallback) so mobile browser
+     chrome does not clip a tall menu. */
+  .app-sidebar.offcanvas-start {
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100vh;
+    max-height: 100dvh;
+  }
+
+  /* Reduce main content side padding on tablets / small laptops
+     so the content area does not feel narrow at 1024px. */
+  .app-main {
+    padding: 20px 20px 24px;
+  }
+
+  /* Page titles scale down on tablets. */
+  .app-page .app-page-title,
+  .ad-page-title,
+  .md-page-title,
+  .vs-page-title,
+  .rp-title,
+  .fu-page-title,
+  .cx-page-title {
+    font-size: 32px;
+  }
+
+  .fu-page-title {
+    line-height: 42px;
+  }
+}
+
+@media screen and (max-width: 767.98px) {
+  /* Main content padding tightens on phones. */
+  .app-main {
+    padding: 16px 16px 20px;
+  }
+
+  /* Page titles shrink further on phones. */
+  .app-page .app-page-title,
+  .ad-page-title,
+  .md-page-title,
+  .vs-page-title,
+  .rp-title,
+  .fu-page-title,
+  .cx-page-title {
+    font-size: 28px;
+  }
+
+  .fu-page-title {
+    line-height: 36px;
+  }
+}
+
+@media screen and (max-width: 575.98px) {
+  /* Header padding tightens so the brand and menu button fit. */
+  .app-header-inner {
+    padding: 0 16px;
+  }
+
+  /* Brand mark and wordmark scale down on phones. */
+  .app-brand-name {
+    font-size: 24px;
+  }
+
+  .app-brand-mark {
+    width: 44px;
+    height: 39px;
+  }
+
+  .app-brand-logo {
+    width: 36px;
+    height: 28px;
+  }
+
+  /* Main content padding tightens on small phones. */
+  .app-main {
+    padding: 14px 12px 18px;
+  }
+
+  /* Page titles shrink to their smallest size. */
+  .app-page .app-page-title,
+  .ad-page-title,
+  .md-page-title,
+  .vs-page-title,
+  .rp-title,
+  .fu-page-title,
+  .cx-page-title {
+    font-size: 24px;
+  }
+
+  .fu-page-title {
+    line-height: 30px;
+  }
+
+  /* Page title + action button rows wrap cleanly. */
+  .app-page-head,
+  .cx-page-head {
+    gap: 12px;
+  }
+
+  .app-page-actions {
+    width: 100%;
+  }
+}
+
+@media screen and (max-width: 399.98px) {
+  /* Header padding tightens on the smallest phones. */
+  .app-header-inner {
+    padding: 0 12px;
+  }
+
+  /* Brand wordmark shrinks to fit a 320px screen. */
+  .app-brand-name {
+    font-size: 20px;
+  }
+
+  .app-brand {
+    gap: 6px;
+  }
+
+  /* Main content padding tightens to the minimum. */
+  .app-main {
+    padding: 12px 10px 16px;
+  }
+
+  /* Page titles fit the smallest screens. */
+  .app-page .app-page-title,
+  .ad-page-title,
+  .md-page-title,
+  .vs-page-title,
+  .rp-title,
+  .fu-page-title,
+  .cx-page-title {
+    font-size: 22px;
+  }
+
+  .fu-page-title {
+    line-height: 28px;
+  }
+}
