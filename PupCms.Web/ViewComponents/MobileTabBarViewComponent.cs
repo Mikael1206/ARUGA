@@ -30,11 +30,37 @@ public sealed class MobileTabBarViewComponent : ViewComponent
             Text = item.Text,
             Controller = item.Controller,
             Action = item.Action,
-            IsActive = string.Equals(item.Controller, currentController, StringComparison.OrdinalIgnoreCase)
-                && (items.Count(candidate => string.Equals(candidate.Controller, item.Controller, StringComparison.OrdinalIgnoreCase)) == 1
-                    || string.Equals(item.Action, currentAction, StringComparison.OrdinalIgnoreCase))
+            IsActive = IsActive(item, items, currentController, currentAction)
         });
 
         return View(model);
+    }
+
+    // Section-level highlighting for the tab bar: detail and action
+    // pages belong to their section tab (FollowUpDetails -> My
+    // follow-ups; CertificateDetails/Share -> My certificates), which
+    // matches the mobile frames where the section tile stays active.
+    private static bool IsActive(
+        NavigationMenuItem item,
+        IReadOnlyList<NavigationMenuItem> items,
+        string? currentController,
+        string? currentAction)
+    {
+        if (!string.Equals(item.Controller, currentController, StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        if (items.Count(candidate => string.Equals(candidate.Controller, item.Controller, StringComparison.OrdinalIgnoreCase)) == 1)
+        {
+            return true;
+        }
+
+        return item.Action switch
+        {
+            "FollowUps" => currentAction is "FollowUps" or "FollowUpDetails",
+            "Certificates" => currentAction is "Certificates" or "CertificateDetails" or "Share",
+            _ => string.Equals(item.Action, currentAction, StringComparison.OrdinalIgnoreCase)
+        };
     }
 }

@@ -6217,6 +6217,8 @@ table.ad-audit-paged tbody tr.ad-row-alt td {
   }
 
   .app-shell--portal .app-header-inner {
+    flex: 1 1 auto;
+    width: 100%;
     padding: 0 12px 0 16px;
   }
 
@@ -6330,9 +6332,9 @@ table.ad-audit-paged tbody tr.ad-row-alt td {
     align-items: center;
     justify-content: center;
     gap: 3px;
-    width: 92px;
+    min-width: 92px;
     height: 56px;
-    padding: 4px 0;
+    padding: 4px 12px;
     color: var(--app-navy);
     border-radius: 10px;
     text-decoration: none;
@@ -6353,6 +6355,7 @@ table.ad-audit-paged tbody tr.ad-row-alt td {
     font-size: 12px;
     font-weight: 700;
     line-height: 1.1;
+    white-space: nowrap;
   }
 
   .app-shell--portal .app-tabbar-link.active {
@@ -6500,9 +6503,9 @@ table.ad-audit-paged tbody tr.ad-row-alt td {
   /* Hiding the Reason cell loses data unless it is carried elsewhere;
      data-reason is added to the Date cell in the view. */
 
-  /* Status pills reuse the app-status token palette. */
-  .app-shell--portal .student-table td.st-status,
-  .app-shell--portal dd.st-status {
+  /* Status pills reuse the app-status token palette. The pill is the
+     inner span; the td keeps its generated column label above it. */
+  .app-shell--portal .st-pill {
     display: inline-block;
     width: auto;
     max-width: 100%;
@@ -6513,10 +6516,6 @@ table.ad-audit-paged tbody tr.ad-row-alt td {
     font-weight: 500;
     line-height: 1.4;
     text-align: center;
-  }
-
-  .app-shell--portal .student-table td.st-status::before {
-    display: none;
   }
 
   .app-shell--portal .st-status--scheduled {
@@ -6622,51 +6621,51 @@ table.ad-audit-paged tbody tr.ad-row-alt td {
     padding: 16px;
   }
 
-  /* Label/value rows: label left (navy bold), value right (ink). */
+  /* Label/value rows stack on phones (Bootstrap's dl.row is a flex
+     container, so each dt/dd pair is forced onto its own line). */
   .app-shell--portal .st-detail-card dl.row {
-    row-gap: 14px;
+    row-gap: 12px;
     margin: 0;
   }
 
-  .app-shell--portal .st-detail-card dt.col-sm-3,
-  .app-shell--portal .st-detail-card dd.col-sm-9 {
-    flex: 0 0 auto;
-    width: auto;
-    max-width: 50%;
-  }
-
   .app-shell--portal .st-detail-card dt.col-sm-3 {
+    flex: 0 0 100%;
+    max-width: 100%;
     padding: 0;
     color: var(--app-navy);
-    font-size: 15px;
+    font-size: 13px;
     font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
   }
 
   .app-shell--portal .st-detail-card dd.col-sm-9 {
-    margin-left: auto;
+    flex: 0 0 100%;
+    max-width: 100%;
+    margin: 0;
     padding: 0;
     color: #2b374d;
     font-size: 15px;
-    text-align: right;
+    line-height: 1.45;
   }
 
   .app-shell--portal .st-detail-card dd.col-sm-9 .mb-0 {
-    text-align: right;
+    margin: 0;
   }
 
-  /* --- 8. S3: my medical certificates ----------------------------- */
+  /* --- 8. S3: my medical certificates (st-certs-page only) -------- */
 
   /* Reference + issued merge into one stack; the Issued cell is
      carried into the Reference cell through data-issued. */
-  .app-shell--portal .student-table td[data-label="Reference number"] {
+  .app-shell--portal .st-certs-page .student-table td[data-label="Reference number"] {
     padding-bottom: 2px;
   }
 
-  .app-shell--portal .student-table td[data-label="Reference number"]::before {
+  .app-shell--portal .st-certs-page .student-table td[data-label="Reference number"]::before {
     content: "Reference No. / Issued";
   }
 
-  .app-shell--portal .student-table td[data-label="Reference number"]::after {
+  .app-shell--portal .st-certs-page .student-table td[data-label="Reference number"]::after {
     content: attr(data-issued);
     display: block;
     margin-top: 2px;
@@ -6674,20 +6673,16 @@ table.ad-audit-paged tbody tr.ad-row-alt td {
     line-height: 1.35;
   }
 
-  .app-shell--portal .student-table td[data-label="Issued"],
-  .app-shell--portal .student-table td[data-label="Excused from"],
-  .app-shell--portal .student-table td[data-label="Excused to"] {
+  .app-shell--portal .st-certs-page .student-table td[data-label="Issued"],
+  .app-shell--portal .st-certs-page .student-table td[data-label="Excused from"],
+  .app-shell--portal .st-certs-page .student-table td[data-label="Excused to"] {
     display: none;
   }
 
-  .app-shell--portal .student-table td[data-label="Share status"]::before {
-    content: "Shared status";
-  }
-
-  /* Share pills reuse the cx-pill token family. */
-  .app-shell--portal .student-table td.st-share {
+  /* Share pills reuse the cx-pill token family; the td keeps the
+     "Shared status" label, the span carries the pill. */
+  .app-shell--portal .st-certs-page .st-share {
     display: inline-block;
-    width: auto;
     max-width: 100%;
     padding: 4px 12px;
     border: 1px solid transparent;
@@ -6695,11 +6690,6 @@ table.ad-audit-paged tbody tr.ad-row-alt td {
     font-size: 13px;
     font-weight: 500;
     line-height: 1.4;
-  }
-
-  .app-shell--portal .student-table td.st-share::before {
-    display: block;
-    margin-bottom: 4px;
   }
 
   .app-shell--portal .st-share--shared {
@@ -6715,17 +6705,17 @@ table.ad-audit-paged tbody tr.ad-row-alt td {
   }
 
   /* Action row: icon download button + View + Manage shares. */
-  .app-shell--portal .student-table td[data-label="Actions"] {
+  .app-shell--portal .st-certs-page .student-table td[data-label="Actions"] {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
   }
 
-  .app-shell--portal .student-table td[data-label="Actions"]::before {
-    display: none;
+  .app-shell--portal .st-certs-page .student-table td[data-label="Actions"]::before {
+    flex: 0 0 100%;
   }
 
-  .app-shell--portal .student-table td[data-label="Actions"] .btn {
+  .app-shell--portal .st-certs-page .student-table td[data-label="Actions"] .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -6738,27 +6728,27 @@ table.ad-audit-paged tbody tr.ad-row-alt td {
     white-space: nowrap;
   }
 
-  .app-shell--portal .student-table td[data-label="Actions"] .btn-primary {
+  .app-shell--portal .st-certs-page .student-table td[data-label="Actions"] .btn-primary {
     color: var(--app-on-navy);
     background: var(--app-navy-header);
     border-color: var(--app-navy-header);
   }
 
-  .app-shell--portal .student-table td[data-label="Actions"] .btn-primary:hover,
-  .app-shell--portal .student-table td[data-label="Actions"] .btn-primary:focus {
+  .app-shell--portal .st-certs-page .student-table td[data-label="Actions"] .btn-primary:hover,
+  .app-shell--portal .st-certs-page .student-table td[data-label="Actions"] .btn-primary:focus {
     color: var(--app-on-navy);
     background: var(--app-navy);
     border-color: var(--app-navy);
   }
 
-  .app-shell--portal .student-table td[data-label="Actions"] .btn-outline-primary {
+  .app-shell--portal .st-certs-page .student-table td[data-label="Actions"] .btn-outline-primary {
     color: var(--app-navy);
     background: var(--app-surface);
     border-color: var(--app-navy-header);
   }
 
-  .app-shell--portal .student-table td[data-label="Actions"] .btn-outline-primary:hover,
-  .app-shell--portal .student-table td[data-label="Actions"] .btn-outline-primary:focus {
+  .app-shell--portal .st-certs-page .student-table td[data-label="Actions"] .btn-outline-primary:hover,
+  .app-shell--portal .st-certs-page .student-table td[data-label="Actions"] .btn-outline-primary:focus {
     color: var(--app-navy);
     background: rgba(20, 35, 63, 0.06);
     border-color: var(--app-navy-header);
@@ -6795,6 +6785,20 @@ table.ad-audit-paged tbody tr.ad-row-alt td {
     margin: 0;
     padding: 0 16px;
     border-radius: 12px;
+  }
+
+  /* Search buttons are navy on both portal pages (Figma). */
+  .app-shell--portal .st-btn-search {
+    color: var(--app-on-navy);
+    background: var(--app-navy-header);
+    border-color: var(--app-navy-header);
+  }
+
+  .app-shell--portal .st-btn-search:hover,
+  .app-shell--portal .st-btn-search:focus {
+    color: var(--app-on-navy);
+    background: var(--app-navy);
+    border-color: var(--app-navy);
   }
 
   /* Muted sub-line (shared date under the professor name). */
@@ -6973,26 +6977,26 @@ table.ad-audit-paged tbody tr.ad-row-alt td {
     line-height: 1.45;
   }
 
-  /* --- 11. P1: shared certificates (professor) --------------------- */
+  /* --- 11. P1: shared certificates (professor, st-prof-page) ------ */
 
   /* Figma order: page title, search row, card. */
-  .app-shell--portal .st-page > h1 {
+  .app-shell--portal .st-prof-page > h1 {
     order: 1;
   }
 
-  .app-shell--portal .st-page > .st-search-row {
+  .app-shell--portal .st-prof-page > .st-search-row {
     order: 2;
   }
 
-  .app-shell--portal .st-page > .st-card-heading {
+  .app-shell--portal .st-prof-page > .st-card-heading {
     order: 3;
   }
 
-  .app-shell--portal .st-page > .st-order-2 {
+  .app-shell--portal .st-prof-page > .st-order-2 {
     order: 4;
   }
 
-  .app-shell--portal .st-page > .st-empty-note {
+  .app-shell--portal .st-prof-page > .st-empty-note {
     order: 5;
     display: block;
     margin: 8px 0 0;
@@ -7027,7 +7031,7 @@ table.ad-audit-paged tbody tr.ad-row-alt td {
     content: "Student Name";
   }
 
-  .app-shell--portal .st-btn-open {
+  .app-shell--portal .st-prof-page .st-btn-open {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -7042,8 +7046,8 @@ table.ad-audit-paged tbody tr.ad-row-alt td {
     font-weight: 500;
   }
 
-  .app-shell--portal .st-btn-open:hover,
-  .app-shell--portal .st-btn-open:focus {
+  .app-shell--portal .st-prof-page .st-btn-open:hover,
+  .app-shell--portal .st-prof-page .st-btn-open:focus {
     color: var(--app-on-navy);
     background: var(--app-navy);
   }

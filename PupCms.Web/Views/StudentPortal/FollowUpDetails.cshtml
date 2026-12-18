@@ -15,7 +15,7 @@
                 <dd class="col-sm-9">@Model.ScheduledDate.ToString("MMM d, yyyy h:mm tt")</dd>
 
                 <dt class="col-sm-3">Status</dt>
-                <dd class="col-sm-9 st-status st-status--@Model.Status.ToLowerInvariant()">@Model.Status</dd>
+                <dd class="col-sm-9"><span class="st-pill st-status--@Model.Status.ToLowerInvariant()">@Model.Status</span></dd>
 
                 <dt class="col-sm-3">Reason</dt>
                 <dd class="col-sm-9 text-break">@Model.Reason</dd>

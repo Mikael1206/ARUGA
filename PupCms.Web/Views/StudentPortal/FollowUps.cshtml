@@ -68,12 +68,13 @@
                         var hideOnPhone = nextFollowUp is not null && followUp.FollowUpId == nextFollowUp.FollowUpId;
                         <tr class="@(hideOnPhone ? "d-none d-sm-table-row" : string.Empty)">
                             <td data-label="Date" data-reason="@followUp.Reason" class="text-nowrap">@followUp.ScheduledDate.ToString("MMM d, yyyy h:mm tt")</td>
-                            <td data-label="Status" class="st-status st-status--@followUp.Status.ToLowerInvariant()">@followUp.Status</td>
+                            <td data-label="Status"><span class="st-pill st-status--@followUp.Status.ToLowerInvariant()">@followUp.Status</span></td>
                             <td data-label="Reason" class="text-break">@followUp.Reason</td>
                             <td data-label="Instructions" class="text-break">@followUp.Instructions</td>
-                            <td data-label="Actions" class="text-nowrap">
+                            <td data-label="Actions" class="text-nowrap st-no-label">
                                 <a asp-action="FollowUpDetails" asp-route-id="@followUp.FollowUpId" class="st-btn-navy">
-                                    View details
+                                    <span class="d-none d-sm-inline">View details</span>
+                                    <span class="d-sm-none">View</span>
                                 </a>
                             </td>
                         </tr>

@@ -4,7 +4,7 @@
     ViewData["Title"] = "My certificates";
 }
 
-<section aria-labelledby="certificates-heading" class="st-page">
+<section aria-labelledby="certificates-heading" class="st-page st-certs-page">
     <div class="mb-4">
         <h1 id="certificates-heading">My medical certificates</h1>
         <p class="mb-0">View your clinic-issued certificates and manage professor sharing.</p>
@@ -54,7 +54,7 @@
                             <td data-label="Issued" class="text-nowrap">@certificate.IssuedDate.ToString("MMM d, yyyy")</td>
                             <td data-label="Excused from" class="text-nowrap">@certificate.ExcusedFrom.ToString("MMM d, yyyy")</td>
                             <td data-label="Excused to" class="text-nowrap">@certificate.ExcusedTo.ToString("MMM d, yyyy")</td>
-                            <td data-label="Share status" class="st-share st-share--@(isShared ? "shared" : "unshared")">@certificate.ShareStatus</td>
+                            <td data-label="Share status"><span class="st-share st-share--@(isShared ? "shared" : "unshared")">@certificate.ShareStatus</span></td>
                             <td data-label="Actions" class="text-nowrap">
                                 <a asp-action="CertificateDetails" asp-route-id="@certificate.CertificateId"
                                    class="btn btn-outline-primary btn-sm me-1 st-btn-view">
