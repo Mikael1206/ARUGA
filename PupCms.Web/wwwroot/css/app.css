@@ -5369,6 +5369,32 @@ table.ad-audit-paged tbody tr.ad-row-alt td {
 
 /* --- Area 1: shell, header, sidebar offcanvas, page titles -- */
 
+/* Tablet band 992-1199.98px: the expanded sidebar's Figma width (293px)
+   leaves a cramped 691-860px content column where several fixed-width
+   components clip. Narrow the expanded sidebar in this band only; the
+   collapsed rail (77px) and the offcanvas below 992px are unchanged, and
+   1200px+ still uses the original 293px. */
+@media screen and (min-width: 992px) and (max-width: 1199.98px) {
+  .app-shell {
+    --app-sidebar-width: 240px;
+  }
+
+  /* The sidebar note was measured for the 293px width. */
+  .app-sidebar-note {
+    max-width: 100%;
+  }
+}
+
+/* Page bodies that are grids default to an auto track, which stretches to
+   the widest unbreakable child (e.g. the 884px follow-up history table on
+   Edit patient) and drags the whole page into a sideways scroll. Pin the
+   single track so children clamp to the content column instead. */
+@media screen and (max-width: 1199.98px) {
+  .app-page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 @media screen and (max-width: 991.98px) {
   /* Offcanvas uses 100dvh (with 100vh fallback) so mobile browser
      chrome does not clip a tall menu. */
@@ -5427,6 +5453,12 @@ table.ad-audit-paged tbody tr.ad-row-alt td {
   /* Header padding tightens so the brand and menu button fit. */
   .app-header-inner {
     padding: 0 16px;
+  }
+
+  /* Menu button meets the 44px minimum touch target on phones. */
+  .app-mobile-menu {
+    min-height: 44px;
+    align-items: center;
   }
 
   /* Brand mark and wordmark scale down on phones. */
